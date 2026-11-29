@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-11-29T10:19:56.777Z",
+  "generatedAt": "2026-11-29T11:18:25.168Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -214,7 +214,7 @@
       "id": "shangxueink/playmusic",
       "owner": "shangxueink",
       "name": "playmusic",
-      "version": "2.0.0-beta.4",
+      "version": "2.0.0-beta.5",
       "displayName": "语音点歌",
       "description": "点歌：搜哔哩哔哩/网易云的原唱，按匹配度挑最优一首，下载后抽成 mp3 当语音条发到当前会话。不需要任何 Cookie",
       "panel": "./dist/panel.js",
@@ -234,10 +234,10 @@
       "license": "MIT",
       "author": "shangxueink",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/playmusic-v2.0.0-beta.4/playmusic-v2.0.0-beta.4.zip",
-        "sha256": "2a4202c38d6c987f7ef4e3620f97000550b32d2a1eba793a9d658388b1105b71",
-        "size": 19663,
-        "mirror": "artifacts/2a4202c38d6c987f7ef4e3620f97000550b32d2a1eba793a9d658388b1105b71.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/playmusic-v2.0.0-beta.5/playmusic-v2.0.0-beta.5.zip",
+        "sha256": "2db5926e0e179d7af430fcadbecf4f15e474fd251f1b5c352f11d8e29eb18722",
+        "size": 20373,
+        "mirror": "artifacts/2db5926e0e179d7af430fcadbecf4f15e474fd251f1b5c352f11d8e29eb18722.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/playmusic/package.json",
       "verified": false

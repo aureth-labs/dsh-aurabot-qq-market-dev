@@ -1,12 +1,12 @@
 {
   "schema": 2,
-  "generatedAt": "2026-11-28T19:13:52.723Z",
+  "generatedAt": "2026-11-29T06:55:30.697Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
       "owner": "aureth-labs",
       "name": "auto-reply",
-      "version": "2.0.0-beta.7",
+      "version": "2.0.0-beta.8",
       "displayName": "关键词自动回复",
       "description": "关键词自动回复。可用自然语言生成规则、搜索和编辑规则表。",
       "panel": "./dist/panel.js",
@@ -24,10 +24,10 @@
       "license": "MIT",
       "author": "shangxueink",
       "artifact": {
-        "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/auto-reply-v2.0.0-beta.7/auto-reply-v2.0.0-beta.7.zip",
-        "sha256": "5d8ca4cef0e6e55e31a048ed5558e7ee2350470f3c2418d4378da91b89238b1c",
-        "size": 8712,
-        "mirror": "artifacts/5d8ca4cef0e6e55e31a048ed5558e7ee2350470f3c2418d4378da91b89238b1c.zip"
+        "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/auto-reply-v2.0.0-beta.8/auto-reply-v2.0.0-beta.8.zip",
+        "sha256": "57494ac02a453f66703d6b06aab35dcbbd541cda0fe86d7a7ec6b622151ad45c",
+        "size": 8753,
+        "mirror": "artifacts/57494ac02a453f66703d6b06aab35dcbbd541cda0fe86d7a7ec6b622151ad45c.zip"
       },
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/auto-reply/package.json",
       "verified": false
@@ -184,7 +184,7 @@
       "id": "shangxueink/playmusic",
       "owner": "shangxueink",
       "name": "playmusic",
-      "version": "2.0.0-beta.3",
+      "version": "2.0.0-beta.4",
       "displayName": "语音点歌",
       "description": "点歌：搜哔哩哔哩/网易云的原唱，按匹配度挑最优一首，下载后抽成 mp3 当语音条发到当前会话。不需要任何 Cookie",
       "panel": "./dist/panel.js",
@@ -204,10 +204,10 @@
       "license": "MIT",
       "author": "shangxueink",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/playmusic-v2.0.0-beta.3/playmusic-v2.0.0-beta.3.zip",
-        "sha256": "ae29ceb4cb0d1b4152769180c232f0fb4ae57c6cd90f0bc896fe2bfd6f8f915f",
-        "size": 19656,
-        "mirror": "artifacts/ae29ceb4cb0d1b4152769180c232f0fb4ae57c6cd90f0bc896fe2bfd6f8f915f.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/playmusic-v2.0.0-beta.4/playmusic-v2.0.0-beta.4.zip",
+        "sha256": "2a4202c38d6c987f7ef4e3620f97000550b32d2a1eba793a9d658388b1105b71",
+        "size": 19663,
+        "mirror": "artifacts/2a4202c38d6c987f7ef4e3620f97000550b32d2a1eba793a9d658388b1105b71.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/playmusic/package.json",
       "verified": false

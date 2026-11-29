@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-11-29T07:45:57.618Z",
+  "generatedAt": "2026-11-29T07:51:59.935Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -154,7 +154,7 @@
       "id": "shangxueink/model-switch",
       "owner": "shangxueink",
       "name": "model-switch",
-      "version": "2.0.0-beta.3",
+      "version": "2.0.0-beta.4",
       "displayName": "指令切换模型",
       "description": "主人通过聊天指令查看、切换或恢复当前会话的模型。",
       "panel": "./dist/panel.js",
@@ -172,10 +172,10 @@
       "license": "MIT",
       "author": "shangxueink",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/model-switch-v2.0.0-beta.3/model-switch-v2.0.0-beta.3.zip",
-        "sha256": "c52ca4e5bb008175bd0441560ca41a86323300707dc9b268e4bdbe482400406a",
-        "size": 2856,
-        "mirror": "artifacts/c52ca4e5bb008175bd0441560ca41a86323300707dc9b268e4bdbe482400406a.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/model-switch-v2.0.0-beta.4/model-switch-v2.0.0-beta.4.zip",
+        "sha256": "cb14e1aaa2417e10861b35cb3602307c938475040ca721443b9b7592034e8338",
+        "size": 2945,
+        "mirror": "artifacts/cb14e1aaa2417e10861b35cb3602307c938475040ca721443b9b7592034e8338.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/model-switch/package.json",
       "verified": false

@@ -1,6 +1,6 @@
 # 插件市场构建报告
 
-- 生成时间：2026-11-29T06:55:30.697Z
+- 生成时间：2026-11-29T07:45:57.618Z
 - 收录成功：13
 - 跳过（清单或发行包无效）：0
 - 重命名（id 冲突）：0
@@ -14,7 +14,7 @@
 | aureth-labs/hello | 2.0.0-beta.4 | tool | 未审核 |
 | aureth-labs/ping | 2.0.0-beta.3 | tool | 未审核 |
 | shangxueink/bilibili | 2.0.0-beta.3 | social | 未审核 |
-| shangxueink/model-switch | 2.0.0-beta.2 | tool | 未审核 |
+| shangxueink/model-switch | 2.0.0-beta.3 | tool | 未审核 |
 | shangxueink/playmusic | 2.0.0-beta.4 | social | 未审核 |
 | shangxueink/qq-toolkit | 2.0.0-beta.1 | social | 未审核 |
 | shangxueink/qzone | 2.0.0-beta.3 | social | 未审核 |

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-11-30T05:37:17.485Z",
+  "generatedAt": "2026-11-30T11:41:20.037Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -241,6 +241,34 @@
       "verified": false
     },
     {
+      "id": "shangxueink/new-year-themes",
+      "owner": "shangxueink",
+      "name": "new-year-themes",
+      "version": "1.0.0",
+      "displayName": "新年配色方案",
+      "description": "为控制台添加朱砂春联和元宵灯市两套春节配色。",
+      "panel": "./dist/panel.js",
+      "category": "creative",
+      "capabilities": [],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.22",
+      "api": 2,
+      "license": "MIT",
+      "author": "",
+      "artifact": {
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/new-year-themes-v1.0.0/new-year-themes-v1.0.0.zip",
+        "sha256": "784d60a3525bbb5975fe26f66c3e98c2e624193d91693f5bd5a7d55b269fb65d",
+        "size": 1282,
+        "mirror": "artifacts/784d60a3525bbb5975fe26f66c3e98c2e624193d91693f5bd5a7d55b269fb65d.zip"
+      },
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/new-year-themes/package.json",
+      "verified": false
+    },
+    {
       "id": "shangxueink/playmusic",
       "owner": "shangxueink",
       "name": "playmusic",
@@ -276,7 +304,7 @@
       "id": "shangxueink/qq-toolkit",
       "owner": "shangxueink",
       "name": "qq-toolkit",
-      "version": "2.0.0-beta.3",
+      "version": "2.0.0-beta.4",
       "displayName": "QQ 工具箱",
       "description": "QQ 专属工具：协议扩展接口、群管、资料修改、好友与加群申请",
       "panel": "./dist/panel.js",
@@ -296,10 +324,10 @@
       "license": "MIT",
       "author": "",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/qq-toolkit-v2.0.0-beta.3/qq-toolkit-v2.0.0-beta.3.zip",
-        "sha256": "344b5808f0e2b2b748322751bc80e4e315171a086ea77af4f24bd97f6bfac01d",
-        "size": 27686,
-        "mirror": "artifacts/344b5808f0e2b2b748322751bc80e4e315171a086ea77af4f24bd97f6bfac01d.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/qq-toolkit-v2.0.0-beta.4/qq-toolkit-v2.0.0-beta.4.zip",
+        "sha256": "3116a4ac43fa38054df1a2dfdc6dff56e5f3ceb3693128f4aba89367881d2bbb",
+        "size": 27741,
+        "mirror": "artifacts/3116a4ac43fa38054df1a2dfdc6dff56e5f3ceb3693128f4aba89367881d2bbb.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/qq-toolkit/package.json",
       "verified": false

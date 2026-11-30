@@ -116,7 +116,7 @@ export function validateManifest(raw: unknown): ValidationResult {
     if (!Array.isArray(requires)) errors.push('aurabot.requires 要是数组')
     else {
       for (const id of requires) {
-        if (typeof id !== 'string' || !(QUALIFIED_RE.test(id) || BUILTIN_ID_RE.test(id))) {
+        if (typeof id !== 'string' || !(QUALIFIED_RE.test(id.replace(/^@/, '')) || BUILTIN_ID_RE.test(id))) {
           errors.push(`aurabot.requires 里的「${String(id)}」既不是 owner/name，也不是合法的内置模块 id`)
         }
       }

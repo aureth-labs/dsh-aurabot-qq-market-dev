@@ -62,6 +62,8 @@ export interface Source {
 
 /** 生成的 market.json 里的一条。 */
 export interface MarketEntry {
+  /** npm package identity; owner separately identifies the registered GitHub source. */
+  packageName?: string
   /** `owner/name`，全局唯一 */
   id: string
   owner: string

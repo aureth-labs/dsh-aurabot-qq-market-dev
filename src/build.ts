@@ -62,6 +62,7 @@ function toEntry(candidate: Candidate, id: string, verified: boolean): MarketEnt
     id,
     owner,
     name,
+    packageName: manifest.name,
     version: manifest.version,
     displayName: manifest.aurabot.displayName || name,
     description: manifest.description ?? '',
@@ -107,7 +108,8 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
         failures.push({ source, reason: errors.join('；') })
         continue
       }
-      if (manifest.name.startsWith('@') && !manifest.name.startsWith('@' + owner + '/')) {
+      const official = ['shangxueink','aureth-labs'].includes(owner) && manifest.name.startsWith('@aurabot-plugin/')
+      if (!official && manifest.name.startsWith('@') && !manifest.name.startsWith('@' + owner + '/')) {
         failures.push({ source, reason: '包 scope 与收录来源 owner 不一致' })
         continue
       }
@@ -126,6 +128,14 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
     else grouped.set(candidate.id, [candidate])
   }
 
+  // Scoped npm identities cannot be disambiguated by adding a suffix to the source ID.
+  const packages = new Set<string>()
+  for(const candidate of candidates){
+    const pkg=candidate.manifest.name
+    if(!pkg.startsWith('@'))continue
+    if(packages.has(pkg))failures.push({source:candidate.source,reason:'重复的 npm 包名：'+pkg})
+    packages.add(pkg)
+  }
   const entries: MarketEntry[] = []
   const renamed: { from: string; to: string }[] = []
   for (const [id, group] of grouped) {

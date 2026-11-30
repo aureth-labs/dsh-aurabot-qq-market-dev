@@ -38,7 +38,7 @@ export async function verifyManifest(bytes: Buffer, entry: MarketEntry) {
       if (found || file.uncompressedSize > 1024 * 1024) throw Error('发行包清单重复或过大')
       found = true
       const pkg = JSON.parse(await text(await zip.openReadStreamPromise(file)))
-      if ((pkg.name !== entry.name && pkg.name !== '@' + entry.owner + '/' + entry.name) || pkg.version !== entry.version || pkg.type !== 'module' || pkg.aurabot?.api !== entry.api) {
+      if ((entry.packageName ? pkg.name !== entry.packageName : pkg.name !== entry.name && pkg.name !== '@' + entry.owner + '/' + entry.name) || pkg.version !== entry.version || pkg.type !== 'module' || pkg.aurabot?.api !== entry.api) {
         throw Error(`发行包清单 ${pkg.name}@${pkg.version} (API ${pkg.aurabot?.api}) 与索引 ${entry.name}@${entry.version} (API ${entry.api}) 不符`)
       }
     }

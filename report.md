@@ -1,7 +1,7 @@
 # 插件市场构建报告
 
-- 生成时间：2026-11-30T05:09:02.018Z
-- 收录成功：14
+- 生成时间：2026-11-30T05:17:27.559Z
+- 收录成功：15
 - 跳过（清单或发行包无效）：0
 - 重命名（id 冲突）：0
 
@@ -15,6 +15,7 @@
 | aureth-labs/ping | 2.0.0-beta.3 | tool | 未审核 |
 | shangxueink/bilibili | 2.0.0-beta.7 | social | 未审核 |
 | shangxueink/commands | 2.0.0-beta.5 | tool | 未审核 |
+| shangxueink/database-jsonl | 1.0.0 | manage | 未审核 |
 | shangxueink/model-switch | 2.0.0-beta.5 | tool | 未审核 |
 | shangxueink/playmusic | 2.0.0-beta.7 | social | 未审核 |
 | shangxueink/qq-toolkit | 2.0.0-beta.3 | social | 未审核 |

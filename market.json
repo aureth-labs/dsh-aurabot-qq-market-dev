@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-11-30T05:09:02.018Z",
+  "generatedAt": "2026-11-30T05:17:27.559Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -178,6 +178,36 @@
         "mirror": "artifacts/81b910f7f3bd01f57d70120ce69fcf5478b5edfcbccea6db7f1d367ee5afd9a8.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/commands/package.json",
+      "verified": false
+    },
+    {
+      "id": "shangxueink/database-jsonl",
+      "owner": "shangxueink",
+      "name": "database-jsonl",
+      "version": "1.0.0",
+      "displayName": "JSONL 数据库",
+      "description": "以 JSONL 事务日志保存 AuraBot 插件数据。切换前请停用 SQLite 驱动。",
+      "panel": "./dist/panel.js",
+      "category": "manage",
+      "capabilities": [
+        "filesystem"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.22",
+      "api": 2,
+      "license": "MIT",
+      "author": "",
+      "artifact": {
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/database-jsonl-v1.0.0/database-jsonl-v1.0.0.zip",
+        "sha256": "4975433e9b2cd839dae617263a9608ceb7548156b0c862dbe325aad76d00d66f",
+        "size": 2094,
+        "mirror": "artifacts/4975433e9b2cd839dae617263a9608ceb7548156b0c862dbe325aad76d00d66f.zip"
+      },
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/database-jsonl/package.json",
       "verified": false
     },
     {

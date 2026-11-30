@@ -107,7 +107,12 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
         failures.push({ source, reason: errors.join('；') })
         continue
       }
-      candidates.push({ id: qualify(owner, manifest.name), owner, name: manifest.name, manifest, source })
+      if (manifest.name.startsWith('@') && !manifest.name.startsWith('@' + owner + '/')) {
+        failures.push({ source, reason: '包 scope 与收录来源 owner 不一致' })
+        continue
+      }
+      const name = manifest.name.split('/').at(-1)!
+      candidates.push({ id: qualify(owner, name), owner, name, manifest, source })
     } catch (error) {
       failures.push({ source, reason: (error as Error).message })
     }

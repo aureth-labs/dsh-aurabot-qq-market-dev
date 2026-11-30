@@ -8,7 +8,7 @@
   "properties": {
     "name": {
       "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9-]{0,39}$",
+      "pattern": "^(?:@[a-z0-9][a-z0-9-]{0,38}/)?[a-z0-9][a-z0-9-]{0,39}$",
       "description": "只写包名本身（小写字母/数字/-），不要加用户名前缀、不要带 @；市场构建时用仓库 owner 拼成 owner/name"
     },
     "version": {

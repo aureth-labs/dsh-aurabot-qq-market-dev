@@ -60,9 +60,10 @@ export function validateManifest(raw: unknown): ValidationResult {
   if (!isRecord(raw)) return { errors: ['顶层不是 JSON 对象'] }
 
   const name = raw.name
+  const scoped = typeof name === 'string' && name.startsWith('@') ? parseQualifiedId(name.slice(1)) : null
   if (typeof name !== 'string') errors.push('缺 name')
-  else if (!NAME_RE.test(name)) {
-    errors.push(`name「${name}」只写包名本身（小写字母/数字/-），不要加用户名前缀、不要带 @`)
+  else if (!scoped && !NAME_RE.test(name)) {
+    errors.push(`name「${name}」应为短包名或 @owner/name`)
   }
 
   const version = raw.version

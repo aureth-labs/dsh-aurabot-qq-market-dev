@@ -43,8 +43,9 @@ test('产物必须是 https 的 zip + 合法 sha256 + 正整数大小', () => {
   assert.ok(errors.some((e) => e.includes('artifact.size')))
 })
 
-test('name 不能带用户名前缀或 @', () => {
-  for (const bad of ['shangxueink/playmusic', '@shangxueink/playmusic', 'PlayMusic']) {
+test('name 接受 npm scope；拒绝无 @ 的前缀和非法名称', () => {
+  assert.deepEqual(validateManifest({ ...read('good.json'), name: '@shangxueink/playmusic' }).errors, [])
+  for (const bad of ['shangxueink/playmusic', '@bad//playmusic', 'PlayMusic']) {
     const { errors } = validateManifest({ ...read('good.json'), name: bad })
     assert.ok(errors.some((e) => e.includes('name')), `${bad} 应该被拒`)
   }

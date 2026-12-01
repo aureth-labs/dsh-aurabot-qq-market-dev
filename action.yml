@@ -1,0 +1,15 @@
+name: Validate AuraBot plugin manifests
+description: Check plugin manifests and their market entries before release
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        npm ci --ignore-scripts --include=dev
+        npm run build
+    - shell: bash
+      run: |
+        validator="$GITHUB_ACTION_PATH/scripts/validate-release.mjs"
+        node "$validator"
+        echo "AURABOT_MARKET_VALIDATOR=$validator" >> "$GITHUB_ENV"

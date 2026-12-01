@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-01T16:56:45.175Z",
+  "generatedAt": "2026-12-01T17:25:38.974Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -386,7 +386,7 @@
       "owner": "shangxueink",
       "name": "tts-voxcpm-modelbest",
       "packageName": "@aurabot-plugin/tts-voxcpm-modelbest",
-      "version": "1.1.2",
+      "version": "1.2.0",
       "displayName": "VoxCPM 参考音色语音",
       "description": "使用 ModelBest VoxCPM2 和上传的参考音色合成机器人语音。",
       "panel": "./dist/panel.js",
@@ -400,15 +400,15 @@
         "*"
       ],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.23",
+      "minPluginVersion": "2.0.0-beta.24",
       "api": 2,
       "license": "MIT",
       "author": "shangxueink",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-tts-voxcpm-modelbest-v1.1.2/aurabot-plugin-tts-voxcpm-modelbest-v1.1.2.zip",
-        "sha256": "638718c64a65aabb537ae0ce5cb25dbad569a3372969bf1a662c0fdcdea486e4",
-        "size": 12872,
-        "mirror": "artifacts/638718c64a65aabb537ae0ce5cb25dbad569a3372969bf1a662c0fdcdea486e4.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-tts-voxcpm-modelbest-v1.2.0/aurabot-plugin-tts-voxcpm-modelbest-v1.2.0.zip",
+        "sha256": "810bab115858aca364deab967f9c8bc6ccb91694ec67aed1206be54f534a2e0b",
+        "size": 10734,
+        "mirror": "artifacts/810bab115858aca364deab967f9c8bc6ccb91694ec67aed1206be54f534a2e0b.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/tts-voxcpm-modelbest/package.json",
       "verified": false

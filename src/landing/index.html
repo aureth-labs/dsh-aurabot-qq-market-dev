@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AuraBot 插件市场</title>
+<link rel="icon" href="data:,">
+<style>{{{style}}}</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>AuraBot <em>插件市场</em></h1>
+    <p class="meta">
+      收录 {{count}} 个插件<span class="dot">·</span>生成于
+      <time class="stamp" datetime="{{generatedAt}}" data-iso="{{generatedAt}}" title="{{generatedAt}}">{{localTime}}</time><span class="dot">·</span><a href="./market.json">market.json</a>
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <div class="search" id="search-box">
+      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle>
+        <path d="M20 20l-4-4"></path>
+      </svg>
+      <span class="chips" id="chips"></span>
+      <input id="search" type="text" inputmode="search" autocomplete="off" spellcheck="false"
+        placeholder="搜插件名、简介或标签，回车确认" aria-label="搜索插件">
+    </div>
+    <span class="toolbar-label" id="page-count">第 <b>1</b> / {{pages}} 页</span>
+    <span class="spacer"></span>
+    <nav class="pager" id="pager-top" aria-label="翻页" hidden></nav>
+  </div>
+
+  <p class="nomatch" id="no-match" hidden></p>
+  {{^count}}<p class="empty">这一版还没有收录任何插件。</p>{{/count}}
+  <main class="grid" id="grid" data-page-size="{{pageSize}}">
+    {{#cards}}
+    <article class="card" data-search="{{search}}" data-owner="{{ownerLower}}">
+      <div class="card-head">
+        <span class="badge" aria-hidden="true">{{initial}}</span>
+        <div class="card-title">
+          <h2>{{displayName}}</h2>
+          <code class="ident"><button class="owner" type="button" data-owner="{{owner}}" title="只看 {{owner}} 的插件">{{owner}}</button>/{{name}}</code>
+        </div>
+      </div>
+      {{#description}}<p class="desc">{{.}}</p>{{/description}}
+      {{^description}}<p class="desc desc-empty">作者没写简介</p>{{/description}}
+      <div class="pills">
+        <span class="pill pill-brand">{{categoryLabel}}</span>
+        {{#badges}}<span class="pill">{{.}}</span>{{/badges}}
+        {{#verified}}<span class="pill pill-ok">已审核</span>{{/verified}}
+      </div>
+      <div class="card-foot">
+        <span class="version">v{{version}}</span>
+        <details class="menu">
+          <summary aria-label="更多操作" title="更多操作">···</summary>
+          <div class="menu-pop">
+            <a href="{{source}}" target="_blank" rel="noreferrer noopener">在 GitHub 查看 package.json</a>
+            <a href="{{artifact.url}}" download>下载 ZIP<span class="menu-size">{{size}}</span></a>
+          </div>
+        </details>
+      </div>
+    </article>
+    {{/cards}}
+  </main>
+
+  <nav class="pager pager-bottom" id="pager-bottom" aria-label="翻页" hidden></nav>
+
+  <section class="report">
+    <div class="report-head">
+      <h2>构建报告</h2>
+      <span class="report-counts">收录 {{count}} · 跳过 {{failureCount}} · 改名 {{renameCount}}</span>
+    </div>
+    {{#failureCount}}
+    <details class="report-block">
+      <summary>跳过 {{failureCount}} 个（清单不合法）</summary>
+      <table class="report-table">
+        <thead><tr><th>id</th><th>原因</th><th></th></tr></thead>
+        <tbody>
+          {{#failures}}
+          <tr><td><code>{{id}}</code></td><td class="why">{{reason}}</td><td class="src"><a href="{{source}}" target="_blank" rel="noreferrer noopener">来源</a></td></tr>
+          {{/failures}}
+        </tbody>
+      </table>
+    </details>
+    {{/failureCount}}
+    {{#renameCount}}
+    <details class="report-block">
+      <summary>改名 {{renameCount}} 个（id 冲突）</summary>
+      <table class="report-table">
+        <thead><tr><th>原 id</th><th>改为</th></tr></thead>
+        <tbody>
+          {{#renamed}}
+          <tr><td><code>{{from}}</code></td><td><code>{{to}}</code></td></tr>
+          {{/renamed}}
+        </tbody>
+      </table>
+    </details>
+    {{/renameCount}}
+    {{#clean}}<p class="report-clean">这一版没有跳过也没有改名，清单全是干净的。</p>{{/clean}}
+    <p class="report-link"><a href="./report.md">完整报告 report.md</a></p>
+  </section>
+
+  <p class="foot">想收录自己的插件？收录流程写在<a
+    href="https://aureth-labs.github.io/dsh-aurabot-qq-docs/" target="_blank" rel="noreferrer noopener">开发文档</a>里。</p>
+</div>
+
+<button class="ball" id="ball" type="button" aria-label="回到顶部" title="回到顶部">
+  <svg class="ball-ring" viewBox="0 0 56 56" aria-hidden="true">
+    <circle class="ball-track" cx="28" cy="28" r="23"></circle>
+    <circle class="ball-bar" id="ball-bar" cx="28" cy="28" r="23"></circle>
+  </svg>
+  <span class="ball-pct" id="ball-pct">0%</span>
+  <span class="ball-arrow" aria-hidden="true">↑</span>
+</button>
+<script>{{{script}}}</script>
+</body>
+</html>

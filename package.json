@@ -9,18 +9,20 @@
     "node": ">=22.2"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "check": "tsc -p tsconfig.json --noEmit",
     "market": "node lib/index.js build",
     "market:local": "npm run build && node lib/local.js",
     "test": "npm run build && node --test \"test/*.test.mjs\""
   },
   "devDependencies": {
+    "@types/mustache": "^4.2.6",
     "@types/node": "^22.20.5",
     "@types/yauzl": "^3.4.0",
     "typescript": "^5.6.3"
   },
   "dependencies": {
+    "mustache": "^4.2.0",
     "yauzl": "^3.4.0"
   }
 }

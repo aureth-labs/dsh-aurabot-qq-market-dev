@@ -6,7 +6,7 @@ AuraBot 插件市场的**索引与镜像构建**。
 
 1. 维护一份收录表 `registry.jsonl`：一行一个作者仓库里 `package.json` 的 GitHub 链接
 2. 构建时逐个拉取、按 schema 校验、合成 `market.json`
-3. 清单写错的条目跳过并写进 `dist/report.md`（当警告，不阻断流水线）
+3. 单个插件缺少必填字段、清单读取失败或发行包校验失败时，跳过该插件，继续发布其余通过校验的插件。可在 Actions 任务摘要、市场首页或 `dist/report.md` 的「跳过」清单查看来源及原因。作者修正后，下次构建会重新检查。
 
 ## 快速开始
 
@@ -14,7 +14,7 @@ AuraBot 插件市场的**索引与镜像构建**。
 npm install
 npm run build            # tsc → lib/
 npm run market           # registry.jsonl → dist/market.json + dist/report.md
-npm test                 # 16 条校验/构建用例
+npm test                 # 运行校验和构建测试
 ```
 
 ## 插件市场镜像源
@@ -62,6 +62,8 @@ verified.json          已审核的 id 列表
 ## 验收本地发行包
 
 在社区仓库运行 `npm run dry-run`。该命令生成 ZIP 和预览收录表，可通过 AURABOT_PREVIEW_OWNER 指定本地作者命名空间。在市场仓库运行以下命令。
+
+本地验包可加 `--strict`，只要有条目被跳过就返回非零退出码，详情仍写入报告。
 
 ```sh
 npm run build

@@ -41,12 +41,11 @@ jobs:
       - run: npm run check
       - run: npm test
       - name: 构建市场索引
-        run: node lib/index.js build --strict --registry registry.jsonl --out dist/market.json --report dist/report.md
-      - name: 跳过清单打到日志和 job summary
+        run: npm run market
+      - name: 将构建报告写入任务摘要
         if: always()
         run: |
           if [ -f dist/report.md ]; then
-            cat dist/report.md
             cat dist/report.md >> "$GITHUB_STEP_SUMMARY"
           fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

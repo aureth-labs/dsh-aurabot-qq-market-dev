@@ -34,6 +34,7 @@
       "description": "面板文件，相对模块根目录；前端源码写 client/*.ts，编译到 dist/"
         },
         "kind": { "enum": ["plugin", "adapter"] },
+        "reloadOnConfig": { "type": "boolean" },
         "category": {
           "enum": ["adapter", "platform", "social", "creative", "desktop", "manage", "tool"],
           "description": "单选。adapter=适配器 / platform=逛平台 / social=聊天互动 / creative=创作 / desktop=桌面 / manage=管理 / tool=工具"
@@ -45,13 +46,13 @@
         },
         "minPluginVersion": {
           "type": "string",
-          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+          "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z.-]+)?$"
         },
         "api": { "const": 2 },
         "requires": {
           "type": "array",
           "uniqueItems": true,
-          "items": { "type": "string", "pattern": "^([a-z0-9][a-z0-9-]{0,38}/[a-z0-9][a-z0-9-]{0,38}|[a-z][a-z0-9-]{1,39})$" },
+          "items": { "type": "string", "pattern": "^(@?[a-z0-9][a-z0-9-]{0,38}/[a-z0-9][a-z0-9-]{0,38}|[a-z][a-z0-9-]{1,39})$" },
           "description": "依赖的模块 id：owner/name，或内置模块 id"
         },
         "platforms": {

@@ -31,7 +31,8 @@ async function main(): Promise<number> {
     return 2
   }
 
-  const registryPath = resolve(arg('--registry', 'registry.jsonl'))
+  const registry = arg('--registry', 'registry.jsonl')
+  const registryPath = resolve(registry)
   const outPath = resolve(arg('--out', 'dist/market.json'))
   const reportPath = resolve(arg('--report', 'dist/report.md'))
   const verifiedPath = resolve(arg('--verified', 'verified.json'))
@@ -44,7 +45,6 @@ async function main(): Promise<number> {
     return 2
   }
   const { sources, errors } = parseRegistry(registryText)
-  for (const error of errors) console.warn(`! 收录表：${error}`)
   if (!sources.length) console.warn(`! 收录表是空的（一行一个 GitHub 文件链接）`)
 
   const verifiedRaw = (await readJsonIfExists(verifiedPath)) as unknown
@@ -53,6 +53,7 @@ async function main(): Promise<number> {
   )
 
   const result = await buildMarket(sources, { verified })
+  for (const reason of errors) result.failures.push({ source: registry, reason })
 
   await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
 
@@ -66,14 +67,12 @@ async function main(): Promise<number> {
   await writeFile(landingPath, renderLanding(result), 'utf8')
 
   console.log(`收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个`)
-  for (const failure of result.failures) console.warn(`! ${failure.id ?? failure.source}：${failure.reason}`)
-  for (const item of result.renamed) console.warn(`! id 冲突：${item.from} → ${item.to}`)
   console.log(`索引：${outPath}`)
   console.log(`报告：${reportPath}`)
   console.log(`落地页：${landingPath}`)
 
-  // 默认只当警告：单个作者写错清单不该卡住整条流水线。需要严格模式时加 --strict。
-  if ((result.failures.length || errors.length) && flag('--strict')) return 1
+  // 作者本地验包时可以要求每条记录都通过。
+  if (result.failures.length && flag('--strict')) return 1
   return 0
 }
 

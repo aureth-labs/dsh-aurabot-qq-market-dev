@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { buildMarket } from '../lib/build.js'
+
+const cli = fileURLToPath(new URL('../lib/index.js', import.meta.url))
+const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url))
+
+test('发布索引时跳过有问题的条目，继续发布后续插件及其 ZIP', async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'market-publication-'))
+  t.after(() => rm(cwd, { recursive: true, force: true }))
+  const manifest = JSON.parse(await readFile(join(fixtures, 'good.json'), 'utf8'))
+  const archive = await readFile(join(fixtures, 'ping-beta1.zip'))
+  const sha256 = createHash('sha256').update(archive).digest('hex')
+  manifest.name = 'ping'
+  manifest.version = '2.0.0-beta.1'
+  manifest.aurabot.artifact = {
+    url: 'https://example.com/ping-beta1.zip', size: archive.length, sha256,
+  }
+  const broken = structuredClone(manifest)
+  delete broken.aurabot.category
+  await writeFile(join(cwd, 'missing-category.json'), JSON.stringify(broken))
+  await writeFile(join(cwd, 'ping.json'), JSON.stringify(manifest))
+  const sources = ['missing-category.json', 'ping.json'].map(url => JSON.stringify({ owner: 'tester', url }))
+  await writeFile(join(cwd, 'registry.jsonl'), ['{invalid', ...sources].join('\n'))
+
+  const run = (...flags) => spawnSync(process.execPath, [cli, 'build', '--artifact-dir', fixtures, ...flags], { cwd, encoding: 'utf8' })
+  const publish = run()
+  assert.equal(publish.status, 0, publish.stderr)
+  assert.equal(publish.stderr, '')
+  assert.match(publish.stdout, /收录 1 个，跳过 2 个/)
+  const output = join(cwd, 'dist')
+  const { entries } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
+  assert.deepEqual(entries.map(({ id, version }) => [id, version]), [['tester/ping', manifest.version]])
+  assert.deepEqual(await readFile(join(output, entries[0].artifact.mirror)), archive)
+  for (const name of ['report.md', 'index.html']) {
+    const report = await readFile(join(output, name), 'utf8')
+    assert.match(report, /missing-category\.json/)
+    assert.match(report, /aurabot\.category/)
+    assert.match(report, /第 1 行/)
+  }
+  assert.equal(run('--strict').status, 1)
+
+  // 模拟镜像目录不可写入目标 ZIP。发布端的故障应让任务失败。
+  const target = join(output, entries[0].artifact.mirror)
+  await rm(target)
+  await mkdir(target)
+  assert.notEqual(run().status, 0)
+})
+
+test('重复的 scoped 包只在索引中出现一次，跳过清单指向重复来源', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'market-duplicate-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const manifest = JSON.parse(await readFile(join(fixtures, 'good.json'), 'utf8'))
+  manifest.name = '@tester/playmusic'
+  const sources = ['first.json', 'second.json'].map(name => ({ url: join(dir, name), owner: 'tester' }))
+  for (const { url } of sources) await writeFile(url, JSON.stringify(manifest))
+  const { index, failures } = await buildMarket(sources)
+  assert.deepEqual(index.entries.map(entry => entry.source), [sources[0].url])
+  assert.deepEqual(failures.map(entry => entry.source), [sources[1].url])
+})

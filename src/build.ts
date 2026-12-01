@@ -122,20 +122,21 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
 
   // 同 id 冲突：按 owner 首字母排，先到的保住 id，后来的加 -2 / -3 后缀
   const grouped = new Map<string, Candidate[]>()
+  const scopedPackages = new Set<string>()
   for (const candidate of candidates) {
+    const packageName = candidate.manifest.name
+    if (packageName.startsWith('@')) {
+      if (scopedPackages.has(packageName)) {
+        failures.push({ source: candidate.source, id: candidate.id, reason: '重复的 npm 包名：' + packageName })
+        continue
+      }
+      scopedPackages.add(packageName)
+    }
     const list = grouped.get(candidate.id)
     if (list) list.push(candidate)
     else grouped.set(candidate.id, [candidate])
   }
 
-  // Scoped npm identities cannot be disambiguated by adding a suffix to the source ID.
-  const packages = new Set<string>()
-  for(const candidate of candidates){
-    const pkg=candidate.manifest.name
-    if(!pkg.startsWith('@'))continue
-    if(packages.has(pkg))failures.push({source:candidate.source,reason:'重复的 npm 包名：'+pkg})
-    packages.add(pkg)
-  }
   const entries: MarketEntry[] = []
   const renamed: { from: string; to: string }[] = []
   for (const [id, group] of grouped) {

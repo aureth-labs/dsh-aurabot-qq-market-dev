@@ -51,21 +51,23 @@ export async function mirrorArtifacts(result: BuildResult, output: string, local
   await mkdir(dir,{recursive:true})
   const entries = []
   for (const entry of result.index.entries) {
+    const asset = entry.artifact
+    let bytes: Buffer
     try {
-      const asset = entry.artifact
-      const bytes = await readArtifact(asset,typeof localDir === 'function' ? localDir(entry) : localDir)
+      bytes = await readArtifact(asset,typeof localDir === 'function' ? localDir(entry) : localDir)
       if (bytes.length !== asset.size || createHash('sha256').update(bytes).digest('hex') !== asset.sha256) throw Error('发行包大小或 SHA-256 与清单不符')
       await verifyManifest(bytes, entry)
-      const filename = asset.sha256 + '.zip'
-      const tmp = join(dir,'.' + randomUUID())
-      try {
-        await writeFile(tmp,bytes)
-        await rename(tmp, join(dir,filename))
-      } finally { await rm(tmp,{force:true}) }
-      entries.push({...entry,artifact:{...asset,mirror:'artifacts/' + filename}})
     } catch (error) {
       result.failures.push({id:entry.id,source:entry.source,reason:error instanceof Error ? error.message : String(error)})
+      continue
     }
+    const filename = asset.sha256 + '.zip'
+    const tmp = join(dir, '.' + randomUUID())
+    try {
+      await writeFile(tmp, bytes)
+      await rename(tmp, join(dir, filename))
+    } finally { await rm(tmp, { force: true }) }
+    entries.push({ ...entry, artifact: { ...asset, mirror: 'artifacts/' + filename } })
   }
   result.index.entries = entries
 }

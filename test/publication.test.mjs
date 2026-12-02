@@ -64,3 +64,33 @@ test('重复的 scoped 包只在索引中出现一次，跳过清单指向重复
   assert.deepEqual(index.entries.map(entry => entry.source), [sources[0].url])
   assert.deepEqual(failures.map(entry => entry.source), [sources[1].url])
 })
+
+test('插件升级时可先构建 ZIP，同版本与打包后的清单必须有完整产物', async (t) => {
+  const cwd = await mkdtemp(join(tmpdir(), 'market-upgrade-'))
+  t.after(() => rm(cwd, { recursive: true, force: true }))
+  const file = join(cwd, 'modules', 'playmusic', 'package.json')
+  await mkdir(join(cwd, 'modules', 'playmusic'), { recursive: true })
+  await mkdir(join(cwd, '.aurabot'))
+  const pkg = JSON.parse(await readFile(join(fixtures, 'good.json'), 'utf8'))
+  const asset = pkg.aurabot.artifact
+  delete pkg.aurabot.artifact
+  await writeFile(file, JSON.stringify(pkg))
+  const validate = (...args) => spawnSync(process.execPath, [
+    fileURLToPath(new URL('../scripts/validate-release.mjs', import.meta.url)), ...args,
+  ], { cwd, encoding: 'utf8', env: { ...process.env, GITHUB_REPOSITORY_OWNER: 'tester' } })
+  const setReleasedVersion = version => writeFile(join(cwd, '.aurabot', 'versions.json'), JSON.stringify({ [pkg.name]: version }))
+  await setReleasedVersion('0.9.0')
+  const preflight = validate()
+  assert.equal(preflight.status, 0, preflight.stderr)
+  assert.match(validate('--packed', file).stderr, /must have required property 'artifact'/)
+  await setReleasedVersion(pkg.version)
+  assert.match(validate().stderr, /must have required property 'artifact'/)
+  pkg.aurabot.artifact = { ...asset, sha256: 'invalid' }
+  await writeFile(file, JSON.stringify(pkg))
+  await setReleasedVersion('0.9.0')
+  assert.match(validate().stderr, /sha256/)
+  pkg.aurabot.artifact = asset
+  await writeFile(file, JSON.stringify(pkg))
+  const packed = validate('--packed', file)
+  assert.equal(packed.status, 0, packed.stderr)
+})

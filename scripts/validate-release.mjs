@@ -12,11 +12,11 @@ addFormats(ajv)
 const packageSchema = await schema('package')
 const checkPackage = ajv.compile(packageSchema)
 const checkMarket = ajv.compile(await schema('market'))
-// 首次打包前还没有 ZIP，因此只有 artifact 可以暂缺。已填写的字段仍完整校验。
+// 新版本打包前还没有 ZIP，因此只有 artifact 可以暂缺。已填写的字段仍完整校验。
 const authorSchema = structuredClone(packageSchema)
 delete authorSchema.$id
 authorSchema.$defs.aurabot.required = authorSchema.$defs.aurabot.required.filter(key => key !== 'artifact')
-const checkNewPackage = ajv.compile(authorSchema)
+const checkSourcePackage = ajv.compile(authorSchema)
 
 function diagnostic(file, message) {
   console.error(`${file}: ${message}`)
@@ -55,7 +55,8 @@ async function main() {
       diagnostic(file, error.message)
       continue
     }
-    const check = packed || Object.hasOwn(versions, pkg?.name) ? checkPackage : checkNewPackage
+    const alreadyPublished = Object.hasOwn(versions, pkg?.name) && versions[pkg.name] === pkg.version
+    const check = packed || alreadyPublished ? checkPackage : checkSourcePackage
     if (!check(pkg)) {
       for (const error of check.errors) diagnostic(file, 'package.schema.json ' + describe(error))
       continue

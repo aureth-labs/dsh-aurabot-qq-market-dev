@@ -44,6 +44,29 @@ async function readJson(source: string, timeoutMs: number): Promise<unknown> {
   return JSON.parse(await readFile(source, 'utf8')) as unknown
 }
 
+// 先固定作者仓库的提交，让清单和发布记录来自同一个版本。
+async function githubSnapshot(source: string, refs: Map<string, Promise<string>>, timeoutMs: number) {
+  const raw = asRawView(source)
+  const match = /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(.+?)\/(modules\/[^/]+\/package\.json)$/i.exec(raw)
+    ?? /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/([^/]+)\/(.+)$/i.exec(raw)
+  if (!match) return raw
+  const [, owner, repo, ref, path] = match
+  if (!ref || /^[a-f0-9]{40}$/i.test(ref)) return raw
+  const endpoint = 'https://api.github.com/repos/' + owner + '/' + repo + '/commits/' + encodeURIComponent(decodeURIComponent(ref))
+  if (!refs.has(endpoint)) {
+    const headers: Record<string, string> = { accept: 'application/vnd.github.sha', 'user-agent': 'aurabot-market' }
+    if (process.env.GITHUB_TOKEN) headers.authorization = 'Bearer ' + process.env.GITHUB_TOKEN
+    const request = fetch(endpoint, { headers, signal: AbortSignal.timeout(timeoutMs) }).then(async response => {
+      if (!response.ok) throw Error('无法读取 GitHub 提交：HTTP ' + response.status)
+      const sha = (await response.text()).trim()
+      if (!/^[a-f0-9]{40}$/i.test(sha)) throw Error('GitHub 返回了无效的提交编号')
+      return sha
+    })
+    refs.set(endpoint, request)
+  }
+  return 'https://raw.githubusercontent.com/' + owner + '/' + repo + '/' + await refs.get(endpoint) + '/' + path
+}
+
 export function versionsLocation(source: string): string {
   const raw = asRawView(source)
   const github = /^(https?:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+)\//i.exec(raw)
@@ -106,6 +129,7 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
   const timeoutMs = options.timeoutMs ?? 15_000
   const failures: Failure[] = []
   const candidates: Candidate[] = []
+  const refs = new Map<string, Promise<string>>()
   const ledgers = new Map<string, Promise<unknown>>()
 
   for (const item of sources) {
@@ -116,7 +140,8 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
       continue
     }
     try {
-      const raw = await readJson(item.url, timeoutMs)
+      const snapshot = await githubSnapshot(source, refs, timeoutMs)
+      const raw = await readJson(snapshot, timeoutMs)
       const { errors, manifest } = validateManifest(raw)
       if (!manifest) {
         failures.push({ source, reason: errors.join('；') })
@@ -131,7 +156,7 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
       // 早期作者仓库的清单仍可被市场读取。新版发布程序只生成独立记录。
       let artifact = (raw as { aurabot: { artifact?: unknown } }).aurabot.artifact
       if (artifact === undefined) {
-        const location = versionsLocation(source)
+        const location = versionsLocation(snapshot)
         if (!ledgers.has(location)) ledgers.set(location, readJson(location, timeoutMs))
         const ledger = await ledgers.get(location) as Record<string, { version?: string; artifact?: unknown }> | null
         const record = ledger && Object.hasOwn(ledger, manifest.name) ? ledger[manifest.name] : undefined

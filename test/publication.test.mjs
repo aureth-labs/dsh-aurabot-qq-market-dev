@@ -90,3 +90,26 @@ test('插件升级时可先构建 ZIP，同版本与打包后的清单必须有�
   const { index } = await buildMarket([{ owner: 'tester', url: file }])
   assert.deepEqual(index.entries[0].artifact, asset)
 })
+
+test('同一仓库的清单与发布记录共用同一提交，保留原收录链接', async (t) => {
+  const sha = 'a'.repeat(40)
+  const base = 'https://raw.githubusercontent.com/tester/demo/' + sha
+  const calls = []
+  const pkg = JSON.parse(await readFile(join(fixtures, 'good.json'), 'utf8'))
+  const artifact = pkg.aurabot.artifact
+  delete pkg.aurabot.artifact
+  const names = ['first', 'second']
+  const ledger = Object.fromEntries(names.map(name => [name, { version: pkg.version, artifact }]))
+  t.mock.method(globalThis, 'fetch', async url => {
+    calls.push(url)
+    if (url === 'https://api.github.com/repos/tester/demo/commits/release%2Fnext') return new Response(sha)
+    if (url === base + '/.aurabot/versions.json') return Response.json(ledger)
+    const name = names.find(name => url === base + '/modules/' + name + '/package.json')
+    return name ? Response.json({ ...pkg, name }) : new Response(null, { status: 404 })
+  })
+  const sources = names.map(name => ({ url: 'https://github.com/tester/demo/blob/release/next/modules/' + name + '/package.json' }))
+  const { failures, index } = await buildMarket(sources)
+  assert.deepEqual(failures, [])
+  assert.deepEqual(index.entries.map(entry => entry.source), sources.map(source => source.url))
+  assert.equal(calls.length, 4)
+})

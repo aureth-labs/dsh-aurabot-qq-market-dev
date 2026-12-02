@@ -41,6 +41,8 @@ jobs:
       - run: npm run check
       - run: npm test
       - name: 构建市场索引
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: npm run market
       - name: 将构建报告写入任务摘要
         if: always()

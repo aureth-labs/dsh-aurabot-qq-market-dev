@@ -33,7 +33,7 @@
           "platforms": { "type": "array", "items": { "type": "string" } },
           "requires": { "type": "array", "items": { "type": "string" } },
           "minPluginVersion": { "type": "string" },
-          "api": { "const": 2 },
+          "api": { "const": 3 },
           "license": { "type": "string" },
           "author": { "type": "string" },
           "artifact": {

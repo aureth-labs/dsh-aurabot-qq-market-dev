@@ -17,10 +17,12 @@ test('合法清单通过：name 只写包名本身', () => {
   assert.equal(result.manifest.aurabot.category, 'social')
 })
 
-test('只收 V2：api 不是 2 的清单被拒，未写 platforms 时按全平台收录', async () => {
-  const v1 = read('good.json')
-  v1.aurabot.api = 1
-  assert.ok(validateManifest(v1).errors.some((e) => e.includes('aurabot.api')))
+test('市场只接受 API 3，未写 platforms 时按全平台收录', async () => {
+  for (const api of [1, 2, 4]) {
+    const pkg = read('good.json')
+    pkg.aurabot.api = api
+    assert.ok(validateManifest(pkg).errors.some(error => error.includes('aurabot.api')))
+  }
   const { index } = await buildMarket([source('good.json', 'someone')])
   assert.deepEqual(index.entries[0].platforms, ['*'])
 })
@@ -132,6 +134,6 @@ test('索引版本必须与发行包根清单一致，即使发行包哈希正�
   const { verifyManifest } = await import('../lib/artifacts.js')
   const { readFile } = await import('node:fs/promises')
   const bytes = await readFile(new URL('./fixtures/ping-beta1.zip', import.meta.url))
-  await verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.1', api: 2 })
-  await assert.rejects(verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.2', api: 2 }), /ping@2.0.0-beta.1.*ping@2.0.0-beta.2/)
+  await verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.1', api: 3 })
+  await assert.rejects(verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.2', api: 3 }), /ping@2.0.0-beta.1.*ping@2.0.0-beta.2/)
 })

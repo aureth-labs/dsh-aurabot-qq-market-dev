@@ -109,7 +109,7 @@ export function validateManifest(raw: unknown): ValidationResult {
   }
 
   const api = aurabot.api
-  if (api !== 2) errors.push('aurabot.api 要是 2（只收 V2 插件）')
+  if (api !== 3) errors.push('aurabot.api 须为 3')
 
   const requires = aurabot.requires
   if (requires !== undefined) {

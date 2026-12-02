@@ -36,8 +36,6 @@ export interface AurabotManifest {
   kind?: 'plugin' | 'adapter'
   /** V2 缺省适配全部平台。 */
   platforms?: string[]
-  /** 最近一次构建的产物 */
-  artifact: Artifact
 }
 
 /** 作者仓库里的 package.json，只列我们关心的字段。 */

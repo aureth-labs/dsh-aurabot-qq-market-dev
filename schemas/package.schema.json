@@ -23,7 +23,7 @@
   "$defs": {
     "aurabot": {
       "type": "object",
-      "required": ["category", "capabilities", "minPluginVersion", "api", "artifact"],
+      "required": ["category", "capabilities", "minPluginVersion", "api"],
       "additionalProperties": false,
       "properties": {
         "displayName": { "type": "string", "maxLength": 40, "description": "市场里显示的名字，可以和包名重名" },
@@ -60,16 +60,6 @@
           "minItems": 1,
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^(\\*|[a-z][a-z0-9-]{0,39})$" }
-        },
-        "artifact": {
-          "type": "object",
-          "required": ["url", "sha256", "size"],
-          "additionalProperties": false,
-          "properties": {
-            "url": { "type": "string", "pattern": "^https://.+\\.zip$" },
-            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
-            "size": { "type": "integer", "minimum": 1 }
-          }
         }
       }
     }

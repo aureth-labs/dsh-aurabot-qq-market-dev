@@ -12,12 +12,6 @@ addFormats(ajv)
 const packageSchema = await schema('package')
 const checkPackage = ajv.compile(packageSchema)
 const checkMarket = ajv.compile(await schema('market'))
-// 新版本打包前还没有 ZIP，因此只有 artifact 可以暂缺。已填写的字段仍完整校验。
-const authorSchema = structuredClone(packageSchema)
-delete authorSchema.$id
-authorSchema.$defs.aurabot.required = authorSchema.$defs.aurabot.required.filter(key => key !== 'artifact')
-const checkSourcePackage = ajv.compile(authorSchema)
-
 function diagnostic(file, message) {
   console.error(`${file}: ${message}`)
   if (process.env.GITHUB_ACTIONS === 'true') {
@@ -40,7 +34,7 @@ async function main() {
   const owner = (process.env.GITHUB_REPOSITORY_OWNER || process.env.GITHUB_REPOSITORY?.split('/')[0] || process.env.AURABOT_PREVIEW_OWNER)?.toLowerCase()
   if (!owner) throw Error('请设置 GITHUB_REPOSITORY_OWNER 或 AURABOT_PREVIEW_OWNER')
   const statePath = '.aurabot/versions.json'
-  const versions = !packed && existsSync(statePath) ? await readJson(statePath) : {}
+  const versions = existsSync(statePath) ? await readJson(statePath) : {}
   const files = packed ? process.argv.slice(3) : (await readdir('modules', { withFileTypes: true }))
     .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
     .map(entry => join('modules', entry.name, 'package.json')).filter(file => existsSync(file))
@@ -55,13 +49,12 @@ async function main() {
       diagnostic(file, error.message)
       continue
     }
-    const alreadyPublished = Object.hasOwn(versions, pkg?.name) && versions[pkg.name] === pkg.version
-    const check = packed || alreadyPublished ? checkPackage : checkSourcePackage
-    if (!check(pkg)) {
-      for (const error of check.errors) diagnostic(file, 'package.schema.json ' + describe(error))
+    if (!checkPackage(pkg)) {
+      for (const error of checkPackage.errors) diagnostic(file, 'package.schema.json ' + describe(error))
       continue
     }
-    if (pkg.aurabot.artifact) sources.push({ url: resolve(file), owner })
+    const record = versions[pkg.name]
+    if (packed || record?.version === pkg.version) sources.push({ url: resolve(file), owner })
   }
 
   // 复用市场生成条目的逻辑，包括 scope、依赖和平台检查。

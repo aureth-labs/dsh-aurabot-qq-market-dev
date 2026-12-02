@@ -78,19 +78,15 @@ test('插件升级时可先构建 ZIP，同版本与打包后的清单必须有�
   const validate = (...args) => spawnSync(process.execPath, [
     fileURLToPath(new URL('../scripts/validate-release.mjs', import.meta.url)), ...args,
   ], { cwd, encoding: 'utf8', env: { ...process.env, GITHUB_REPOSITORY_OWNER: 'tester' } })
-  const setReleasedVersion = version => writeFile(join(cwd, '.aurabot', 'versions.json'), JSON.stringify({ [pkg.name]: version }))
-  await setReleasedVersion('0.9.0')
-  const preflight = validate()
-  assert.equal(preflight.status, 0, preflight.stderr)
-  assert.match(validate('--packed', file).stderr, /must have required property 'artifact'/)
-  await setReleasedVersion(pkg.version)
-  assert.match(validate().stderr, /must have required property 'artifact'/)
-  pkg.aurabot.artifact = { ...asset, sha256: 'invalid' }
-  await writeFile(file, JSON.stringify(pkg))
-  await setReleasedVersion('0.9.0')
-  assert.match(validate().stderr, /sha256/)
-  pkg.aurabot.artifact = asset
-  await writeFile(file, JSON.stringify(pkg))
+  const record = (version, artifact) => writeFile(join(cwd, '.aurabot', 'versions.json'), JSON.stringify({ [pkg.name]: { version, artifact } }))
+  await record('0.9.0', asset)
+  assert.equal(validate().status, 0)
+  assert.match(validate('--packed', file).stderr, /versions.json/)
+  await record(pkg.version, { ...asset, sha256: 'invalid' })
+  assert.match(validate().stderr, /artifact.sha256/)
+  await record(pkg.version, asset)
   const packed = validate('--packed', file)
   assert.equal(packed.status, 0, packed.stderr)
+  const { index } = await buildMarket([{ owner: 'tester', url: file }])
+  assert.deepEqual(index.entries[0].artifact, asset)
 })

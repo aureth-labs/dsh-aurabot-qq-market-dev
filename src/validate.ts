@@ -1,4 +1,4 @@
-import { CAPABILITIES, CATEGORIES, type PackageManifest } from './types.js'
+import { CAPABILITIES, CATEGORIES, type Artifact, type PackageManifest } from './types.js'
 
 /** 包名本身：小写字母 / 数字 / -，不带 @，也不带用户名前缀 */
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/
@@ -74,7 +74,7 @@ export function validateManifest(raw: unknown): ValidationResult {
 
   const aurabot = raw.aurabot
   if (!isRecord(aurabot)) {
-    errors.push('缺 aurabot 段（分类、能力、产物都写在里面）')
+    errors.push('缺 aurabot 段（描述插件的分类与能力）')
     return { errors }
   }
 
@@ -130,21 +130,26 @@ export function validateManifest(raw: unknown): ValidationResult {
     else if (platforms.includes('*') && platforms.length !== 1) errors.push('aurabot.platforms 里的 "*" 只能单独使用')
   }
 
-  const artifact = aurabot.artifact
+  if (errors.length) return { errors }
+  return { errors: [], manifest: raw as unknown as PackageManifest }
+}
+
+export function validateArtifact(artifact: unknown): Artifact {
+  const errors: string[] = []
   if (!isRecord(artifact)) {
-    errors.push('缺 aurabot.artifact（构建产物地址、sha256、大小）')
+    errors.push('缺 artifact（构建产物地址、sha256、大小）')
   } else {
     if (typeof artifact.url !== 'string' || !/^https:\/\/.+\.zip$/i.test(artifact.url)) {
-      errors.push('aurabot.artifact.url 要是 https 的 .zip 直链')
+      errors.push('artifact.url 要是 https 的 .zip 直链')
     }
     if (typeof artifact.sha256 !== 'string' || !SHA256_RE.test(artifact.sha256)) {
-      errors.push('aurabot.artifact.sha256 要是 64 位小写十六进制')
+      errors.push('artifact.sha256 要是 64 位小写十六进制')
     }
-    if (!Number.isInteger(artifact.size) || (artifact.size as number) <= 0) {
-      errors.push('aurabot.artifact.size 要是正整数（字节）')
+    if (!Number.isSafeInteger(artifact.size) || (artifact.size as number) <= 0) {
+      errors.push('artifact.size 要是正整数（字节）')
     }
   }
 
-  if (errors.length) return { errors }
-  return { errors: [], manifest: raw as unknown as PackageManifest }
+  if (errors.length) throw Error(errors.join('；'))
+  return artifact as Artifact
 }

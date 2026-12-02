@@ -5,7 +5,7 @@ AuraBot 插件市场的**索引与镜像构建**。
 ## 它做什么
 
 1. 维护一份收录表 `registry.jsonl`：一行一个作者仓库里 `package.json` 的 GitHub 链接
-2. 构建时逐个拉取、按 schema 校验、合成 `market.json`
+2. 构建时读取插件清单和同仓库、同一分支的 `.aurabot/versions.json`，按包名和版本匹配 ZIP 地址、大小与 SHA-256，校验后合成 `market.json`
 3. 单个插件缺少必填字段、清单读取失败或发行包校验失败时，跳过该插件，继续发布其余通过校验的插件。可在 Actions 任务摘要、市场首页或 `dist/report.md` 的「跳过」清单查看来源及原因。作者修正后，下次构建会重新检查。
 
 ## 快速开始

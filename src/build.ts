@@ -1,6 +1,7 @@
+import { dirname, join } from 'node:path'
 import { readFile } from 'node:fs/promises'
-import { DEFAULT_PANEL, ownerFromSource, qualify, validateManifest } from './validate.js'
-import type { MarketEntry, MarketIndex, PackageManifest, Source } from './types.js'
+import { DEFAULT_PANEL, ownerFromSource, qualify, validateArtifact, validateManifest } from './validate.js'
+import type { Artifact, MarketEntry, MarketIndex, PackageManifest, Source } from './types.js'
 
 export interface Failure {
   source: string
@@ -25,7 +26,7 @@ export interface BuildResult {
 
 /** 市场保留可点击的清单链接，构建读取原始 JSON。 */
 export function asRawView(url: string): string {
-  return url.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\//i, 'https://raw.githubusercontent.com/$1/$2/')
+  return url.replace(/^https:\/\/github\.com\/([^/]+)\/([^/]+)\/(?:blob|raw)\//i, 'https://raw.githubusercontent.com/$1/$2/')
 }
 
 async function readJson(source: string, timeoutMs: number): Promise<unknown> {
@@ -43,6 +44,17 @@ async function readJson(source: string, timeoutMs: number): Promise<unknown> {
   return JSON.parse(await readFile(source, 'utf8')) as unknown
 }
 
+export function versionsLocation(source: string): string {
+  const raw = asRawView(source)
+  const github = /^(https?:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[^/]+)\//i.exec(raw)
+  const cdn = /^(https?:\/\/(?:cdn\.)?jsdelivr\.net\/gh\/[^/]+\/[^/]+)\//i.exec(raw)
+  const repoRoot = github?.[1] ?? cdn?.[1]
+  if (repoRoot) return repoRoot + '/.aurabot/versions.json'
+  const root = raw.replace(/[/\\](?:modules|manifests)[/\\][^/\\]+[/\\]package\.json$/, '')
+  if (/^https?:\/\//i.test(raw)) return new URL('.aurabot/versions.json', root === raw ? raw : root + '/').href
+  return join(root === raw ? dirname(raw) : root, '.aurabot', 'versions.json')
+}
+
 function authorOf(manifest: PackageManifest): string {
   if (typeof manifest.author === 'string') return manifest.author
   return manifest.author?.name ?? ''
@@ -53,6 +65,7 @@ interface Candidate {
   owner: string
   name: string
   manifest: PackageManifest
+  artifact: Artifact
   source: string
 }
 
@@ -76,7 +89,7 @@ function toEntry(candidate: Candidate, id: string, verified: boolean): MarketEnt
     api: manifest.aurabot.api,
     license: manifest.license ?? '',
     author: authorOf(manifest),
-    artifact: manifest.aurabot.artifact,
+    artifact: candidate.artifact,
     source,
     verified,
   }
@@ -93,6 +106,7 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
   const timeoutMs = options.timeoutMs ?? 15_000
   const failures: Failure[] = []
   const candidates: Candidate[] = []
+  const ledgers = new Map<string, Promise<unknown>>()
 
   for (const item of sources) {
     const source = item.url
@@ -114,7 +128,17 @@ export async function buildMarket(sources: Source[], options: BuildOptions = {})
         continue
       }
       const name = manifest.name.split('/').at(-1)!
-      candidates.push({ id: qualify(owner, name), owner, name, manifest, source })
+      // 早期作者仓库的清单仍可被市场读取。新版发布程序只生成独立记录。
+      let artifact = (raw as { aurabot: { artifact?: unknown } }).aurabot.artifact
+      if (artifact === undefined) {
+        const location = versionsLocation(source)
+        if (!ledgers.has(location)) ledgers.set(location, readJson(location, timeoutMs))
+        const ledger = await ledgers.get(location) as Record<string, { version?: string; artifact?: unknown }> | null
+        const record = ledger && Object.hasOwn(ledger, manifest.name) ? ledger[manifest.name] : undefined
+        if (record?.version !== manifest.version) throw Error('versions.json 缺少 ' + manifest.name + '@' + manifest.version + ' 的发布记录')
+        artifact = record.artifact
+      }
+      candidates.push({ id: qualify(owner, name), owner, name, manifest, source, artifact: validateArtifact(artifact) })
     } catch (error) {
       failures.push({ source, reason: (error as Error).message })
     }

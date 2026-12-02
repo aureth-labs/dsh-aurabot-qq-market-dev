@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 import { asRawView, buildMarket } from '../lib/build.js'
 import { parseRegistry } from '../lib/registry.js'
-import { ownerFromSource, qualify, validateManifest } from '../lib/validate.js'
+import { ownerFromSource, qualify, validateArtifact, validateManifest } from '../lib/validate.js'
 
 const fixture = (name) => fileURLToPath(new URL(`./fixtures/${name}`, import.meta.url))
 const read = (name) => JSON.parse(readFileSync(fixture(name), 'utf8'))
@@ -39,10 +39,10 @@ test('分类必须是枚举里的一个', () => {
 })
 
 test('产物必须是 https 的 zip + 合法 sha256 + 正整数大小', () => {
-  const { errors } = validateManifest(read('bad-artifact.json'))
-  assert.ok(errors.some((e) => e.includes('artifact.url')))
-  assert.ok(errors.some((e) => e.includes('artifact.sha256')))
-  assert.ok(errors.some((e) => e.includes('artifact.size')))
+  const artifact = read('bad-artifact.json').aurabot.artifact
+  for (const field of ['url', 'sha256', 'size']) {
+    assert.throws(() => validateArtifact(artifact), new RegExp('artifact\\.' + field))
+  }
 })
 
 test('name 接受 npm scope；拒绝无 @ 的前缀和非法名称', () => {

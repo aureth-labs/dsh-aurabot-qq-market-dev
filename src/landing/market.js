@@ -24,6 +24,7 @@
   var links = document.querySelectorAll('#market-nav a');
   function selectMarket() {
     var showPersonas = location.hash === '#personas';
+    document.body.classList.toggle('persona-view', showPersonas);
     plugins.hidden = showPersonas;
     personas.hidden = !showPersonas;
     links.forEach(function (link) {
@@ -35,16 +36,34 @@
   window.addEventListener('hashchange', selectMarket);
   var personaSearch = document.getElementById('persona-search');
   var cards = personas.querySelectorAll('[data-persona]');
+  var tagSelect = document.getElementById('persona-tag');
+  var dialog = personas.querySelector('dialog');
+  if (typeof dialog.showModal === 'function') cards.forEach(function (card) {
+    var trigger = card.querySelector('[data-preview]');
+    trigger.hidden = false;
+    card.querySelector('[data-fallback]').hidden = true;
+    trigger.addEventListener('click', function () {
+      dialog.querySelector('h3').textContent = card.querySelector('h3').textContent;
+      dialog.querySelector('code').textContent = card.querySelector('code').textContent + '.md';
+      dialog.querySelector('pre').textContent = card.querySelector('pre').textContent;
+      dialog.querySelector('pre').scrollTop = 0;
+      dialog.showModal();
+    });
+  });
   personaSearch.hidden = !cards.length;
-  personaSearch.addEventListener('input', function () {
+  tagSelect.hidden = tagSelect.options.length < 2;
+  function filterPersonas() {
     var term = personaSearch.value.trim().toLowerCase();
     var matches = 0;
     cards.forEach(function (card) {
-      card.hidden = !card.dataset.persona.toLowerCase().includes(term);
+      var tags = Array.from(card.querySelectorAll('.ps-tag'), function (tag) { return tag.textContent; });
+      card.hidden = !card.dataset.persona.toLowerCase().includes(term) || (tagSelect.value && tags.indexOf(tagSelect.value) < 0);
       if (!card.hidden) matches++;
     });
     document.getElementById('persona-no-match').hidden = matches > 0;
-  });
+  }
+  personaSearch.addEventListener('input', filterPersonas);
+  tagSelect.addEventListener('change', filterPersonas);
 
   var PAGE_SIZE = Number(grid.dataset.pageSize);
   var items = Array.prototype.map.call(grid.children, function (card) {

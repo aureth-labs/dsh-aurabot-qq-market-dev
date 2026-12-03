@@ -15,6 +15,7 @@ AuraBot 插件市场的**索引与镜像构建**。
 ```markdown
 ---
 name: 海风
+description: 喜欢沿着海岸线旅行，收集沿途的风景与照片。
 tags: [旅行, 摄影]
 ---
 

@@ -55,7 +55,7 @@ function formatTime(iso: string, timeZone: string = TIME_ZONE): string {
 
 const asset = (name: string) => readFileSync(new URL('./landing/' + name, import.meta.url), 'utf8')
 const template = asset('index.html')
-const style = asset('market.css')
+const style = asset('market.css') + '\n' + asset('personas.css')
 const script = asset('market.js')
 
 function cardView(entry: MarketEntry) {
@@ -71,7 +71,8 @@ function cardView(entry: MarketEntry) {
 export function renderLanding({ index, failures, renamed }: BuildResult, personas: (MarketPersona & { raw: string })[] = []): string {
   const count = index.entries.length
   return Mustache.render(template, {
-    style, script, count, personas, pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
+    style, script, count, personas: personas.map(p => ({ ...p, mark: Array.from(p.name)[0], sizeLabel: formatSize(p.size) })),
+    personaTags: [...new Set(personas.flatMap(p => p.tags ?? []))], pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     generatedAt: index.generatedAt, localTime: formatTime(index.generatedAt), cards: index.entries.map(cardView),
     failureCount: failures.length, failures: failures.map(row => ({ ...row, id: row.id ?? '—' })),
     renameCount: renamed.length, renamed, clean: !failures.length && !renamed.length,

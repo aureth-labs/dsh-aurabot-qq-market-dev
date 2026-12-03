@@ -40,7 +40,7 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   const output = join(cwd, 'dist')
   const { entries, personas } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
   const digest = createHash('sha256').update(raw).digest('hex')
-  assert.deepEqual(personas, [{ id: 'seabreeze', name: '海风', size: Buffer.byteLength(raw), sha256: digest }])
+  assert.deepEqual(personas, [{ id: 'seabreeze', name: '海风', description: '海边的旅行者 <script>demo()</script>', tags: ['旅行'], size: Buffer.byteLength(raw), sha256: digest }])
   assert.equal(await readFile(join(output, 'artifacts', digest + '.md'), 'utf8'), raw)
   assert.match(await readFile(join(output, 'index.html'), 'utf8'), /&lt;script&gt;demo\(\)&lt;&#x2F;script&gt;/)
   assert.deepEqual(entries.map(({ id, version }) => [id, version]), [['tester/ping', manifest.version]])

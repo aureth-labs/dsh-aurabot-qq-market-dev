@@ -88,6 +88,8 @@ export interface MarketEntry {
 }
 
 export interface MarketPersona {
+  description?: string
+  tags?: string[]
   id: string
   name: string
   size: number

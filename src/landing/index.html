@@ -71,18 +71,31 @@
   <nav class="pager pager-bottom" id="pager-bottom" aria-label="翻页" hidden></nav>
   </section>
 
-  <section id="personas" class="report">
-    <div class="report-head"><h2>人格市场</h2><a href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格</a></div>
-    <input id="persona-search" type="search" placeholder="搜索人格名称或 ID" aria-label="搜索人格" hidden>
+  <section id="personas" class="persona-square">
+    <div class="ps-heading"><h2>人格广场</h2><a class="ps-button" href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格 ↗</a></div>
+    <div class="ps-tools">
+      <input class="ps-search" id="persona-search" type="search" placeholder="搜索名称、设定或标签…" aria-label="搜索人格" hidden>
+      <select class="ps-select" id="persona-tag" aria-label="按标签筛选" hidden><option value="">全部标签</option>{{#personaTags}}<option>{{.}}</option>{{/personaTags}}</select>
+    </div>
     <p id="persona-no-match" hidden>没有匹配的人格。</p>
+    <div class="ps-grid">
     {{#personas}}
-    <details class="report-block" data-persona="{{id}} {{name}}">
-      <summary>{{name}} · {{id}}</summary>
-      <pre>{{raw}}</pre>
-      <a href="./artifacts/{{sha256}}.md" download="{{id}}.md">下载人格文件</a>
-    </details>
+    <article class="ps-card" data-persona="{{id}} {{name}} {{description}} {{#tags}}{{.}} {{/tags}}">
+      <div class="ps-head"><span class="ps-mark" aria-hidden="true">{{mark}}</span><div class="ps-ident"><h3>{{name}}</h3><code>{{id}}</code></div></div>
+      {{#description}}<p class="ps-desc">{{.}}</p>{{/description}}
+      <div class="ps-tags">{{#tags}}<span class="ps-tag">{{.}}</span>{{/tags}}</div>
+      <div class="ps-foot"><span class="ps-size">Markdown · {{sizeLabel}}</span><div class="ps-actions">
+        <button class="ps-link" type="button" data-preview hidden>查看原文</button>
+        <a class="ps-button" href="./artifacts/{{sha256}}.md" download="{{id}}.md">下载文件 ↓</a>
+      </div></div>
+      <details data-fallback><summary>查看原文</summary><pre class="ps-raw">{{raw}}</pre></details>
+    </article>
     {{/personas}}
+    </div>
     {{^personas}}<p>暂无人格投稿。</p>{{/personas}}
+    <dialog class="ps-dialog" aria-labelledby="persona-title"><div class="ps-heading">
+      <div class="ps-ident"><h3 id="persona-title"></h3><code></code></div>
+      <form method="dialog"><button class="ps-button" autofocus>关闭</button></form></div><pre class="ps-raw"></pre></dialog>
   </section>
 
   <section class="report">

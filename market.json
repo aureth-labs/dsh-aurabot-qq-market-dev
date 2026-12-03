@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-03T08:46:15.623Z",
+  "generatedAt": "2026-12-03T10:49:22.426Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -482,14 +482,27 @@
     {
       "id": "dafeiyu",
       "name": "大肥鱼",
-      "sha256": "e797216d232083f5b0725ed29ff97b55039791f4f2003afee4b77a277630cb1a",
-      "size": 4121
+      "description": "蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。",
+      "tags": [
+        "仿真",
+        "真人感",
+        "甜美",
+        "粘人"
+      ],
+      "sha256": "c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302",
+      "size": 4282
     },
     {
       "id": "xiaohui",
       "name": "小绘精灵",
-      "sha256": "07dfa103df0eb654b8e23a90b335bf4ea63b9550ecfe1e8989f6dc955dfafd54",
-      "size": 6733
+      "description": "来自《卡拉彼丘》的星绘，说话轻快，偶尔带一句「喵」。她会接住群聊里的玩笑，也知道什么时候该安静下来听你说。",
+      "tags": [
+        "星绘",
+        "卡拉彼丘",
+        "星庇所"
+      ],
+      "sha256": "e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740",
+      "size": 6906
     }
   ]
 }

@@ -16,8 +16,8 @@ on:
       - 'package.json'
       - '.github/workflows/market.yml'
   schedule:
-    # 每天 03:00 UTC 重建一次，兜住作者仓库的日常更新
-    - cron: '0 3 * * *'
+    # 每三小时重建一次，收录作者仓库发布的新版本
+    - cron: '0 */3 * * *'
   workflow_dispatch:
 
 permissions:

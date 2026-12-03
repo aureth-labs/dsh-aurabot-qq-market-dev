@@ -22,11 +22,27 @@
   var plugins = document.getElementById('plugins');
   var personas = document.getElementById('personas');
   var links = document.querySelectorAll('#market-nav a');
+  var cards = personas.querySelectorAll('[data-persona]');
+  var detail = document.getElementById('persona-detail');
   function selectMarket() {
-    var showPersonas = location.hash === '#personas';
+    var detailId = location.hash.split('/')[1];
+    var showPersonas = location.hash === '#personas' || location.hash.startsWith('#personas/');
+    var card = showPersonas && Array.from(cards).find(function (item) { return item.dataset.id === detailId; });
+    document.getElementById('persona-list').hidden = !!card;
+    detail.hidden = !card;
+    if (card) {
+      detail.querySelector('h2').textContent = card.querySelector('h3').textContent;
+      detail.querySelector('code').textContent = card.dataset.id + '.md';
+      detail.querySelector('pre').textContent = card.querySelector('pre').textContent;
+      var file = card.querySelector('[download]');
+      var action = detail.querySelector('[data-file]');
+      action.href = file.href;
+      action.download = file.download;
+    }
     document.body.classList.toggle('persona-view', showPersonas);
     plugins.hidden = showPersonas;
     personas.hidden = !showPersonas;
+    if (card) detail.scrollIntoView({ block: 'start' });
     links.forEach(function (link) {
       if (link.hash === (showPersonas ? '#personas' : '#plugins')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -35,20 +51,10 @@
   selectMarket();
   window.addEventListener('hashchange', selectMarket);
   var personaSearch = document.getElementById('persona-search');
-  var cards = personas.querySelectorAll('[data-persona]');
   var tagSelect = document.getElementById('persona-tag');
-  var dialog = personas.querySelector('dialog');
-  if (typeof dialog.showModal === 'function') cards.forEach(function (card) {
-    var trigger = card.querySelector('[data-preview]');
-    trigger.hidden = false;
+  cards.forEach(function (card) {
+    card.querySelector('[data-preview]').hidden = false;
     card.querySelector('[data-fallback]').hidden = true;
-    trigger.addEventListener('click', function () {
-      dialog.querySelector('h3').textContent = card.querySelector('h3').textContent;
-      dialog.querySelector('code').textContent = card.querySelector('code').textContent + '.md';
-      dialog.querySelector('pre').textContent = card.querySelector('pre').textContent;
-      dialog.querySelector('pre').scrollTop = 0;
-      dialog.showModal();
-    });
   });
   personaSearch.hidden = !cards.length;
   tagSelect.hidden = tagSelect.options.length < 2;

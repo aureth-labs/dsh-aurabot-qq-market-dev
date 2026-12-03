@@ -72,7 +72,8 @@
   </section>
 
   <section id="personas" class="persona-square">
-    <div class="ps-heading"><h2>人格广场</h2><a class="ps-button" href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格 ↗</a></div>
+    <div id="persona-list">
+    <div class="ps-heading"><h2>人格市场</h2><a class="ps-button" href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格 ↗</a></div>
     <div class="ps-tools">
       <input class="ps-search" id="persona-search" type="search" placeholder="搜索名称、设定或标签…" aria-label="搜索人格" hidden>
       <select class="ps-select" id="persona-tag" aria-label="按标签筛选" hidden><option value="">全部标签</option>{{#personaTags}}<option>{{.}}</option>{{/personaTags}}</select>
@@ -80,22 +81,25 @@
     <p id="persona-no-match" hidden>没有匹配的人格。</p>
     <div class="ps-grid">
     {{#personas}}
-    <article class="ps-card" data-persona="{{id}} {{name}} {{description}} {{#tags}}{{.}} {{/tags}}">
-      <div class="ps-head"><span class="ps-mark" aria-hidden="true">{{mark}}</span><div class="ps-ident"><h3>{{name}}</h3><code>{{id}}</code></div></div>
+    <article class="ps-card" data-id="{{id}}" data-persona="{{id}} {{name}} {{description}} {{#tags}}{{.}} {{/tags}}">
+      <div class="ps-ident"><h3><a class="ps-title" href="#personas/{{id}}">{{name}}</a></h3></div>
       {{#description}}<p class="ps-desc">{{.}}</p>{{/description}}
       <div class="ps-tags">{{#tags}}<span class="ps-tag">{{.}}</span>{{/tags}}</div>
-      <div class="ps-foot"><span class="ps-size">Markdown · {{sizeLabel}}</span><div class="ps-actions">
-        <button class="ps-link" type="button" data-preview hidden>查看原文</button>
-        <a class="ps-button" href="./artifacts/{{sha256}}.md" download="{{id}}.md">下载文件 ↓</a>
+      <div class="ps-foot"><span class="ps-size" title="GitHub Release 附件下载次数，随市场索引更新">{{#downloadLabel}}下载 {{.}} 次{{/downloadLabel}}{{^downloadLabel}}下载量暂无数据{{/downloadLabel}}</span><div class="ps-actions">
+        <a class="ps-link" href="#personas/{{id}}" data-preview hidden>查看原文</a>
+        <a class="ps-button" href="{{fileUrl}}" download="{{id}}.md">下载文件 ↓</a>
       </div></div>
       <details data-fallback><summary>查看原文</summary><pre class="ps-raw">{{raw}}</pre></details>
     </article>
     {{/personas}}
     </div>
     {{^personas}}<p>暂无人格投稿。</p>{{/personas}}
-    <dialog class="ps-dialog" aria-labelledby="persona-title"><div class="ps-heading">
-      <div class="ps-ident"><h3 id="persona-title"></h3><code></code></div>
-      <form method="dialog"><button class="ps-button" autofocus>关闭</button></form></div><pre class="ps-raw"></pre></dialog>
+    </div>
+    <section id="persona-detail" class="ps-detail" hidden aria-labelledby="persona-title">
+      <a class="ps-link" href="#personas">← 返回人格市场</a>
+      <div class="ps-heading"><div class="ps-ident"><h2 id="persona-title"></h2><code></code></div>
+      <a class="ps-button primary" data-file>下载文件 ↓</a></div><pre class="ps-raw"></pre>
+    </section>
   </section>
 
   <section class="report">

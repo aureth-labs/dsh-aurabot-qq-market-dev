@@ -88,6 +88,8 @@ export interface MarketEntry {
 }
 
 export interface MarketPersona {
+  downloads?: number
+  downloadUrl?: string
   description?: string
   tags?: string[]
   id: string

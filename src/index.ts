@@ -58,6 +58,16 @@ async function main(): Promise<number> {
 
   await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
   const personas = await buildPersonas(resolve('personas'), dirname(outPath))
+  const snapshot = arg('--persona-downloads', '')
+  if (snapshot) {
+    const stats = JSON.parse(await readFile(snapshot, 'utf8')) as { id: string; sha256: string; downloadUrl: string; downloads: number }[]
+    for (const card of personas) {
+      const stat = stats.find(row => row.id === card.id && row.sha256 === card.sha256)
+      if (!stat || !Number.isSafeInteger(stat.downloads) || stat.downloads < 0) throw Error('缺少人格下载记录：' + card.id)
+      card.downloadUrl = stat.downloadUrl
+      card.downloads = stat.downloads
+    }
+  }
   result.index.personas = personas.map(({ raw, ...card }) => card)
 
   await mkdir(dirname(outPath), { recursive: true })

@@ -71,7 +71,8 @@ function cardView(entry: MarketEntry) {
 export function renderLanding({ index, failures, renamed }: BuildResult, personas: (MarketPersona & { raw: string })[] = []): string {
   const count = index.entries.length
   return Mustache.render(template, {
-    style, script, count, personas: personas.map(p => ({ ...p, mark: Array.from(p.name)[0], sizeLabel: formatSize(p.size) })),
+    style, script, count, personas: personas.map(p => ({ ...p, downloadLabel: p.downloads?.toLocaleString('zh-CN'),
+      fileUrl: p.downloadUrl || './artifacts/' + p.sha256 + '.md' })),
     personaTags: [...new Set(personas.flatMap(p => p.tags ?? []))], pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     generatedAt: index.generatedAt, localTime: formatTime(index.generatedAt), cards: index.entries.map(cardView),
     failureCount: failures.length, failures: failures.map(row => ({ ...row, id: row.id ?? '—' })),

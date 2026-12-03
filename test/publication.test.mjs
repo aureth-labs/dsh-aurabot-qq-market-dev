@@ -52,6 +52,16 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
     assert.match(report, /第 1 行/)
   }
   assert.equal(run('--strict').status, 1)
+  const snapshot = join(cwd, 'downloads.json')
+  const downloadUrl = 'https://github.com/tester/market/releases/download/market-latest/persona-seabreeze.' + digest + '.md'
+  await writeFile(snapshot, JSON.stringify([{ id: 'seabreeze', sha256: digest, downloadUrl, downloads: 0 }]))
+  assert.equal(run('--persona-downloads', snapshot).status, 0)
+  const indexed = JSON.parse(await readFile(join(output, 'market.json'), 'utf8')).personas[0]
+  assert.equal(indexed.downloadUrl, downloadUrl)
+  assert.equal(indexed.downloads, 0)
+  const page = await readFile(join(output, 'index.html'), 'utf8')
+  assert.match(page, /下载 0 次/)
+  assert.match(page, /href="#personas\/seabreeze"/)
 
   // 模拟镜像目录不可写入目标 ZIP。发布端的故障应让任务失败。
   const target = join(output, entries[0].artifact.mirror)

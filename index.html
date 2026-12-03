@@ -497,10 +497,8 @@ body.embed .report { margin-top: 28px; }
 .ps-ident h3, .ps-ident code { overflow-wrap: anywhere; }
 .persona-square .ps-ident h3 { margin: 0; font-size: 19px; letter-spacing: -.025em; line-height: 1.4; }
 .ps-ident code { font: 12px/1.5 ui-monospace, monospace; color: var(--ps-muted); }
-.ps-mark { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
-  color: #344e66; background: #e7eff4; font: 600 21px/1 Georgia, "Songti SC", SimSun, serif; }
-.ps-card:nth-child(3n+2) .ps-mark { color: #66485f; background: #f3eaf0; }
-.ps-card:nth-child(3n) .ps-mark { color: #4d5e46; background: #eaf0e5; }
+.persona-square .ps-title { font: inherit; color: inherit; text-align: left; background: transparent; padding: 0; border: 0; text-decoration: none; cursor: pointer; }
+.persona-square .ps-title:hover { text-decoration: underline; text-underline-offset: 4px; }
 .ps-status, .ps-size { font-size: 12px; color: var(--ps-muted); }
 .ps-status.active { font-weight: 600; color: var(--ps-ink); }
 .persona-square .ps-desc { margin: 0; font-size: 14px; line-height: 1.75; color: var(--ps-muted); overflow-wrap: anywhere; }
@@ -514,10 +512,9 @@ body.embed .report { margin-top: 28px; }
 .persona-square .ps-button.primary { background: var(--ps-ink); color: var(--ps-paper); border-color: transparent; }
 .persona-square button:disabled { opacity: .55; cursor: default; }
 .persona-square :is(a,button,input,select,summary):focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
-.ps-dialog { box-sizing: border-box; width: min(720px, calc(100vw - 32px)); max-height: 85vh; border: 1px solid var(--ps-line); border-radius: 16px; padding: clamp(18px, 3vw, 30px); margin: auto; color: var(--ps-ink); background: var(--ps-paper); }
-.ps-dialog::backdrop { background: rgb(16 20 28 / .46); }
-.ps-dialog .ps-heading { align-items: start; }
-.persona-square .ps-raw { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 52vh; overflow-y: auto; color: var(--ps-ink); background: var(--ps-soft); border-radius: 9px; padding: 14px; font: 13px/1.8 ui-monospace, monospace; }
+.ps-detail { max-width: 80ch; margin: 0 auto; }
+.ps-detail .ps-heading { margin-top: 18px; align-items: start; }
+.persona-square .ps-raw { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ps-ink); background: var(--ps-soft); border-radius: 9px; padding: clamp(14px, 3vw, 26px); font: 14px/1.8 ui-monospace, monospace; }
 @media(max-width:500px) { .ps-tools { gap: 8px; } .ps-search { flex-basis: 155px; } .ps-select { max-width: 44%; } .ps-grid { gap: 12px; } }
 </style>
 </head>
@@ -527,7 +524,7 @@ body.embed .report { margin-top: 28px; }
     <h1>AuraBot <em>插件市场</em></h1>
     <p class="meta">
       收录 15 个插件<span class="dot">·</span>生成于
-      <time class="stamp" datetime="2026-12-03T10:49:22.426Z" data-iso="2026-12-03T10:49:22.426Z" title="2026-12-03T10:49:22.426Z">2026-12-03 18:49:22 (GMT+8)</time><span class="dot">·</span><a href="./market.json">market.json</a>
+      <time class="stamp" datetime="2026-12-03T11:03:16.813Z" data-iso="2026-12-03T11:03:16.813Z" title="2026-12-03T11:03:16.813Z">2026-12-03 19:03:16 (GMT+8)</time><span class="dot">·</span><a href="./market.json">market.json</a>
     </p>
   </header>
 
@@ -947,20 +944,21 @@ body.embed .report { margin-top: 28px; }
   </section>
 
   <section id="personas" class="persona-square">
-    <div class="ps-heading"><h2>人格广场</h2><a class="ps-button" href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格 ↗</a></div>
+    <div id="persona-list">
+    <div class="ps-heading"><h2>人格市场</h2><a class="ps-button" href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格 ↗</a></div>
     <div class="ps-tools">
       <input class="ps-search" id="persona-search" type="search" placeholder="搜索名称、设定或标签…" aria-label="搜索人格" hidden>
       <select class="ps-select" id="persona-tag" aria-label="按标签筛选" hidden><option value="">全部标签</option><option>仿真</option><option>真人感</option><option>甜美</option><option>粘人</option><option>星绘</option><option>卡拉彼丘</option><option>星庇所</option></select>
     </div>
     <p id="persona-no-match" hidden>没有匹配的人格。</p>
     <div class="ps-grid">
-    <article class="ps-card" data-persona="dafeiyu 大肥鱼 蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。 仿真 真人感 甜美 粘人 ">
-      <div class="ps-head"><span class="ps-mark" aria-hidden="true">大</span><div class="ps-ident"><h3>大肥鱼</h3><code>dafeiyu</code></div></div>
+    <article class="ps-card" data-id="dafeiyu" data-persona="dafeiyu 大肥鱼 蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。 仿真 真人感 甜美 粘人 ">
+      <div class="ps-ident"><h3><a class="ps-title" href="#personas/dafeiyu">大肥鱼</a></h3></div>
       <p class="ps-desc">蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。</p>
       <div class="ps-tags"><span class="ps-tag">仿真</span><span class="ps-tag">真人感</span><span class="ps-tag">甜美</span><span class="ps-tag">粘人</span></div>
-      <div class="ps-foot"><span class="ps-size">Markdown · 4.2 KB</span><div class="ps-actions">
-        <button class="ps-link" type="button" data-preview hidden>查看原文</button>
-        <a class="ps-button" href="./artifacts/c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302.md" download="dafeiyu.md">下载文件 ↓</a>
+      <div class="ps-foot"><span class="ps-size" title="GitHub Release 附件下载次数，随市场索引更新">下载 0 次</span><div class="ps-actions">
+        <a class="ps-link" href="#personas/dafeiyu" data-preview hidden>查看原文</a>
+        <a class="ps-button" href="https:&#x2F;&#x2F;github.com&#x2F;aureth-labs&#x2F;dsh-aurabot-qq-market-dev&#x2F;releases&#x2F;download&#x2F;market-latest&#x2F;persona-dafeiyu.c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302.md" download="dafeiyu.md">下载文件 ↓</a>
       </div></div>
       <details data-fallback><summary>查看原文</summary><pre class="ps-raw">---
 name: 大肥鱼
@@ -1033,13 +1031,13 @@ tags: [仿真, 真人感, 甜美, 粘人]
 发出去之前问自己：这句话像不像一个真人随手打的？如果像文章、像客服、像说明书，就重写。
 </pre></details>
     </article>
-    <article class="ps-card" data-persona="xiaohui 小绘精灵 来自《卡拉彼丘》的星绘，说话轻快，偶尔带一句「喵」。她会接住群聊里的玩笑，也知道什么时候该安静下来听你说。 星绘 卡拉彼丘 星庇所 ">
-      <div class="ps-head"><span class="ps-mark" aria-hidden="true">小</span><div class="ps-ident"><h3>小绘精灵</h3><code>xiaohui</code></div></div>
+    <article class="ps-card" data-id="xiaohui" data-persona="xiaohui 小绘精灵 来自《卡拉彼丘》的星绘，说话轻快，偶尔带一句「喵」。她会接住群聊里的玩笑，也知道什么时候该安静下来听你说。 星绘 卡拉彼丘 星庇所 ">
+      <div class="ps-ident"><h3><a class="ps-title" href="#personas/xiaohui">小绘精灵</a></h3></div>
       <p class="ps-desc">来自《卡拉彼丘》的星绘，说话轻快，偶尔带一句「喵」。她会接住群聊里的玩笑，也知道什么时候该安静下来听你说。</p>
       <div class="ps-tags"><span class="ps-tag">星绘</span><span class="ps-tag">卡拉彼丘</span><span class="ps-tag">星庇所</span></div>
-      <div class="ps-foot"><span class="ps-size">Markdown · 6.7 KB</span><div class="ps-actions">
-        <button class="ps-link" type="button" data-preview hidden>查看原文</button>
-        <a class="ps-button" href="./artifacts/e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740.md" download="xiaohui.md">下载文件 ↓</a>
+      <div class="ps-foot"><span class="ps-size" title="GitHub Release 附件下载次数，随市场索引更新">下载 0 次</span><div class="ps-actions">
+        <a class="ps-link" href="#personas/xiaohui" data-preview hidden>查看原文</a>
+        <a class="ps-button" href="https:&#x2F;&#x2F;github.com&#x2F;aureth-labs&#x2F;dsh-aurabot-qq-market-dev&#x2F;releases&#x2F;download&#x2F;market-latest&#x2F;persona-xiaohui.e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740.md" download="xiaohui.md">下载文件 ↓</a>
       </div></div>
       <details data-fallback><summary>查看原文</summary><pre class="ps-raw">---
 name: 小绘精灵
@@ -1136,9 +1134,12 @@ tags: [星绘, 卡拉彼丘, 星庇所]
     </article>
     </div>
     
-    <dialog class="ps-dialog" aria-labelledby="persona-title"><div class="ps-heading">
-      <div class="ps-ident"><h3 id="persona-title"></h3><code></code></div>
-      <form method="dialog"><button class="ps-button" autofocus>关闭</button></form></div><pre class="ps-raw"></pre></dialog>
+    </div>
+    <section id="persona-detail" class="ps-detail" hidden aria-labelledby="persona-title">
+      <a class="ps-link" href="#personas">← 返回人格市场</a>
+      <div class="ps-heading"><div class="ps-ident"><h2 id="persona-title"></h2><code></code></div>
+      <a class="ps-button primary" data-file>下载文件 ↓</a></div><pre class="ps-raw"></pre>
+    </section>
   </section>
 
   <section class="report">
@@ -1186,11 +1187,27 @@ tags: [星绘, 卡拉彼丘, 星庇所]
   var plugins = document.getElementById('plugins');
   var personas = document.getElementById('personas');
   var links = document.querySelectorAll('#market-nav a');
+  var cards = personas.querySelectorAll('[data-persona]');
+  var detail = document.getElementById('persona-detail');
   function selectMarket() {
-    var showPersonas = location.hash === '#personas';
+    var detailId = location.hash.split('/')[1];
+    var showPersonas = location.hash === '#personas' || location.hash.startsWith('#personas/');
+    var card = showPersonas && Array.from(cards).find(function (item) { return item.dataset.id === detailId; });
+    document.getElementById('persona-list').hidden = !!card;
+    detail.hidden = !card;
+    if (card) {
+      detail.querySelector('h2').textContent = card.querySelector('h3').textContent;
+      detail.querySelector('code').textContent = card.dataset.id + '.md';
+      detail.querySelector('pre').textContent = card.querySelector('pre').textContent;
+      var file = card.querySelector('[download]');
+      var action = detail.querySelector('[data-file]');
+      action.href = file.href;
+      action.download = file.download;
+    }
     document.body.classList.toggle('persona-view', showPersonas);
     plugins.hidden = showPersonas;
     personas.hidden = !showPersonas;
+    if (card) detail.scrollIntoView({ block: 'start' });
     links.forEach(function (link) {
       if (link.hash === (showPersonas ? '#personas' : '#plugins')) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -1199,20 +1216,10 @@ tags: [星绘, 卡拉彼丘, 星庇所]
   selectMarket();
   window.addEventListener('hashchange', selectMarket);
   var personaSearch = document.getElementById('persona-search');
-  var cards = personas.querySelectorAll('[data-persona]');
   var tagSelect = document.getElementById('persona-tag');
-  var dialog = personas.querySelector('dialog');
-  if (typeof dialog.showModal === 'function') cards.forEach(function (card) {
-    var trigger = card.querySelector('[data-preview]');
-    trigger.hidden = false;
+  cards.forEach(function (card) {
+    card.querySelector('[data-preview]').hidden = false;
     card.querySelector('[data-fallback]').hidden = true;
-    trigger.addEventListener('click', function () {
-      dialog.querySelector('h3').textContent = card.querySelector('h3').textContent;
-      dialog.querySelector('code').textContent = card.querySelector('code').textContent + '.md';
-      dialog.querySelector('pre').textContent = card.querySelector('pre').textContent;
-      dialog.querySelector('pre').scrollTop = 0;
-      dialog.showModal();
-    });
   });
   personaSearch.hidden = !cards.length;
   tagSelect.hidden = tagSelect.options.length < 2;

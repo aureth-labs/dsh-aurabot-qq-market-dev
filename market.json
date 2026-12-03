@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-03T10:49:22.426Z",
+  "generatedAt": "2026-12-03T11:03:16.813Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -490,7 +490,9 @@
         "粘人"
       ],
       "sha256": "c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302",
-      "size": 4282
+      "size": 4282,
+      "downloadUrl": "https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/persona-dafeiyu.c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302.md",
+      "downloads": 0
     },
     {
       "id": "xiaohui",
@@ -502,7 +504,9 @@
         "星庇所"
       ],
       "sha256": "e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740",
-      "size": 6906
+      "size": 6906,
+      "downloadUrl": "https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/releases/download/market-latest/persona-xiaohui.e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740.md",
+      "downloads": 0
     }
   ]
 }

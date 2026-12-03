@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-03T11:53:08.794Z",
+  "generatedAt": "2026-12-03T12:12:18.392Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -222,7 +222,7 @@
       "packageName": "@aurabot-plugin/playmusic",
       "version": "2.0.0-beta.18",
       "displayName": "语音点歌",
-      "description": "点歌：搜哔哩哔哩/网易云的原唱，按匹配度挑最优一首，下载后抽成 mp3 当语音条发到当前会话。不需要任何 Cookie",
+      "description": "搜索哔哩哔哩或网易云的歌曲，在当前会话发送语音条或可下载的 MP3 文件。",
       "panel": "./dist/panel.js",
       "category": "social",
       "capabilities": [
@@ -286,7 +286,7 @@
       "owner": "shangxueink",
       "name": "qzone",
       "packageName": "@aurabot-plugin/qzone",
-      "version": "2.0.0-beta.21",
+      "version": "2.0.0-beta.22",
       "displayName": "QQ 空间",
       "description": "按 QQ 机器人账号写空间日记、回复评论并浏览好友动态",
       "panel": "./dist/panel.js",
@@ -306,10 +306,10 @@
       "license": "MIT",
       "author": "",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-qzone-v2.0.0-beta.21/aurabot-plugin-qzone-v2.0.0-beta.21.zip",
-        "sha256": "6aed4437dde3cc744319e9d3e224cd0d80d2f52e5607acdb39852ccb9bb32355",
-        "size": 39657,
-        "mirror": "artifacts/6aed4437dde3cc744319e9d3e224cd0d80d2f52e5607acdb39852ccb9bb32355.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-qzone-v2.0.0-beta.22/aurabot-plugin-qzone-v2.0.0-beta.22.zip",
+        "sha256": "b14e6c48a0a18b7ae7d44dbcdac5a4efdbbefc634d503baac0e92ba9812b83f1",
+        "size": 51605,
+        "mirror": "artifacts/b14e6c48a0a18b7ae7d44dbcdac5a4efdbbefc634d503baac0e92ba9812b83f1.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/qzone/package.json",
       "verified": false
@@ -492,7 +492,7 @@
       "size": 4282,
       "sha256": "c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302",
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/903c7e25ed9fa9f0c2a7ccb176c203cc8f074b6e/data/personas/dafeiyu.md"
+      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/685cdd58dac372b366a57cb29edeb74f2cd224f5/data/personas/dafeiyu.md"
     },
     {
       "id": "xiaohui",
@@ -506,7 +506,7 @@
       "size": 6906,
       "sha256": "e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740",
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/903c7e25ed9fa9f0c2a7ccb176c203cc8f074b6e/data/personas/xiaohui.md"
+      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/685cdd58dac372b366a57cb29edeb74f2cd224f5/data/personas/xiaohui.md"
     }
   ]
 }

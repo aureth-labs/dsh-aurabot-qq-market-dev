@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import Mustache from 'mustache'
 import type { BuildResult } from './build.js'
-import type { MarketEntry } from './types.js'
+import type { MarketEntry, MarketPersona } from './types.js'
 
 const CATEGORY_LABEL: Record<string, string> = {
   adapter: '适配器',
@@ -68,10 +68,10 @@ function cardView(entry: MarketEntry) {
 }
 
 /** Pages and downloadable releases both serve a self-contained, server-rendered page. */
-export function renderLanding({ index, failures, renamed }: BuildResult): string {
+export function renderLanding({ index, failures, renamed }: BuildResult, personas: (MarketPersona & { raw: string })[] = []): string {
   const count = index.entries.length
   return Mustache.render(template, {
-    style, script, count, pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
+    style, script, count, personas, pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     generatedAt: index.generatedAt, localTime: formatTime(index.generatedAt), cards: index.entries.map(cardView),
     failureCount: failures.length, failures: failures.map(row => ({ ...row, id: row.id ?? '—' })),
     renameCount: renamed.length, renamed, clean: !failures.length && !renamed.length,

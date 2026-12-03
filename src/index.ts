@@ -5,6 +5,7 @@ import { mirrorArtifacts } from './artifacts.js'
 import { buildMarket } from './build.js'
 import { parseRegistry } from './registry.js'
 import { renderLanding } from './landing.js'
+import { buildPersonas } from './personas.js'
 import { renderReport } from './report.js'
 
 const arg = (name: string, fallback: string): string => {
@@ -56,6 +57,8 @@ async function main(): Promise<number> {
   for (const reason of errors) result.failures.push({ source: registry, reason })
 
   await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
+  const personas = await buildPersonas(resolve('personas'), dirname(outPath))
+  result.index.personas = personas.map(({ raw, ...card }) => card)
 
   await mkdir(dirname(outPath), { recursive: true })
   await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')
@@ -64,7 +67,7 @@ async function main(): Promise<number> {
 
   // Pages 的根路径得有东西，否则 / 直接 404，看着像没部署成功。
   const landingPath = resolve(dirname(outPath), 'index.html')
-  await writeFile(landingPath, renderLanding(result), 'utf8')
+  await writeFile(landingPath, renderLanding(result, personas), 'utf8')
 
   console.log(`收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个`)
   console.log(`索引：${outPath}`)

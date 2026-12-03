@@ -8,6 +8,19 @@
   "properties": {
     "schema": { "const": 2 },
     "generatedAt": { "type": "string", "format": "date-time" },
+    "personas": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "name", "size", "sha256"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9_-]{1,40}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "size": { "type": "integer", "minimum": 1, "maximum": 262144 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
     "entries": {
       "type": "array",
       "items": {

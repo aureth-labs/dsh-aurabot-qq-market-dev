@@ -30,12 +30,19 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   await writeFile(join(cwd, 'registry.jsonl'), ['{invalid', ...sources].join('\n'))
 
   const run = (...flags) => spawnSync(process.execPath, [cli, 'build', '--artifact-dir', fixtures, ...flags], { cwd, encoding: 'utf8' })
+  const raw = '---\nname: 海风\ntags: [旅行]\n---\n\n海边的旅行者 <script>demo()</script>\n'
+  await mkdir(join(cwd, 'personas'))
+  await writeFile(join(cwd, 'personas', 'seabreeze.md'), raw)
   const publish = run()
   assert.equal(publish.status, 0, publish.stderr)
   assert.equal(publish.stderr, '')
   assert.match(publish.stdout, /收录 1 个，跳过 2 个/)
   const output = join(cwd, 'dist')
-  const { entries } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
+  const { entries, personas } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
+  const digest = createHash('sha256').update(raw).digest('hex')
+  assert.deepEqual(personas, [{ id: 'seabreeze', name: '海风', size: Buffer.byteLength(raw), sha256: digest }])
+  assert.equal(await readFile(join(output, 'artifacts', digest + '.md'), 'utf8'), raw)
+  assert.match(await readFile(join(output, 'index.html'), 'utf8'), /&lt;script&gt;demo\(\)&lt;&#x2F;script&gt;/)
   assert.deepEqual(entries.map(({ id, version }) => [id, version]), [['tester/ping', manifest.version]])
   assert.deepEqual(await readFile(join(output, entries[0].artifact.mirror)), archive)
   for (const name of ['report.md', 'index.html']) {

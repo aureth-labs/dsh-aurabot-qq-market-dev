@@ -18,6 +18,7 @@
     </p>
   </header>
 
+  <nav aria-label="市场分类"><a href="#grid">插件市场</a> · <a href="#personas">人格市场</a></nav>
   <div class="toolbar">
     <div class="search" id="search-box">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -67,6 +68,18 @@
   </main>
 
   <nav class="pager pager-bottom" id="pager-bottom" aria-label="翻页" hidden></nav>
+
+  <section id="personas" class="report">
+    <div class="report-head"><h2>人格市场</h2><a href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/personas">投稿人格</a></div>
+    {{#personas}}
+    <details class="report-block">
+      <summary>{{name}} · {{id}}</summary>
+      <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{raw}}</pre>
+      <a href="./artifacts/{{sha256}}.md" download="{{id}}.md">下载人格文件</a>
+    </details>
+    {{/personas}}
+    {{^personas}}<p>暂无人格投稿。</p>{{/personas}}
+  </section>
 
   <section class="report">
     <div class="report-head">

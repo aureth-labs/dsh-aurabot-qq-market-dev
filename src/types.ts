@@ -87,7 +87,15 @@ export interface MarketEntry {
   verified: boolean
 }
 
+export interface MarketPersona {
+  id: string
+  name: string
+  size: number
+  sha256: string
+}
+
 export interface MarketIndex {
+  personas?: MarketPersona[]
   schema: 2
   generatedAt: string
   entries: MarketEntry[]

@@ -4,6 +4,7 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mirrorArtifacts } from './artifacts.js'
 import { buildMarket } from './build.js'
+import { buildPersonas } from './personas.js'
 import { parseRegistry } from './registry.js'
 
 const root = process.cwd()
@@ -30,6 +31,7 @@ if (result.failures.length || result.renamed.length || result.index.entries.leng
   throw Error('请先在发布仓库运行 npm run dry-run。原索引已保留。')
 }
 for (const entry of result.index.entries) entry.source = upstream.get(entry.source)!.url
+result.index.personas = (await buildPersonas(join(root, 'personas'), output)).map(({ raw, ...card }) => card)
 const tmp = join(output, '.' + randomUUID() + '.json')
 try {
   await writeFile(tmp, JSON.stringify(result.index, null, 2) + '\n')

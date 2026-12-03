@@ -4,34 +4,46 @@ AuraBot 插件市场的**索引与镜像构建**。
 
 ## 它做什么
 
-1. 维护一份收录表 `registry.jsonl`：一行一个作者仓库里 `package.json` 的 GitHub 链接
+1. 维护一份收录表 `data/registry/registry.jsonl`：一行一个作者仓库里 `package.json` 的 GitHub 链接
 2. 构建时读取插件清单和同仓库、同一分支的 `.aurabot/versions.json`，按包名和版本匹配 ZIP 地址、大小与 SHA-256，校验后合成 `market.json`
 3. 单个插件缺少必填字段、清单读取失败或发行包校验失败时，跳过该插件，继续发布其余通过校验的插件。可在 Actions 任务摘要、市场首页或 `dist/report.md` 的「跳过」清单查看来源及原因。作者修正后，下次构建会重新检查。
 
 ## 投稿人格
 
-在 `personas/` 添加一个 UTF-8 Markdown 文件，向本仓库的 `main` 提交 PR。文件名就是人格 ID，可用 1 至 40 个小写英文字母、数字、下划线或连字符；每份文件最多 256 KiB。请使用独立的 ID。文件以如下格式填写，`name` 和正文必填，`tags` 可选。
+将人格写成 UTF-8 编码的 Markdown 文件（最大 256 KiB），保存在作者自己的公开 GitHub 仓库。向本仓库提交 PR，在 `data/registry/personas.jsonl` 追加一行，填写文件的 GitHub 链接。例如：
+
+```jsonl
+"https://github.com/作者/仓库/blob/main/cards/海风.md"
+```
+
+可以链接分支或固定提交。含斜杠的分支请使用 GitHub 的文件永久链接（提交 SHA）。同名 ID 冲突时可写成 `{"id":"seabreeze","url":"文件链接"}`。ID 支持 1 至 40 个小写字母、数字、下划线或连字符。中文文件名可直接使用，市场会为它生成稳定的本机 ID。
+
+文件顶部可以用两个单独成行的 `---` 包住元数据。各字段均可选，每个字段占一行，值直接写文字。省略 `name` 时使用去掉扩展名的文件名，省略 `description` 时卡片只展示名称和标签。正文支持任意层级的 Markdown 标题。
 
 ```markdown
 ---
 name: 海风
-description: 喜欢沿着海岸线旅行，收集沿途的风景与照片。
+description: 在海岸旅行的摄影师，喜欢记录潮汐。
 tags: [旅行, 摄影]
 ---
 
-你是海风，一位喜欢在海边拍照的旅行者。
+# 角色设定
+你是海风。回答潮汐日志时，先写今天的日期和星期。
+
+## 写日志
+今天是 ${date}，${weekday}。当地时间 ${time}，时区 ${timezone}。
 ```
 
-合并后，市场会自动构建。在 GitHub Pages 点击人格名称或「查看原文」即可打开完整 Markdown 并分享详情链接。AuraBot 控制台的「模块市场 → 人格市场」可直接安装，下载后即可选用。同 ID 的本机人格会保留已有内容。
+正文中的这四个 JavaScript 模板变量由 AuraBot 在每轮对话时读取宿主本地时间并替换。日期形如 `2026-12-03`，时间形如 `19:30:00`，星期形如「星期四」，时区形如 `Asia/Shanghai`。其他表达式按原文保留。
 
-卡片的下载量取自 GitHub Release 附件。网页下载与联网控制台安装使用同一附件，各版本的次数按人格 ID 累加，随市场索引每三小时刷新。预览、离线安装以及早期通过 Pages 静态文件的下载不计入；重复下载可能多次计入。
+市场每三小时读取作者文件并记录展示字段、提交链接和 SHA-256。Pages 与控制台从该次收录的作者提交预览、下载原文。控制台安装后即可切换人格。作者更新分支上的文件后，下一次索引构建会收录新版本。
 
 ## 快速开始
 
 ```bash
 npm install
 npm run build            # tsc → lib/
-npm run market           # registry.jsonl → dist/market.json + dist/report.md
+npm run market           # data/registry/registry.jsonl → dist/market.json + dist/report.md
 npm test                 # 运行校验和构建测试
 ```
 
@@ -61,10 +73,11 @@ npm test                 # 运行校验和构建测试
 ## 目录
 
 ```
-schemas/               package.json / market.json 的 JSON Schema
+data/schemas/          package.json / market.json 的 JSON Schema
 src/                   构建器（TypeScript），landing.ts 生成 Pages 的列表页
-registry.jsonl         收录表（一行一个链接，`#` 是注释）
-verified.json          已审核的 id 列表
+data/registry/registry.jsonl   插件收录表（一行一个链接，`#` 是注释）
+data/registry/personas.jsonl  人格收录表（一行一个 Markdown 链接）
+data/verified.json     已审核的 id 列表
 ```
 
 ## 当前状态

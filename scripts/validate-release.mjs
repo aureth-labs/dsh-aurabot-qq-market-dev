@@ -6,7 +6,7 @@ import addFormats from 'ajv-formats'
 import { buildMarket } from '../lib/build.js'
 
 const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
-const schema = name => readJson(new URL('../schemas/' + name + '.schema.json', import.meta.url))
+const schema = name => readJson(new URL('../data/schemas/' + name + '.schema.json', import.meta.url))
 const ajv = new Ajv2020({ allErrors: true })
 addFormats(ajv)
 const packageSchema = await schema('package')

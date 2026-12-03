@@ -7,7 +7,7 @@ export interface RegistryParse {
 }
 
 /**
- * registry.jsonl：一行一个 URL。
+ * data/registry/registry.jsonl：一行一个 URL。
  * 空行和 `#` 开头的注释行跳过；也兼容每行是 JSON 字符串（带引号）的写法。
  */
 export function parseRegistry(text: string): RegistryParse {

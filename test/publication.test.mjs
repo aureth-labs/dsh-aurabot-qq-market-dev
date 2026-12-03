@@ -5,8 +5,9 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildMarket } from '../lib/build.js'
+import { buildPersonas } from '../lib/personas.js'
 
 const cli = fileURLToPath(new URL('../lib/index.js', import.meta.url))
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url))
@@ -27,12 +28,17 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   await writeFile(join(cwd, 'missing-category.json'), JSON.stringify(broken))
   await writeFile(join(cwd, 'ping.json'), JSON.stringify(manifest))
   const sources = ['missing-category.json', 'ping.json'].map(url => JSON.stringify({ owner: 'tester', url }))
-  await writeFile(join(cwd, 'registry.jsonl'), ['{invalid', ...sources].join('\n'))
+  await mkdir(join(cwd, 'data', 'registry'), { recursive: true })
+  await writeFile(join(cwd, 'data/registry/registry.jsonl'), ['{invalid', ...sources].join('\n'))
 
-  const run = (...flags) => spawnSync(process.execPath, [cli, 'build', '--artifact-dir', fixtures, ...flags], { cwd, encoding: 'utf8' })
-  const raw = '---\nname: 海风\ntags: [旅行]\n---\n\n海边的旅行者 <script>demo()</script>\n'
-  await mkdir(join(cwd, 'personas'))
-  await writeFile(join(cwd, 'personas', 'seabreeze.md'), raw)
+  const raw = '---\nname: 海风\ndescription: 旅行者 <script>demo()</script>\ntags: [旅行]\n---\n\nThis body stays in the author repository.\n'
+  const source = 'https://github.com/tester/cards/blob/' + 'a'.repeat(40) + '/seabreeze.md'
+  const rawUrl = source.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/')
+  const mock = join(cwd, 'mock-github.mjs')
+  await writeFile(mock, 'globalThis.fetch = async url => { if (url !== ' + JSON.stringify(rawUrl) +
+    ') throw Error("unexpected request"); return new Response(' + JSON.stringify(raw) + ') }')
+  const run = (...flags) => spawnSync(process.execPath, ['--import', pathToFileURL(mock).href, cli, 'build', '--artifact-dir', fixtures, ...flags], { cwd, encoding: 'utf8' })
+  await writeFile(join(cwd, 'data/registry/personas.jsonl'), JSON.stringify(source))
   const publish = run()
   assert.equal(publish.status, 0, publish.stderr)
   assert.equal(publish.stderr, '')
@@ -40,8 +46,9 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   const output = join(cwd, 'dist')
   const { entries, personas } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
   const digest = createHash('sha256').update(raw).digest('hex')
-  assert.deepEqual(personas, [{ id: 'seabreeze', name: '海风', description: '海边的旅行者 <script>demo()</script>', tags: ['旅行'], size: Buffer.byteLength(raw), sha256: digest }])
-  assert.equal(await readFile(join(output, 'artifacts', digest + '.md'), 'utf8'), raw)
+  assert.deepEqual(personas, [{ id: 'seabreeze', name: '海风', source, rawUrl, description: '旅行者 <script>demo()</script>', tags: ['旅行'], size: Buffer.byteLength(raw), sha256: digest }])
+  await assert.rejects(readFile(join(output, 'artifacts', digest + '.md')), { code: 'ENOENT' })
+  assert.doesNotMatch(await readFile(join(output, 'index.html'), 'utf8'), /This body stays/)
   assert.match(await readFile(join(output, 'index.html'), 'utf8'), /&lt;script&gt;demo\(\)&lt;&#x2F;script&gt;/)
   assert.deepEqual(entries.map(({ id, version }) => [id, version]), [['tester/ping', manifest.version]])
   assert.deepEqual(await readFile(join(output, entries[0].artifact.mirror)), archive)
@@ -52,17 +59,6 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
     assert.match(report, /第 1 行/)
   }
   assert.equal(run('--strict').status, 1)
-  const snapshot = join(cwd, 'downloads.json')
-  const downloadUrl = 'https://github.com/tester/market/releases/download/market-latest/persona-seabreeze.' + digest + '.md'
-  await writeFile(snapshot, JSON.stringify([{ id: 'seabreeze', sha256: digest, downloadUrl, downloads: 0 }]))
-  assert.equal(run('--persona-downloads', snapshot).status, 0)
-  const indexed = JSON.parse(await readFile(join(output, 'market.json'), 'utf8')).personas[0]
-  assert.equal(indexed.downloadUrl, downloadUrl)
-  assert.equal(indexed.downloads, 0)
-  const page = await readFile(join(output, 'index.html'), 'utf8')
-  assert.match(page, /下载 0 次/)
-  assert.match(page, /href="#personas\/seabreeze"/)
-
   // 模拟镜像目录不可写入目标 ZIP。发布端的故障应让任务失败。
   const target = join(output, entries[0].artifact.mirror)
   await rm(target)
@@ -129,4 +125,24 @@ test('同一仓库的清单与发布记录共用同一提交，保留原收录�
   assert.deepEqual(failures, [])
   assert.deepEqual(index.entries.map(entry => entry.source), sources.map(source => source.url))
   assert.equal(calls.length, 4)
+})
+
+test('中文文件名可直接投稿，缺省简介不会截取正文，坏链接单独记入报告', async t => {
+  const dir = await mkdtemp(join(tmpdir(), 'persona-links-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const file = join(dir, 'personas.jsonl')
+  const branch = 'a'.repeat(40)
+  const source = 'https://github.com/tester/cards/blob/' + branch + '/海风.md'
+  await writeFile(file, [source, 'https://example.org/not-a-github-card.md'].join('\n'))
+  t.mock.method(globalThis, 'fetch', async url => {
+    assert.equal(decodeURI(url), source.replace('github.com', 'raw.githubusercontent.com').replace('/blob/', '/'))
+    return new Response('# 正文标题\n\n这段文字只属于正文。')
+  })
+  const failures = []
+  const [card] = await buildPersonas(file, failures)
+  assert.equal(card.name, '海风')
+  assert.match(card.id, /^card-[a-f0-9]{16}$/)
+  assert.equal(card.description, '')
+  assert.equal(failures.length, 1)
+  assert.match(failures[0].reason, /第 2 行/)
 })

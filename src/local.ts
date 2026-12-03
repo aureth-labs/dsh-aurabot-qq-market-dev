@@ -11,7 +11,7 @@ const root = process.cwd()
 const workspaces = resolve(process.argv[2] || join(root, '..'))
 const data = process.env.AURABOT_DATA_DIR || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'plugins-data', 'aurabot')
 const output = resolve(data) + '.market-local'
-const { sources, errors } = parseRegistry(await readFile(join(root, 'registry.jsonl'), 'utf8'))
+const { sources, errors } = parseRegistry(await readFile(join(root, 'data/registry/registry.jsonl'), 'utf8'))
 if (errors.length || !sources.length) throw Error(errors.join('；') || '收录表为空')
 const upstream = new Map<string, { url: string; dist: string }>()
 const manifests = sources.map(({ url }) => {
@@ -23,7 +23,7 @@ const manifests = sources.map(({ url }) => {
   upstream.set(manifest, { url, dist })
   return { owner, url: manifest }
 })
-const verified = new Set<string>(JSON.parse(await readFile(join(root, 'verified.json'), 'utf8')))
+const verified = new Set<string>(JSON.parse(await readFile(join(root, 'data/verified.json'), 'utf8')))
 const result = await buildMarket(manifests, { verified })
 await mirrorArtifacts(result, output, entry => upstream.get(entry.source)!.dist)
 if (result.failures.length || result.renamed.length || result.index.entries.length !== sources.length) {
@@ -31,7 +31,7 @@ if (result.failures.length || result.renamed.length || result.index.entries.leng
   throw Error('请先在发布仓库运行 npm run dry-run。原索引已保留。')
 }
 for (const entry of result.index.entries) entry.source = upstream.get(entry.source)!.url
-result.index.personas = (await buildPersonas(join(root, 'personas'), output)).map(({ raw, ...card }) => card)
+result.index.personas = await buildPersonas(join(root, 'data/registry/personas.jsonl'))
 const tmp = join(output, '.' + randomUUID() + '.json')
 try {
   await writeFile(tmp, JSON.stringify(result.index, null, 2) + '\n')

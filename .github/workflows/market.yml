@@ -9,12 +9,11 @@ on:
   push:
     branches: [main]
     paths:
-      - 'registry.jsonl'
-      - 'personas/**'
-      - 'verified.json'
+      - 'data/registry/registry.jsonl'
+      - 'data/registry/personas.jsonl'
+      - 'data/verified.json'
       - 'src/**'
-      - 'scripts/publish-persona-assets.mjs'
-      - 'schemas/**'
+      - 'data/schemas/**'
       - 'package.json'
       - '.github/workflows/market.yml'
   schedule:
@@ -30,29 +29,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  persona-assets:
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22
-      - run: npm ci --ignore-scripts && npm run build
-      - run: node scripts/publish-persona-assets.mjs "$RUNNER_TEMP/persona-downloads.json"
-        env:
-          GH_TOKEN: ${{ github.token }}
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: persona-downloads
-          path: ${{ runner.temp }}/persona-downloads.json
   build:
-    needs: persona-assets
-    if: ${{ !cancelled() && (needs.persona-assets.result == 'success' || needs.persona-assets.result == 'skipped') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -64,20 +41,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        if: github.ref == 'refs/heads/main'
-        with:
-          name: persona-downloads
-          path: ${{ runner.temp }}
       - name: 构建市场索引
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
-            npm run market -- --persona-downloads "$RUNNER_TEMP/persona-downloads.json"
-          else
-            npm run market
-          fi
+        run: npm run market
       - name: 将构建报告写入任务摘要
         if: always()
         run: |
@@ -139,7 +106,7 @@ jobs:
         if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
 
-  # 出口二：固定 tag 的 Release。覆盖索引和报告，保留各版人格附件的下载计数。
+  # 出口二：固定 tag 的 Release。覆盖索引和报告。
   release:
     needs: build
     if: github.ref == 'refs/heads/main'

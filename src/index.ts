@@ -28,15 +28,15 @@ async function readJsonIfExists(path: string): Promise<unknown | null> {
 async function main(): Promise<number> {
   const command = process.argv[2]
   if (command !== 'build') {
-    console.error('用法：node lib/index.js build [--registry registry.jsonl] [--out dist/market.json] [--report dist/report.md] [--verified verified.json] [--artifact-dir dist-of-author] [--strict]')
+    console.error('用法：node lib/index.js build [--registry data/registry/registry.jsonl] [--out dist/market.json] [--report dist/report.md] [--verified data/verified.json] [--artifact-dir dist-of-author] [--strict]')
     return 2
   }
 
-  const registry = arg('--registry', 'registry.jsonl')
+  const registry = arg('--registry', 'data/registry/registry.jsonl')
   const registryPath = resolve(registry)
   const outPath = resolve(arg('--out', 'dist/market.json'))
   const reportPath = resolve(arg('--report', 'dist/report.md'))
-  const verifiedPath = resolve(arg('--verified', 'verified.json'))
+  const verifiedPath = resolve(arg('--verified', 'data/verified.json'))
 
   let registryText: string
   try {
@@ -57,18 +57,7 @@ async function main(): Promise<number> {
   for (const reason of errors) result.failures.push({ source: registry, reason })
 
   await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
-  const personas = await buildPersonas(resolve('personas'), dirname(outPath))
-  const snapshot = arg('--persona-downloads', '')
-  if (snapshot) {
-    const stats = JSON.parse(await readFile(snapshot, 'utf8')) as { id: string; sha256: string; downloadUrl: string; downloads: number }[]
-    for (const card of personas) {
-      const stat = stats.find(row => row.id === card.id && row.sha256 === card.sha256)
-      if (!stat || !Number.isSafeInteger(stat.downloads) || stat.downloads < 0) throw Error('缺少人格下载记录：' + card.id)
-      card.downloadUrl = stat.downloadUrl
-      card.downloads = stat.downloads
-    }
-  }
-  result.index.personas = personas.map(({ raw, ...card }) => card)
+  result.index.personas = await buildPersonas(resolve(arg('--personas', 'data/registry/personas.jsonl')), result.failures)
 
   await mkdir(dirname(outPath), { recursive: true })
   await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')
@@ -77,7 +66,7 @@ async function main(): Promise<number> {
 
   // Pages 的根路径得有东西，否则 / 直接 404，看着像没部署成功。
   const landingPath = resolve(dirname(outPath), 'index.html')
-  await writeFile(landingPath, renderLanding(result, personas), 'utf8')
+  await writeFile(landingPath, renderLanding(result), 'utf8')
 
   console.log(`收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个`)
   console.log(`索引：${outPath}`)

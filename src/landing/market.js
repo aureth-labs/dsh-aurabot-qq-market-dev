@@ -24,7 +24,19 @@
   var links = document.querySelectorAll('#market-nav a');
   var cards = personas.querySelectorAll('[data-persona]');
   var detail = document.getElementById('persona-detail');
+  var activePreview;
+  async function readCard(link, signal) {
+    var response = await fetch(link.href, { signal: signal, credentials: 'omit', redirect: 'error' });
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    var bytes = await response.arrayBuffer();
+    if (bytes.byteLength !== Number(link.dataset.size)) throw Error('文件大小与索引不符');
+    var hash = await crypto.subtle.digest('SHA-256', bytes);
+    var hex = Array.from(new Uint8Array(hash), b => b.toString(16).padStart(2, '0')).join('');
+    if (hex !== link.dataset.digest) throw Error('文件内容与索引不符');
+    return bytes;
+  }
   function selectMarket() {
+    if (activePreview) activePreview.abort();
     var detailId = location.hash.split('/')[1];
     var showPersonas = location.hash === '#personas' || location.hash.startsWith('#personas/');
     var card = showPersonas && Array.from(cards).find(function (item) { return item.dataset.id === detailId; });
@@ -33,11 +45,20 @@
     if (card) {
       detail.querySelector('h2').textContent = card.querySelector('h3').textContent;
       detail.querySelector('code').textContent = card.dataset.id + '.md';
-      detail.querySelector('pre').textContent = card.querySelector('pre').textContent;
       var file = card.querySelector('[download]');
       var action = detail.querySelector('[data-file]');
       action.href = file.href;
       action.download = file.download;
+      action.dataset.size = file.dataset.size;
+      action.dataset.digest = file.dataset.digest;
+      var output = detail.querySelector('pre');
+      var controller = activePreview = new AbortController();
+      output.textContent = '正在读取作者原文…';
+      readCard(file, controller.signal).then(bytes => {
+        if (!controller.signal.aborted) output.textContent = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+      }).catch(error => {
+        if (!controller.signal.aborted) output.textContent = '原文读取失败：' + error.message;
+      });
     }
     document.body.classList.toggle('persona-view', showPersonas);
     plugins.hidden = showPersonas;
@@ -54,7 +75,21 @@
   var tagSelect = document.getElementById('persona-tag');
   cards.forEach(function (card) {
     card.querySelector('[data-preview]').hidden = false;
-    card.querySelector('[data-fallback]').hidden = true;
+
+  });
+  personas.addEventListener('click', async function (event) {
+    var link = event.target.closest('a[download], a[data-file]');
+    if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    try {
+      var bytes = await readCard(link, AbortSignal.timeout(20000));
+      var blob = URL.createObjectURL(new Blob([bytes], { type: 'text/markdown;charset=utf-8' }));
+      var save = document.createElement('a');
+      save.href = blob;
+      save.download = link.download;
+      save.click();
+      setTimeout(() => URL.revokeObjectURL(blob), 1000);
+    } catch (error) { window.alert('下载失败：' + error.message); }
   });
   personaSearch.hidden = !cards.length;
   tagSelect.hidden = tagSelect.options.length < 2;

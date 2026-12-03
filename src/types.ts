@@ -50,7 +50,7 @@ export interface PackageManifest {
   aurabot: AurabotManifest
 }
 
-/** 一条收录：registry.jsonl 里的一行。 */
+/** 一条收录：data/registry/registry.jsonl 里的一行。 */
 export interface Source {
   /** 原样保留的链接：写进 market.json 的 `source` 也是它，不做任何改写 */
   url: string
@@ -88,8 +88,8 @@ export interface MarketEntry {
 }
 
 export interface MarketPersona {
-  downloads?: number
-  downloadUrl?: string
+  source: string
+  rawUrl: string
   description?: string
   tags?: string[]
   id: string

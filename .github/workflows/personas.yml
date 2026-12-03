@@ -1,7 +1,7 @@
 name: Validate persona submissions
 on:
   pull_request:
-    paths: ['personas/**', 'src/personas.ts']
+    paths: ['data/registry/personas.jsonl', 'personas/**', 'src/personas.ts', '.github/workflows/personas.yml']
 permissions:
   contents: read
 jobs:
@@ -14,5 +14,6 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - name: 校验投稿的人格文件
-        run: node --input-type=module -e "import {buildPersonas} from './lib/personas.js'; await buildPersonas('personas',process.env.RUNNER_TEMP)"
+      - run: test ! -d personas
+      - name: 校验投稿的人格链接
+        run: node --input-type=module -e "import {buildPersonas} from './lib/personas.js'; await buildPersonas('data/registry/personas.jsonl')"

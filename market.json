@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-03T04:44:40.399Z",
+  "generatedAt": "2026-12-03T06:20:07.575Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -476,6 +476,20 @@
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/webqq/package.json",
       "verified": false
+    }
+  ],
+  "personas": [
+    {
+      "id": "dafeiyu",
+      "name": "大肥鱼",
+      "sha256": "e797216d232083f5b0725ed29ff97b55039791f4f2003afee4b77a277630cb1a",
+      "size": 4121
+    },
+    {
+      "id": "xiaohui",
+      "name": "小绘精灵",
+      "sha256": "07dfa103df0eb654b8e23a90b335bf4ea63b9550ecfe1e8989f6dc955dfafd54",
+      "size": 6733
     }
   ]
 }

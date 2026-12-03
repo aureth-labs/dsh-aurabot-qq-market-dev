@@ -82,6 +82,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .wrap { max-width: 1200px; margin: 0 auto; }
+#market-nav { display: flex; gap: 8px; margin-bottom: 16px; }
+#market-nav a { padding: 5px 12px; border-radius: 8px; }
+#market-nav a[aria-current] { background: var(--vp-c-brand-soft); font-weight: 600; }
+#personas { margin-top: 12px; }
+#persona-search { margin-top: 12px; padding: 8px 12px; background: var(--vp-c-bg); color: inherit; border: 1px solid var(--vp-c-border); border-radius: 8px; }
+#personas pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 60vh; overflow-y: auto; }
 a { color: var(--vp-c-brand-1); text-decoration: none; }
 a:hover { color: var(--vp-c-brand-2); text-decoration: underline; }
 code { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }
@@ -462,11 +468,12 @@ body.embed .report { margin-top: 28px; }
     <h1>AuraBot <em>插件市场</em></h1>
     <p class="meta">
       收录 15 个插件<span class="dot">·</span>生成于
-      <time class="stamp" datetime="2026-12-03T06:20:07.575Z" data-iso="2026-12-03T06:20:07.575Z" title="2026-12-03T06:20:07.575Z">2026-12-03 14:20:07 (GMT+8)</time><span class="dot">·</span><a href="./market.json">market.json</a>
+      <time class="stamp" datetime="2026-12-03T08:46:15.623Z" data-iso="2026-12-03T08:46:15.623Z" title="2026-12-03T08:46:15.623Z">2026-12-03 16:46:15 (GMT+8)</time><span class="dot">·</span><a href="./market.json">market.json</a>
     </p>
   </header>
 
-  <nav aria-label="市场分类"><a href="#grid">插件市场</a> · <a href="#personas">人格市场</a></nav>
+  <nav id="market-nav" aria-label="市场分类"><a href="#plugins">插件市场</a><a href="#personas">人格市场</a></nav>
+  <section id="plugins" aria-label="插件市场">
   <div class="toolbar">
     <div class="search" id="search-box">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -878,12 +885,15 @@ body.embed .report { margin-top: 28px; }
   </main>
 
   <nav class="pager pager-bottom" id="pager-bottom" aria-label="翻页" hidden></nav>
+  </section>
 
   <section id="personas" class="report">
-    <div class="report-head"><h2>人格市场</h2><a href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/personas">投稿人格</a></div>
-    <details class="report-block">
+    <div class="report-head"><h2>人格市场</h2><a href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格</a></div>
+    <input id="persona-search" type="search" placeholder="搜索人格名称或 ID" aria-label="搜索人格" hidden>
+    <p id="persona-no-match" hidden>没有匹配的人格。</p>
+    <details class="report-block" data-persona="dafeiyu 大肥鱼">
       <summary>大肥鱼 · dafeiyu</summary>
-      <pre style="white-space:pre-wrap;overflow-wrap:anywhere">---
+      <pre>---
 name: 大肥鱼
 tags: [仿真, 真人感, 甜美, 粘人]
 ---
@@ -954,9 +964,9 @@ tags: [仿真, 真人感, 甜美, 粘人]
 </pre>
       <a href="./artifacts/e797216d232083f5b0725ed29ff97b55039791f4f2003afee4b77a277630cb1a.md" download="dafeiyu.md">下载人格文件</a>
     </details>
-    <details class="report-block">
+    <details class="report-block" data-persona="xiaohui 小绘精灵">
       <summary>小绘精灵 · xiaohui</summary>
-      <pre style="white-space:pre-wrap;overflow-wrap:anywhere">---
+      <pre>---
 name: 小绘精灵
 tags: [星绘, 卡拉彼丘, 星庇所]
 ---
@@ -1093,6 +1103,33 @@ tags: [星绘, 卡拉彼丘, 星庇所]
 
   var grid = document.getElementById('grid');
   if (!grid) return;
+
+  var plugins = document.getElementById('plugins');
+  var personas = document.getElementById('personas');
+  var links = document.querySelectorAll('#market-nav a');
+  function selectMarket() {
+    var showPersonas = location.hash === '#personas';
+    plugins.hidden = showPersonas;
+    personas.hidden = !showPersonas;
+    links.forEach(function (link) {
+      if (link.hash === (showPersonas ? '#personas' : '#plugins')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  selectMarket();
+  window.addEventListener('hashchange', selectMarket);
+  var personaSearch = document.getElementById('persona-search');
+  var cards = personas.querySelectorAll('[data-persona]');
+  personaSearch.hidden = !cards.length;
+  personaSearch.addEventListener('input', function () {
+    var term = personaSearch.value.trim().toLowerCase();
+    var matches = 0;
+    cards.forEach(function (card) {
+      card.hidden = !card.dataset.persona.toLowerCase().includes(term);
+      if (!card.hidden) matches++;
+    });
+    document.getElementById('persona-no-match').hidden = matches > 0;
+  });
 
   var PAGE_SIZE = Number(grid.dataset.pageSize);
   var items = Array.prototype.map.call(grid.children, function (card) {

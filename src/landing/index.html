@@ -18,7 +18,8 @@
     </p>
   </header>
 
-  <nav aria-label="市场分类"><a href="#grid">插件市场</a> · <a href="#personas">人格市场</a></nav>
+  <nav id="market-nav" aria-label="市场分类"><a href="#plugins">插件市场</a><a href="#personas">人格市场</a></nav>
+  <section id="plugins" aria-label="插件市场">
   <div class="toolbar">
     <div class="search" id="search-box">
       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -68,13 +69,16 @@
   </main>
 
   <nav class="pager pager-bottom" id="pager-bottom" aria-label="翻页" hidden></nav>
+  </section>
 
   <section id="personas" class="report">
-    <div class="report-head"><h2>人格市场</h2><a href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev/tree/main/personas">投稿人格</a></div>
+    <div class="report-head"><h2>人格市场</h2><a href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格</a></div>
+    <input id="persona-search" type="search" placeholder="搜索人格名称或 ID" aria-label="搜索人格" hidden>
+    <p id="persona-no-match" hidden>没有匹配的人格。</p>
     {{#personas}}
-    <details class="report-block">
+    <details class="report-block" data-persona="{{id}} {{name}}">
       <summary>{{name}} · {{id}}</summary>
-      <pre style="white-space:pre-wrap;overflow-wrap:anywhere">{{raw}}</pre>
+      <pre>{{raw}}</pre>
       <a href="./artifacts/{{sha256}}.md" download="{{id}}.md">下载人格文件</a>
     </details>
     {{/personas}}

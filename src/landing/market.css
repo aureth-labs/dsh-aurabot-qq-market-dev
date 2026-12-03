@@ -74,6 +74,12 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .wrap { max-width: 1200px; margin: 0 auto; }
+#market-nav { display: flex; gap: 8px; margin-bottom: 16px; }
+#market-nav a { padding: 5px 12px; border-radius: 8px; }
+#market-nav a[aria-current] { background: var(--vp-c-brand-soft); font-weight: 600; }
+#personas { margin-top: 12px; }
+#persona-search { margin-top: 12px; padding: 8px 12px; background: var(--vp-c-bg); color: inherit; border: 1px solid var(--vp-c-border); border-radius: 8px; }
+#personas pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 60vh; overflow-y: auto; }
 a { color: var(--vp-c-brand-1); text-decoration: none; }
 a:hover { color: var(--vp-c-brand-2); text-decoration: underline; }
 code { font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace; }

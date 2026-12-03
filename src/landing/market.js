@@ -19,6 +19,33 @@
   var grid = document.getElementById('grid');
   if (!grid) return;
 
+  var plugins = document.getElementById('plugins');
+  var personas = document.getElementById('personas');
+  var links = document.querySelectorAll('#market-nav a');
+  function selectMarket() {
+    var showPersonas = location.hash === '#personas';
+    plugins.hidden = showPersonas;
+    personas.hidden = !showPersonas;
+    links.forEach(function (link) {
+      if (link.hash === (showPersonas ? '#personas' : '#plugins')) link.setAttribute('aria-current', 'page');
+      else link.removeAttribute('aria-current');
+    });
+  }
+  selectMarket();
+  window.addEventListener('hashchange', selectMarket);
+  var personaSearch = document.getElementById('persona-search');
+  var cards = personas.querySelectorAll('[data-persona]');
+  personaSearch.hidden = !cards.length;
+  personaSearch.addEventListener('input', function () {
+    var term = personaSearch.value.trim().toLowerCase();
+    var matches = 0;
+    cards.forEach(function (card) {
+      card.hidden = !card.dataset.persona.toLowerCase().includes(term);
+      if (!card.hidden) matches++;
+    });
+    document.getElementById('persona-no-match').hidden = matches > 0;
+  });
+
   var PAGE_SIZE = Number(grid.dataset.pageSize);
   var items = Array.prototype.map.call(grid.children, function (card) {
     return {

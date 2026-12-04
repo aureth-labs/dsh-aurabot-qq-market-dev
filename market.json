@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-04T06:39:39.686Z",
+  "generatedAt": "2026-12-04T09:15:43.915Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -89,39 +89,6 @@
         "mirror": "artifacts/994b0d87f3b637a3f839a63b894e0930e0b7a00f11acb96587ada0de65896675.zip"
       },
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/ping/package.json",
-      "verified": false
-    },
-    {
-      "id": "shangxueink/bilibili",
-      "owner": "shangxueink",
-      "name": "bilibili",
-      "packageName": "@aurabot-plugin/bilibili",
-      "version": "2.0.0-beta.17",
-      "displayName": "哔哩哔哩",
-      "description": "浏览 B 站视频与分 P，用会话中的机器人分享公开视频和图像",
-      "panel": "./dist/panel.js",
-      "category": "social",
-      "capabilities": [
-        "network",
-        "filesystem",
-        "plugin-config"
-      ],
-      "kind": "plugin",
-      "platforms": [
-        "*"
-      ],
-      "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
-      "api": 3,
-      "license": "MIT",
-      "author": "",
-      "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-v2.0.0-beta.17/aurabot-plugin-bilibili-v2.0.0-beta.17.zip",
-        "sha256": "ffb3c3ed6f991b5b65726e05373453423d05fe35525fb32e3cbe8f143831cc5d",
-        "size": 23843,
-        "mirror": "artifacts/ffb3c3ed6f991b5b65726e05373453423d05fe35525fb32e3cbe8f143831cc5d.zip"
-      },
-      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/bilibili/package.json",
       "verified": false
     },
     {
@@ -279,39 +246,6 @@
         "mirror": "artifacts/765c3bc052d3c9c8854db7beea1e366e16cd5a2863edf38cd0a06f5b85ac1045.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/qq-toolkit/package.json",
-      "verified": false
-    },
-    {
-      "id": "shangxueink/qzone",
-      "owner": "shangxueink",
-      "name": "qzone",
-      "packageName": "@aurabot-plugin/qzone",
-      "version": "2.0.0-beta.22",
-      "displayName": "QQ 空间",
-      "description": "按 QQ 机器人账号写空间日记、回复评论并浏览好友动态",
-      "panel": "./dist/panel.js",
-      "category": "social",
-      "capabilities": [
-        "network",
-        "filesystem",
-        "plugin-config"
-      ],
-      "kind": "plugin",
-      "platforms": [
-        "qq"
-      ],
-      "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
-      "api": 3,
-      "license": "MIT",
-      "author": "",
-      "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-qzone-v2.0.0-beta.22/aurabot-plugin-qzone-v2.0.0-beta.22.zip",
-        "sha256": "b14e6c48a0a18b7ae7d44dbcdac5a4efdbbefc634d503baac0e92ba9812b83f1",
-        "size": 51605,
-        "mirror": "artifacts/b14e6c48a0a18b7ae7d44dbcdac5a4efdbbefc634d503baac0e92ba9812b83f1.zip"
-      },
-      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/qzone/package.json",
       "verified": false
     },
     {
@@ -492,7 +426,7 @@
       "size": 4282,
       "sha256": "c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302",
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/bbd4b525b6335890d3905b87febeea23125c0ad7/data/personas/dafeiyu.md"
+      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/2fe3445a68e2740d849d042445384592848dbdde/data/personas/dafeiyu.md"
     },
     {
       "id": "xiaohui",
@@ -503,10 +437,10 @@
         "卡拉彼丘",
         "星庇所"
       ],
-      "size": 6906,
-      "sha256": "e17a87a8133883eb17eb2e452d974328c342ad9e59f8b1e8f638f3355af4b740",
+      "size": 7307,
+      "sha256": "66a9131665116d74f8eb67196720c44dd9b1fa814f7c396654ddba899e75ed93",
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/bbd4b525b6335890d3905b87febeea23125c0ad7/data/personas/xiaohui.md"
+      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/2fe3445a68e2740d849d042445384592848dbdde/data/personas/xiaohui.md"
     }
   ]
 }

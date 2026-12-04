@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-04T09:15:43.915Z",
+  "generatedAt": "2026-12-04T17:45:42.840Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -89,6 +89,72 @@
         "mirror": "artifacts/994b0d87f3b637a3f839a63b894e0930e0b7a00f11acb96587ada0de65896675.zip"
       },
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/ping/package.json",
+      "verified": false
+    },
+    {
+      "id": "shangxueink/bilibili",
+      "owner": "shangxueink",
+      "name": "bilibili",
+      "packageName": "@aurabot-plugin/bilibili",
+      "version": "2.0.0-beta.18",
+      "displayName": "哔哩哔哩",
+      "description": "按关键词搜索 B 站视频，查看分 P、字幕和热评",
+      "panel": "./dist/panel.js",
+      "category": "social",
+      "capabilities": [
+        "network",
+        "filesystem",
+        "plugin-config"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.26",
+      "api": 3,
+      "license": "MIT",
+      "author": "",
+      "artifact": {
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-v2.0.0-beta.18/aurabot-plugin-bilibili-v2.0.0-beta.18.zip",
+        "sha256": "fcc6e8be999db1238aa7f12ad3eb59b9171d52515b127a9a7e42c37575807175",
+        "size": 13788,
+        "mirror": "artifacts/fcc6e8be999db1238aa7f12ad3eb59b9171d52515b127a9a7e42c37575807175.zip"
+      },
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/bilibili/package.json",
+      "verified": false
+    },
+    {
+      "id": "shangxueink/bilibili-browse",
+      "owner": "shangxueink",
+      "name": "bilibili-browse",
+      "packageName": "@aurabot-plugin/bilibili-browse",
+      "version": "1.0.0",
+      "displayName": "刷 B 站",
+      "description": "按机器人兴趣浏览并分享 B 站视频，可回顾当前会话的分享来源",
+      "panel": "./dist/panel.js",
+      "category": "social",
+      "capabilities": [
+        "network",
+        "filesystem",
+        "plugin-config"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.26",
+      "api": 3,
+      "license": "MIT",
+      "author": "",
+      "artifact": {
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-browse-v1.0.0/aurabot-plugin-bilibili-browse-v1.0.0.zip",
+        "sha256": "ef057a630450c33c20b68a4b83f4edb3b5d47aeb7e6675bc9265371c44716605",
+        "size": 41742,
+        "mirror": "artifacts/ef057a630450c33c20b68a4b83f4edb3b5d47aeb7e6675bc9265371c44716605.zip"
+      },
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/bilibili-browse/package.json",
       "verified": false
     },
     {
@@ -246,6 +312,39 @@
         "mirror": "artifacts/765c3bc052d3c9c8854db7beea1e366e16cd5a2863edf38cd0a06f5b85ac1045.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/qq-toolkit/package.json",
+      "verified": false
+    },
+    {
+      "id": "shangxueink/qzone",
+      "owner": "shangxueink",
+      "name": "qzone",
+      "packageName": "@aurabot-plugin/qzone",
+      "version": "2.0.0-beta.23",
+      "displayName": "QQ 空间",
+      "description": "按 QQ 机器人账号写空间日记、回复评论并浏览好友动态",
+      "panel": "./dist/panel.js",
+      "category": "social",
+      "capabilities": [
+        "network",
+        "filesystem",
+        "plugin-config"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "qq"
+      ],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.26",
+      "api": 3,
+      "license": "MIT",
+      "author": "",
+      "artifact": {
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-qzone-v2.0.0-beta.23/aurabot-plugin-qzone-v2.0.0-beta.23.zip",
+        "sha256": "3a991c045889c0b74f088616dc3ae73882dfeab21e18509322a7aae5b4c812b9",
+        "size": 51667,
+        "mirror": "artifacts/3a991c045889c0b74f088616dc3ae73882dfeab21e18509322a7aae5b4c812b9.zip"
+      },
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/modules/qzone/package.json",
       "verified": false
     },
     {

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-06T02:06:42.713Z",
+  "generatedAt": "2026-12-06T11:29:18.646Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -525,7 +525,7 @@
       "size": 4282,
       "sha256": "c83aaac49ce943147eefee1c824b3e13bbd9ab38955848a426a6d657c389c302",
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/2fe3445a68e2740d849d042445384592848dbdde/data/personas/dafeiyu.md"
+      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/9588e9c734260e10fe71b491404ed2c31e6f6e66/data/personas/dafeiyu.md"
     },
     {
       "id": "xiaohui",
@@ -539,7 +539,7 @@
       "size": 7307,
       "sha256": "66a9131665116d74f8eb67196720c44dd9b1fa814f7c396654ddba899e75ed93",
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/2fe3445a68e2740d849d042445384592848dbdde/data/personas/xiaohui.md"
+      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/9588e9c734260e10fe71b491404ed2c31e6f6e66/data/personas/xiaohui.md"
     }
   ]
 }

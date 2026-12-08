@@ -6,6 +6,7 @@ import { buildMarket } from './build.js'
 import { parseRegistry } from './registry.js'
 import { renderLanding } from './landing.js'
 import { buildPersonas } from './personas.js'
+import { buildScripts } from './scripts.js'
 import { renderReport } from './report.js'
 
 const arg = (name: string, fallback: string): string => {
@@ -58,6 +59,7 @@ async function main(): Promise<number> {
 
   await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
   result.index.personas = await buildPersonas(resolve(arg('--personas', 'data/registry/personas.jsonl')), result.failures)
+  result.index.scripts = await buildScripts(resolve(arg('--scripts', 'data/registry/scripts.jsonl')), dirname(outPath), result.failures)
   result.index.generatedAt = new Date().toISOString()
 
   await mkdir(dirname(outPath), { recursive: true })
@@ -69,7 +71,7 @@ async function main(): Promise<number> {
   const landingPath = resolve(dirname(outPath), 'index.html')
   await writeFile(landingPath, renderLanding(result), 'utf8')
 
-  console.log(`收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个`)
+  console.log(`收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个（人格 ${result.index.personas.length} 个，脚本 ${result.index.scripts.length} 个）`)
   console.log(`索引：${outPath}`)
   console.log(`报告：${reportPath}`)
   console.log(`落地页：${landingPath}`)

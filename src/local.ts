@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path'
 import { mirrorArtifacts } from './artifacts.js'
 import { buildMarket } from './build.js'
 import { buildPersonas } from './personas.js'
+import { buildScripts } from './scripts.js'
 import { parseRegistry } from './registry.js'
 
 const root = process.cwd()
@@ -32,6 +33,7 @@ if (result.failures.length || result.renamed.length || result.index.entries.leng
 }
 for (const entry of result.index.entries) entry.source = upstream.get(entry.source)!.url
 result.index.personas = await buildPersonas(join(root, 'data/registry/personas.jsonl'))
+result.index.scripts = await buildScripts(join(root, 'data/registry/scripts.jsonl'), output)
 result.index.generatedAt = new Date().toISOString()
 const tmp = join(output, '.' + randomUUID() + '.json')
 try {

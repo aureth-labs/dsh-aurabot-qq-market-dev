@@ -11,6 +11,7 @@ on:
     paths:
       - 'data/registry/registry.jsonl'
       - 'data/registry/personas.jsonl'
+      - 'data/registry/scripts.jsonl'
       - 'data/verified.json'
       - 'src/**'
       - 'data/schemas/**'

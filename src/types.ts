@@ -99,8 +99,23 @@ export interface MarketPersona {
   sha256: string
 }
 
+export interface MarketScript {
+  id: string
+  name: string
+  description?: string
+  version?: string
+  author?: string
+  tags?: string[]
+  source: string
+  rawUrl: string
+  mirror?: string
+  size: number
+  sha256: string
+}
+
 export interface MarketIndex {
   personas?: MarketPersona[]
+  scripts?: MarketScript[]
   schema: 2
   generatedAt: string
   entries: MarketEntry[]

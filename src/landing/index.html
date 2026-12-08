@@ -18,7 +18,7 @@
     </p>
   </header>
 
-  <nav id="market-nav" aria-label="市场分类"><a href="#plugins">插件市场</a><a href="#personas">人格市场</a></nav>
+  <nav id="market-nav" aria-label="市场分类"><a href="#plugins">插件市场</a><a href="#personas">人格市场</a><a href="#scripts">脚本市场</a></nav>
   <section id="plugins" aria-label="插件市场">
   <div class="toolbar">
     <div class="search" id="search-box">
@@ -99,6 +99,23 @@
       <div class="ps-heading"><div class="ps-ident"><h2 id="persona-title"></h2><code></code></div>
       <a class="ps-button primary" data-file>下载文件 ↓</a></div><pre class="ps-raw"></pre>
     </section>
+  </section>
+
+  <section id="scripts" class="persona-square" hidden>
+    <div class="ps-heading"><h2>脚本市场</h2><span class="report-counts">共 {{scriptCount}} 个单文件脚本</span></div>
+    <div class="ps-grid">
+    {{#scripts}}
+    <article class="ps-card" data-script-id="{{id}}">
+      <div class="ps-ident"><h3>{{name}}</h3><code>{{id}}.js</code></div>
+      {{#description}}<p class="ps-desc">{{.}}</p>{{/description}}
+      <div class="ps-tags">{{#version}}<span class="ps-tag">v{{.}}</span>{{/version}}{{#author}}<span class="ps-tag">@{{.}}</span>{{/author}}<span class="ps-tag">{{sizeLabel}}</span>{{#tags}}<span class="ps-tag">{{.}}</span>{{/tags}}</div>
+      <div class="ps-foot"><a class="ps-link" href="{{source}}" target="_blank" rel="noopener noreferrer">仓库地址 ↗</a><div class="ps-actions">
+        <a class="ps-button" href="{{rawUrl}}" download="{{id}}.js">下载脚本 ↓</a>
+      </div></div>
+    </article>
+    {{/scripts}}
+    </div>
+    {{^scripts}}<p>暂无脚本投稿。</p>{{/scripts}}
   </section>
 
   <section class="report">

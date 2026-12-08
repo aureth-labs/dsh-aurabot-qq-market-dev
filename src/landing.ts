@@ -70,9 +70,10 @@ function cardView(entry: MarketEntry) {
 /** Pages and downloadable releases both serve a self-contained, server-rendered page. */
 export function renderLanding({ index, failures, renamed }: BuildResult): string {
   const personas = index.personas ?? []
+  const scripts = (index.scripts ?? []).map(item => ({ ...item, sizeLabel: formatSize(item.size) }))
   const count = index.entries.length
   return Mustache.render(template, {
-    style, script, count, personas,
+    style, script, count, personas, scripts, scriptCount: scripts.length,
     personaTags: [...new Set(personas.flatMap(p => p.tags ?? []))], pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     generatedAt: index.generatedAt, localTime: formatTime(index.generatedAt), cards: index.entries.map(cardView),
     failureCount: failures.length, failures: failures.map(row => ({ ...row, id: row.id ?? '—' })),

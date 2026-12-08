@@ -26,6 +26,27 @@
         }
       }
     },
+    "scripts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "source", "rawUrl", "size", "sha256"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]{1,39}$" },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string" },
+          "version": { "type": "string" },
+          "author": { "type": "string" },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "source": { "type": "string", "format": "uri" },
+          "rawUrl": { "type": "string", "format": "uri" },
+          "mirror": { "type": "string", "pattern": "^artifacts/[a-f0-9]{64}\\.m?js$" },
+          "size": { "type": "integer", "minimum": 1, "maximum": 262144 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+        }
+      }
+    },
     "entries": {
       "type": "array",
       "items": {

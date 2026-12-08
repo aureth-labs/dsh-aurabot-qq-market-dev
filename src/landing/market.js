@@ -21,6 +21,7 @@
 
   var plugins = document.getElementById('plugins');
   var personas = document.getElementById('personas');
+  var scripts = document.getElementById('scripts');
   var links = document.querySelectorAll('#market-nav a');
   var cards = personas.querySelectorAll('[data-persona]');
   var detail = document.getElementById('persona-detail');
@@ -39,6 +40,7 @@
     if (activePreview) activePreview.abort();
     var detailId = location.hash.split('/')[1];
     var showPersonas = location.hash === '#personas' || location.hash.startsWith('#personas/');
+    var showScripts = location.hash === '#scripts' || location.hash.startsWith('#scripts/');
     var card = showPersonas && Array.from(cards).find(function (item) { return item.dataset.id === detailId; });
     document.getElementById('persona-list').hidden = !!card;
     detail.hidden = !card;
@@ -60,12 +62,14 @@
         if (!controller.signal.aborted) output.textContent = '原文读取失败：' + error.message;
       });
     }
-    document.body.classList.toggle('persona-view', showPersonas);
-    plugins.hidden = showPersonas;
+    document.body.classList.toggle('persona-view', showPersonas || showScripts);
+    plugins.hidden = showPersonas || showScripts;
     personas.hidden = !showPersonas;
+    if (scripts) scripts.hidden = !showScripts;
     if (card) detail.scrollIntoView({ block: 'start' });
     links.forEach(function (link) {
-      if (link.hash === (showPersonas ? '#personas' : '#plugins')) link.setAttribute('aria-current', 'page');
+      var activeHash = showPersonas ? '#personas' : showScripts ? '#scripts' : '#plugins';
+      if (link.hash === activeHash) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
     });
   }

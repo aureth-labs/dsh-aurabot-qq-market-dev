@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-08T04:01:54.984Z",
+  "generatedAt": "2026-12-08T14:06:05.202Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -511,35 +511,5 @@
       "verified": false
     }
   ],
-  "personas": [
-    {
-      "id": "dafeiyu",
-      "name": "大肥鱼",
-      "description": "蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。",
-      "tags": [
-        "仿真",
-        "真人感",
-        "甜美",
-        "粘人"
-      ],
-      "size": 4591,
-      "sha256": "70093e605994d09c5d7146332c85aa2aa31e7f681af7f8b30f474e76989fac07",
-      "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/e905ef2652c84f1305470e30030aeb3f51d2f18c/data/personas/dafeiyu.md"
-    },
-    {
-      "id": "xiaohui",
-      "name": "小绘精灵",
-      "description": "来自《卡拉彼丘》的星绘，说话轻快，偶尔带一句「喵」。她会接住群聊里的玩笑，也知道什么时候该安静下来听你说。",
-      "tags": [
-        "星绘",
-        "卡拉彼丘",
-        "星庇所"
-      ],
-      "size": 7572,
-      "sha256": "85dfff686e6720a44b2e71ccda473a850917d74746f72a92354496dd324d066c",
-      "source": "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/aureth-labs/dsh-aurabot-qq-v2/e905ef2652c84f1305470e30030aeb3f51d2f18c/data/personas/xiaohui.md"
-    }
-  ]
+  "personas": []
 }

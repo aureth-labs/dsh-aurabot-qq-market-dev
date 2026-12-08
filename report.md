@@ -1,9 +1,16 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-08T04:01:54.984Z
+- 生成时间：2026-12-08T14:06:05.202Z
 - 收录成功：16
-- 跳过（清单或发行包无效）：0
+- 跳过（清单或发行包无效）：2
 - 重命名（id 冲突）：0
+
+## 跳过
+
+| 来源 | id | 原因 |
+| --- | --- | --- |
+| https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu.md |  | 人格索引第 1 行：GitHub 文件读取失败，HTTP 404 |
+| https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/xiaohui.md |  | 人格索引第 2 行：GitHub 文件读取失败，HTTP 404 |
 
 ## 已收录
 

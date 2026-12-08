@@ -32,6 +32,7 @@ if (result.failures.length || result.renamed.length || result.index.entries.leng
 }
 for (const entry of result.index.entries) entry.source = upstream.get(entry.source)!.url
 result.index.personas = await buildPersonas(join(root, 'data/registry/personas.jsonl'))
+result.index.generatedAt = new Date().toISOString()
 const tmp = join(output, '.' + randomUUID() + '.json')
 try {
   await writeFile(tmp, JSON.stringify(result.index, null, 2) + '\n')

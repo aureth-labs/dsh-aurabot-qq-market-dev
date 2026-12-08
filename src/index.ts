@@ -58,6 +58,7 @@ async function main(): Promise<number> {
 
   await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
   result.index.personas = await buildPersonas(resolve(arg('--personas', 'data/registry/personas.jsonl')), result.failures)
+  result.index.generatedAt = new Date().toISOString()
 
   await mkdir(dirname(outPath), { recursive: true })
   await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')

@@ -92,6 +92,7 @@ export interface MarketPersona {
   rawUrl: string
   description?: string
   tags?: string[]
+  referenceImages?: string[]
   id: string
   name: string
   size: number

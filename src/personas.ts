@@ -7,6 +7,52 @@ import type { MarketPersona } from './types.js'
 
 const validId = (id: string) => /^[a-z0-9_-]{1,40}$/.test(id) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id)
 
+function stripQuotes(value: string): string {
+  const trimmed = value.trim()
+  if (
+    trimmed.length >= 2 &&
+    ((trimmed.startsWith('"') && trimmed.endsWith('"')) || (trimmed.startsWith("'") && trimmed.endsWith("'")))
+  ) {
+    return trimmed.slice(1, -1).trim()
+  }
+  return trimmed
+}
+
+function parseReferenceImages(raw: string, listItems: string[]): string[] {
+  let items: string[] = []
+  const trimmed = raw.trim()
+  if (trimmed) {
+    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+      try {
+        const parsed = JSON.parse(trimmed)
+        if (Array.isArray(parsed)) items = parsed.map(item => stripQuotes(String(item ?? '')))
+      } catch {
+        items = trimmed.slice(1, -1).split(/[,，]+/).map(item => stripQuotes(item))
+      }
+    } else {
+      items = trimmed.split(/[,，]+/).map(item => stripQuotes(item))
+    }
+  } else if (listItems.length) {
+    items = listItems.map(item => stripQuotes(item))
+  }
+  const seen = new Set<string>()
+  const out: string[] = []
+  for (const item of items) {
+    if (!item) continue
+    try {
+      const url = new URL(item)
+      if (url.protocol !== 'https:' && url.protocol !== 'http:') continue
+      if (seen.has(url.href)) continue
+      seen.add(url.href)
+      out.push(url.href)
+      if (out.length >= 8) break
+    } catch {
+      continue
+    }
+  }
+  return out
+}
+
 // 公开仓库使用 Git 引用解析分支或标签，无需令牌或 REST API 配额。
 const git = promisify(execFile)
 async function pinnedFile(raw: string, refs: Map<string, Promise<string>>) {
@@ -75,13 +121,30 @@ export async function buildPersonas(registry: string, failures?: Failure[]) {
       const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
       if (!text.slice(header?.[0].length ?? 0).trim()) throw Error('人格正文为空')
       const fields = new Map<string, string>()
+      const refListItems: string[] = []
+      let inRefList = false
       for (const line of (header?.[1] || '').split(/\r?\n/)) {
-        const match = /^(name|description|tags):[ \t]*(.*)$/.exec(line)
-        if (match) fields.set(match[1]!, match[2]!.trim())
+        if (inRefList) {
+          const item = /^\s*-\s*(.+)$/.exec(line)
+          if (item) {
+            refListItems.push(item[1]!.trim())
+            continue
+          }
+          inRefList = false
+        }
+        const match = /^(name|description|tags|referenceImages):[ \t]*(.*)$/.exec(line)
+        if (match) {
+          const key = match[1]!
+          const val = match[2]!.trim()
+          fields.set(key, val)
+          if (key === 'referenceImages' && !val) inRefList = true
+        }
       }
       const tags = (fields.get('tags') || '').replace(/^\[|\]$/g, '').split(/[,，]/).map(t => t.trim()).filter(Boolean)
+      const referenceImages = parseReferenceImages(fields.get('referenceImages') || '', refListItems)
       cards.push({ id, name: fields.get('name') || filename, description: (fields.get('description') || '').slice(0, 240),
-        tags: [...new Set(tags)].slice(0, 12), size, sha256: createHash('sha256').update(bytes).digest('hex'), source, rawUrl })
+        tags: [...new Set(tags)].slice(0, 12), ...(referenceImages.length ? { referenceImages } : {}),
+        size, sha256: createHash('sha256').update(bytes).digest('hex'), source, rawUrl })
       urls.add(source)
     } catch (error) {
       const reason = '人格索引第 ' + (index + 1) + ' 行：' + (error as Error).message

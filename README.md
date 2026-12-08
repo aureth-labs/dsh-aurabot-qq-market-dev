@@ -13,26 +13,44 @@ AuraBot 插件市场的**索引与镜像构建**。
 将人格写成 UTF-8 编码的 Markdown 文件（最大 256 KiB），保存在作者自己的公开 GitHub 仓库。向本仓库提交 PR，在 `data/registry/personas.jsonl` 追加一行，填写文件的 GitHub 链接。例如：
 
 ```jsonl
-"https://github.com/作者/仓库/blob/main/cards/海风.md"
+"https://github.com/作者/仓库/blob/main/personas/seabreeze/seabreeze.md"
 ```
+
+推荐按「每个人格一个独立文件夹」组织仓库内容（例如 `personas/<id>/<id>.md` 与同目录的人设图资源放在一起），便于维护与同步。
 
 可以链接分支或固定提交。含斜杠的分支请使用 GitHub 的文件永久链接（提交 SHA）。同名 ID 冲突时可写成 `{"id":"seabreeze","url":"文件链接"}`。ID 支持 1 至 40 个小写字母、数字、下划线或连字符。中文文件名可直接使用，市场会为它生成稳定的本机 ID。
 
-文件顶部可以用两个单独成行的 `---` 包住元数据。各字段均可选，每个字段占一行，值直接写文字。省略 `name` 时使用去掉扩展名的文件名，省略 `description` 时卡片只展示名称和标签。正文支持任意层级的 Markdown 标题。
+文件顶部可以用两个单独成行的 `---` 包住元数据。各字段均可选，每个字段占一行。省略 `name` 时使用去掉扩展名的文件名，省略 `description` 时卡片只展示名称和标签。正文支持任意层级的 Markdown 标题。
 
 ```markdown
 ---
-name: 海风
-description: 在海岸旅行的摄影师，喜欢记录潮汐。
-tags: [旅行, 摄影]
+name: 大肥鱼
+description: 蓝色长卷发、鲸鱼耳朵和一条会摇的尾巴。大肥鱼习惯用短句和你聊天，熟了会撒娇，开心时连打字都藏不住。
+tags: [仿真, 真人感, 甜美, 粘人]
+wakeWords: [大肥鱼, 肥鱼, 鱼鱼, 鲸鱼, 小鲸鱼]
+interests: [白米饭, 游戏, 追剧, 动漫, 猫, 奶茶]
+minRelevance: 0.25
+minRecentMessages: 3
+activeWindowSec: 300
+referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/3526.webp"]
 ---
 
 # 角色设定
-你是海风。回答潮汐日志时，先写今天的日期和星期。
+你是大肥鱼。回答日程时，先看今天的日期和星期。
 
 ## 写日志
 今天是 ${date}，${weekday}。当地时间 ${time}，时区 ${timezone}。
 ```
+
+### 人设元数据与人设图（`referenceImages`）
+
+- `wakeWords`：群聊唤醒词列表，用户提及这些词时会唤醒该人格。
+- `interests`：ta 感兴趣的话题列表，群聊中提到这些话题时更容易主动插话；模型在对话中也可以按需编辑。
+- `minRelevance` / `minRecentMessages` / `activeWindowSec`：群聊主动插话的话题相关度门槛（`0~1`）与群活跃度门槛。
+- `referenceImages`：人设参考图链接数组（请使用英文双引号包裹每个链接，例如 `["https://..."]`，最多 8 张，单张 ≤5MB，支持 PNG/JPG/GIF/WebP）。既可以填写公开 GitHub 仓库图片链接（`blob` 或 `raw` 均可，客户端下载时会自动走 GitHub 镜像加速），也可以填写其他可公开访问的图片直链。
+- **自动加载人设图**：用户从人格市场安装或在控制台导入该 Markdown 人格卡时，AuraBot 会自动下载 `referenceImages` 中的图片并保存到该人格文件夹下作为人设图。
+- **寻找人设图推荐**：如果需要公开可用的二次元/角色人设设定图，推荐前往 [爱梗图角色库（aigengtu.com/characters）](https://aigengtu.com/characters) 查找与参考。
+- **正文编写约定**：人格卡正文只描述角色本身的外貌、性格、口癖、经历与自然对话示例，不要在正文中写死内部工具名（如 `qq_*`、`aura-tool-*`）或平台消息协议标签（如 `<message>`、`<voice>`、`<sticker>`），发消息协议由 AuraBot 系统提示词统一负责。
 
 正文中的这四个 JavaScript 模板变量由 AuraBot 在每轮对话时读取宿主本地时间并替换。日期形如 `2026-12-03`，时间形如 `19:30:00`，星期形如「星期四」，时区形如 `Asia/Shanghai`。其他表达式按原文保留。
 

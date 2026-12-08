@@ -1,7 +1,7 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-08T14:06:05.202Z
-- 收录成功：16
+- 生成时间：2026-12-08T16:08:30.622Z
+- 收录成功：15
 - 跳过（清单或发行包无效）：2
 - 重命名（id 冲突）：0
 
@@ -29,6 +29,5 @@
 | shangxueink/qzone | 2.0.0-beta.23 | social | 未审核 |
 | shangxueink/reverse-gif | 2.0.4 | tool | 未审核 |
 | shangxueink/tell-owner | 2.0.0-beta.14 | social | 未审核 |
-| shangxueink/tts-voxcpm-modelbest | 2.0.4 | creative | 未审核 |
 | shangxueink/web-search | 2.0.4 | tool | 未审核 |
 | shangxueink/webqq | 2.0.0-beta.14 | platform | 未审核 |

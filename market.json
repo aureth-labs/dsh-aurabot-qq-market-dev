@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-08T16:08:30.622Z",
+  "generatedAt": "2026-12-08T17:22:31.292Z",
   "entries": [
     {
       "id": "aureth-labs/auto-reply",
@@ -31,64 +31,6 @@
         "mirror": "artifacts/968fb36565ac9fbb6a59e8afc06358287966f77940db5e10f8d9f8697f35754e.zip"
       },
       "source": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/auto-reply/package.json",
-      "verified": false
-    },
-    {
-      "id": "aureth-labs/bv-parse",
-      "owner": "aureth-labs",
-      "name": "bv-parse",
-      "packageName": "@aurabot-plugin/bv-parse",
-      "version": "2.0.0-beta.11",
-      "displayName": "BV 号解析",
-      "description": "解析 BV 号和 B 站分享短链，回复播放器链接。",
-      "panel": "./dist/panel.js",
-      "category": "tool",
-      "capabilities": [],
-      "kind": "plugin",
-      "platforms": [
-        "*"
-      ],
-      "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
-      "api": 3,
-      "license": "MIT",
-      "author": "shangxueink",
-      "artifact": {
-        "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-bv-parse-v2.0.0-beta.11/aurabot-plugin-bv-parse-v2.0.0-beta.11.zip",
-        "sha256": "4d28b60f904a7ac7a36a3cb279362d06253a69c22c0f2582ea28582f532e4f04",
-        "size": 3710,
-        "mirror": "artifacts/4d28b60f904a7ac7a36a3cb279362d06253a69c22c0f2582ea28582f532e4f04.zip"
-      },
-      "source": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/bv-parse/package.json",
-      "verified": false
-    },
-    {
-      "id": "aureth-labs/ping",
-      "owner": "aureth-labs",
-      "name": "ping",
-      "packageName": "@aurabot-plugin/ping",
-      "version": "2.0.0-beta.9",
-      "displayName": "探活",
-      "description": "发送 ping，机器人回复 pong。",
-      "panel": "./dist/panel.js",
-      "category": "tool",
-      "capabilities": [],
-      "kind": "plugin",
-      "platforms": [
-        "*"
-      ],
-      "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
-      "api": 3,
-      "license": "MIT",
-      "author": "shangxueink",
-      "artifact": {
-        "url": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/releases/download/aurabot-plugin-ping-v2.0.0-beta.9/aurabot-plugin-ping-v2.0.0-beta.9.zip",
-        "sha256": "994b0d87f3b637a3f839a63b894e0930e0b7a00f11acb96587ada0de65896675",
-        "size": 2033,
-        "mirror": "artifacts/994b0d87f3b637a3f839a63b894e0930e0b7a00f11acb96587ada0de65896675.zip"
-      },
-      "source": "https://github.com/aureth-labs/dsh-aurabot-qq-plugins-template/blob/main/modules/ping/package.json",
       "verified": false
     },
     {
@@ -479,5 +421,56 @@
       "verified": false
     }
   ],
-  "personas": []
+  "personas": [],
+  "scripts": [
+    {
+      "id": "bv-parse",
+      "name": "BV 号解析",
+      "description": "自动识别消息中的 BV 号、哔哩哔哩视频链接或 b23.tv 短链并输出播放链接，支持保留分享标题与防循环解析。",
+      "version": "1.0.0",
+      "author": "shangxueink",
+      "tags": [
+        "哔哩哔哩",
+        "链接解析",
+        "实用工具"
+      ],
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/scripts/bv-parse.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ba5b16a934d966a44d8cae5f27a1c861bc40a4af/scripts/bv-parse.js",
+      "mirror": "artifacts/a9a279924d24201e520a1337c5d8f8e107d07f9e9f55c637f1a0ec91804047ba.js",
+      "size": 5116,
+      "sha256": "a9a279924d24201e520a1337c5d8f8e107d07f9e9f55c637f1a0ec91804047ba"
+    },
+    {
+      "id": "ping",
+      "name": "Ping 检测",
+      "description": "发送 ping 指令快速检测机器人是否在线并能正常回复当前会话。",
+      "version": "1.0.0",
+      "author": "shangxueink",
+      "tags": [
+        "检测",
+        "基础工具"
+      ],
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/scripts/ping.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ba5b16a934d966a44d8cae5f27a1c861bc40a4af/scripts/ping.js",
+      "mirror": "artifacts/21866ea8972fd69c3b82e778366761906015274655aa59f5cebf9072a058aeed.js",
+      "size": 765,
+      "sha256": "21866ea8972fd69c3b82e778366761906015274655aa59f5cebf9072a058aeed"
+    },
+    {
+      "id": "remind",
+      "name": "定时提醒",
+      "description": "在当前私聊或群聊中用指令设置几分钟后的定时文字提醒，随插件卸载自动清理。",
+      "version": "1.0.0",
+      "author": "shangxueink",
+      "tags": [
+        "提醒",
+        "效率工具"
+      ],
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/scripts/remind.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ba5b16a934d966a44d8cae5f27a1c861bc40a4af/scripts/remind.js",
+      "mirror": "artifacts/c44c0a56d1271b8b10054da755c42c75c4f531b582181c1cb1dc16ea8d1b269f.js",
+      "size": 1434,
+      "sha256": "c44c0a56d1271b8b10054da755c42c75c4f531b582181c1cb1dc16ea8d1b269f"
+    }
+  ]
 }

@@ -13,20 +13,14 @@ const CATEGORY_LABEL: Record<string, string> = {
   tool: '工具',
 }
 
-/** 20018 → 19.6 KB。卡片上只留一位小数，太精确没意义。 */
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-/**
- * 时间戳按 UTC+8 出静态版本；浏览器有 JS 时会换成访问者本机时区（见 market.js）。
- * 两个分支共用这套拼法，保证「2026-11-25 20:57:35 (GMT+8)」这种形状一致。
- */
 const TIME_ZONE = 'Asia/Shanghai'
 
-/** 每页多少个。列数交给 CSS 自动排，所以这里只管「一页装多少张卡」。 */
 const PAGE_SIZE = 24
 
 function clockParts(date: Date, timeZone?: string): Record<string, string> {
@@ -61,22 +55,54 @@ const script = asset('market.js')
 function cardView(entry: MarketEntry) {
   const categoryLabel = CATEGORY_LABEL[entry.category] ?? entry.category
   const badges = [...entry.capabilities, ...entry.platforms]
-  const search = [entry.displayName, entry.id, entry.name, entry.owner, entry.description,
-    categoryLabel, entry.category, ...badges, entry.verified ? '已审核 verified' : ''].join(' ').toLowerCase()
-  return { ...entry, search, categoryLabel, initial: categoryLabel.slice(0, 1), badges,
-    ownerLower: entry.owner.toLowerCase(), size: formatSize(entry.artifact.size) }
+  const search = [
+    entry.displayName,
+    entry.id,
+    entry.name,
+    entry.owner,
+    entry.description,
+    categoryLabel,
+    entry.category,
+    ...badges,
+    entry.verified ? '已审核 verified' : '',
+  ]
+    .join(' ')
+    .toLowerCase()
+  return {
+    ...entry,
+    search,
+    categoryLabel,
+    initial: categoryLabel.slice(0, 1),
+    badges,
+    ownerLower: entry.owner.toLowerCase(),
+    size: formatSize(entry.artifact.size),
+  }
 }
 
-/** Pages and downloadable releases both serve a self-contained, server-rendered page. */
 export function renderLanding({ index, failures, renamed }: BuildResult): string {
   const personas = index.personas ?? []
-  const scripts = (index.scripts ?? []).map(item => ({ ...item, sizeLabel: formatSize(item.size) }))
+  const scripts = (index.scripts ?? []).map((item) => ({
+    ...item,
+    sizeLabel: formatSize(item.size),
+  }))
   const count = index.entries.length
   return Mustache.render(template, {
-    style, script, count, personas, scripts, scriptCount: scripts.length,
-    personaTags: [...new Set(personas.flatMap(p => p.tags ?? []))], pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
-    generatedAt: index.generatedAt, localTime: formatTime(index.generatedAt), cards: index.entries.map(cardView),
-    failureCount: failures.length, failures: failures.map(row => ({ ...row, id: row.id ?? '—' })),
-    renameCount: renamed.length, renamed, clean: !failures.length && !renamed.length,
+    style,
+    script,
+    count,
+    personas,
+    scripts,
+    scriptCount: scripts.length,
+    personaTags: [...new Set(personas.flatMap((p) => p.tags ?? []))],
+    pageSize: PAGE_SIZE,
+    pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
+    generatedAt: index.generatedAt,
+    localTime: formatTime(index.generatedAt),
+    cards: index.entries.map(cardView),
+    failureCount: failures.length,
+    failures: failures.map((row) => ({ ...row, id: row.id ?? '—' })),
+    renameCount: renamed.length,
+    renamed,
+    clean: !failures.length && !renamed.length,
   })
 }

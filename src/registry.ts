@@ -2,14 +2,10 @@ import type { Source } from './types.js'
 
 export interface RegistryParse {
   sources: Source[]
-  /** 写错的行，构建时打到日志里，不影响其它行 */
+
   errors: string[]
 }
 
-/**
- * data/registry/registry.jsonl：一行一个 URL。
- * 空行和 `#` 开头的注释行跳过；也兼容每行是 JSON 字符串（带引号）的写法。
- */
 export function parseRegistry(text: string): RegistryParse {
   const sources: Source[] = []
   const errors: string[] = []
@@ -24,7 +20,12 @@ export function parseRegistry(text: string): RegistryParse {
     if (line.startsWith('{')) {
       try {
         const row = JSON.parse(line)
-        if (typeof row.url !== 'string' || typeof row.owner !== 'string' || !/^[a-z0-9][a-z0-9-]{0,38}$/.test(row.owner)) throw Error()
+        if (
+          typeof row.url !== 'string' ||
+          typeof row.owner !== 'string' ||
+          !/^[a-z0-9][a-z0-9-]{0,38}$/.test(row.owner)
+        )
+          throw Error()
         url = row.url
         owner = row.owner
       } catch {

@@ -5,8 +5,9 @@ import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
 import { buildMarket } from '../lib/build.js'
 
-const readJson = async path => JSON.parse(await readFile(path, 'utf8'))
-const schema = name => readJson(new URL('../data/schemas/' + name + '.schema.json', import.meta.url))
+const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
+const schema = (name) =>
+  readJson(new URL('../data/schemas/' + name + '.schema.json', import.meta.url))
 const ajv = new Ajv2020({ allErrors: true })
 addFormats(ajv)
 const packageSchema = await schema('package')
@@ -15,7 +16,8 @@ const checkMarket = ajv.compile(await schema('market'))
 function diagnostic(file, message) {
   console.error(`${file}: ${message}`)
   if (process.env.GITHUB_ACTIONS === 'true') {
-    const escape = value => value.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
+    const escape = (value) =>
+      value.replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
     const property = escape(file).replaceAll(',', '%2C').replaceAll(':', '%3A')
     console.log(`::error file=${property}::${escape(message)}`)
   }
@@ -31,13 +33,20 @@ function describe(error) {
 
 async function main() {
   const packed = process.argv[2] === '--packed'
-  const owner = (process.env.GITHUB_REPOSITORY_OWNER || process.env.GITHUB_REPOSITORY?.split('/')[0] || process.env.AURABOT_PREVIEW_OWNER)?.toLowerCase()
+  const owner = (
+    process.env.GITHUB_REPOSITORY_OWNER ||
+    process.env.GITHUB_REPOSITORY?.split('/')[0] ||
+    process.env.AURABOT_PREVIEW_OWNER
+  )?.toLowerCase()
   if (!owner) throw Error('请设置 GITHUB_REPOSITORY_OWNER 或 AURABOT_PREVIEW_OWNER')
   const statePath = '.aurabot/versions.json'
   const versions = existsSync(statePath) ? await readJson(statePath) : {}
-  const files = packed ? process.argv.slice(3) : (await readdir('modules', { withFileTypes: true }))
-    .filter(entry => entry.isDirectory() && !entry.name.startsWith('.'))
-    .map(entry => join('modules', entry.name, 'package.json')).filter(file => existsSync(file))
+  const files = packed
+    ? process.argv.slice(3)
+    : (await readdir('modules', { withFileTypes: true }))
+        .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
+        .map((entry) => join('modules', entry.name, 'package.json'))
+        .filter((file) => existsSync(file))
   if (packed && !files.length) throw Error('--packed 需要待发布的清单路径')
 
   const sources = []
@@ -50,16 +59,16 @@ async function main() {
       continue
     }
     if (!checkPackage(pkg)) {
-      for (const error of checkPackage.errors) diagnostic(file, 'package.schema.json ' + describe(error))
+      for (const error of checkPackage.errors)
+        diagnostic(file, 'package.schema.json ' + describe(error))
       continue
     }
     const record = versions[pkg.name]
     if (packed || record?.version === pkg.version) sources.push({ url: resolve(file), owner })
   }
 
-  // 复用市场生成条目的逻辑，包括 scope、依赖和平台检查。
   const { index, failures } = await buildMarket(sources)
-  const displayPath = path => relative(process.cwd(), path).split(sep).join('/')
+  const displayPath = (path) => relative(process.cwd(), path).split(sep).join('/')
   for (const failure of failures) diagnostic(displayPath(failure.source), failure.reason)
   if (!checkMarket(index)) {
     for (const error of checkMarket.errors) {

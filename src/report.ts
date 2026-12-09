@@ -2,7 +2,6 @@ import type { BuildResult } from './build.js'
 
 const cell = (text: string): string => text.replace(/\|/g, '\\|').replace(/\r?\n/g, ' ')
 
-/** 给 CI 日志旁边留一份可点开看的人话报告。 */
 export function renderReport(result: BuildResult): string {
   const { index, failures, renamed } = result
   const lines = [
@@ -20,7 +19,9 @@ export function renderReport(result: BuildResult): string {
   if (failures.length) {
     lines.push('## 跳过', '', '| 来源 | id | 原因 |', '| --- | --- | --- |')
     for (const failure of failures) {
-      lines.push(`| ${cell(failure.source)} | ${cell(failure.id ?? '')} | ${cell(failure.reason)} |`)
+      lines.push(
+        `| ${cell(failure.source)} | ${cell(failure.id ?? '')} | ${cell(failure.reason)} |`,
+      )
     }
     lines.push('')
   }
@@ -40,10 +41,11 @@ export function renderReport(result: BuildResult): string {
   if (index.scripts?.length) {
     lines.push('## 已收录脚本', '', '| id | 名称 | 版本 | 作者 |', '| --- | --- | --- | --- |')
     for (const item of index.scripts) {
-      lines.push(`| ${cell(item.id)} | ${cell(item.name)} | ${cell(item.version ?? '')} | ${cell(item.author ?? '')} |`)
+      lines.push(
+        `| ${cell(item.id)} | ${cell(item.name)} | ${cell(item.version ?? '')} | ${cell(item.author ?? '')} |`,
+      )
     }
     lines.push('')
   }
   return lines.join('\n')
 }
-

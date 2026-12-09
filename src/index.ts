@@ -29,7 +29,9 @@ async function readJsonIfExists(path: string): Promise<unknown | null> {
 async function main(): Promise<number> {
   const command = process.argv[2]
   if (command !== 'build') {
-    console.error('用法：node lib/index.js build [--registry data/registry/registry.jsonl] [--out dist/market.json] [--report dist/report.md] [--verified data/verified.json] [--artifact-dir dist-of-author] [--strict]')
+    console.error(
+      '用法：node lib/index.js build [--registry data/registry/registry.jsonl] [--out dist/market.json] [--report dist/report.md] [--verified data/verified.json] [--artifact-dir dist-of-author] [--strict]',
+    )
     return 2
   }
 
@@ -51,15 +53,24 @@ async function main(): Promise<number> {
 
   const verifiedRaw = (await readJsonIfExists(verifiedPath)) as unknown
   const verified = new Set<string>(
-    Array.isArray(verifiedRaw) ? verifiedRaw.filter((id): id is string => typeof id === 'string') : [],
+    Array.isArray(verifiedRaw)
+      ? verifiedRaw.filter((id): id is string => typeof id === 'string')
+      : [],
   )
 
   const result = await buildMarket(sources, { verified })
   for (const reason of errors) result.failures.push({ source: registry, reason })
 
-  await mirrorArtifacts(result,dirname(outPath),arg('--artifact-dir','') || undefined)
-  result.index.personas = await buildPersonas(resolve(arg('--personas', 'data/registry/personas.jsonl')), result.failures)
-  result.index.scripts = await buildScripts(resolve(arg('--scripts', 'data/registry/scripts.jsonl')), dirname(outPath), result.failures)
+  await mirrorArtifacts(result, dirname(outPath), arg('--artifact-dir', '') || undefined)
+  result.index.personas = await buildPersonas(
+    resolve(arg('--personas', 'data/registry/personas.jsonl')),
+    result.failures,
+  )
+  result.index.scripts = await buildScripts(
+    resolve(arg('--scripts', 'data/registry/scripts.jsonl')),
+    dirname(outPath),
+    result.failures,
+  )
   result.index.generatedAt = new Date().toISOString()
 
   await mkdir(dirname(outPath), { recursive: true })
@@ -67,16 +78,16 @@ async function main(): Promise<number> {
   await mkdir(dirname(reportPath), { recursive: true })
   await writeFile(reportPath, renderReport(result))
 
-  // Pages 的根路径得有东西，否则 / 直接 404，看着像没部署成功。
   const landingPath = resolve(dirname(outPath), 'index.html')
   await writeFile(landingPath, renderLanding(result), 'utf8')
 
-  console.log(`收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个（人格 ${result.index.personas.length} 个，脚本 ${result.index.scripts.length} 个）`)
+  console.log(
+    `收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个（人格 ${result.index.personas.length} 个，脚本 ${result.index.scripts.length} 个）`,
+  )
   console.log(`索引：${outPath}`)
   console.log(`报告：${reportPath}`)
   console.log(`落地页：${landingPath}`)
 
-  // 作者本地验包时可以要求每条记录都通过。
   if (result.failures.length && flag('--strict')) return 1
   return 0
 }

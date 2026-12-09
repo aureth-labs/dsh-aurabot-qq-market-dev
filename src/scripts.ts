@@ -26,14 +26,27 @@ async function pinnedFile(raw: string, refs: Map<string, Promise<string>>) {
     const tag = 'refs/tags/' + name
     const resolve = git(
       'git',
-      ['-c', 'credential.helper=', 'ls-remote', '--exit-code', '--', repository, branch, tag, tag + '^{}'],
+      [
+        '-c',
+        'credential.helper=',
+        'ls-remote',
+        '--exit-code',
+        '--',
+        repository,
+        branch,
+        tag,
+        tag + '^{}',
+      ],
       { timeout: 15000, windowsHide: true, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } },
     ).then(({ stdout }) => {
       const hashes = new Map(
-        stdout.trim().split(/\r?\n/).map(line => {
-          const [sha, reference] = line.split('\t')
-          return [reference, sha] as const
-        }),
+        stdout
+          .trim()
+          .split(/\r?\n/)
+          .map((line) => {
+            const [sha, reference] = line.split('\t')
+            return [reference, sha] as const
+          }),
       )
       const sha = hashes.get(branch) || hashes.get(tag + '^{}') || hashes.get(tag)
       if (!sha || !/^[a-f0-9]{40}$/.test(sha)) throw Error('无法解析 Git 提交')
@@ -41,7 +54,9 @@ async function pinnedFile(raw: string, refs: Map<string, Promise<string>>) {
     })
     refs.set(key, resolve)
   }
-  return 'https://raw.githubusercontent.com/' + [owner, repo, await refs.get(key), ...path].join('/')
+  return (
+    'https://raw.githubusercontent.com/' + [owner, repo, await refs.get(key), ...path].join('/')
+  )
 }
 
 function unquoteStringLiteral(raw: string): string {
@@ -63,7 +78,10 @@ function unquoteStringLiteral(raw: string): string {
 }
 
 function extractExportString(text: string, field: string): string {
-  const re = new RegExp(`^\\s*export\\s+const\\s+${field}\\s*=\\s*("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')`, 'm')
+  const re = new RegExp(
+    `^\\s*export\\s+const\\s+${field}\\s*=\\s*("(?:[^"\\\\]|\\\\.)*"|'(?:[^'\\\\]|\\\\.)*')`,
+    'm',
+  )
   const match = re.exec(text)
   return match?.[1] ? unquoteStringLiteral(match[1]).trim() : ''
 }
@@ -119,10 +137,15 @@ export async function buildScripts(registry: string, output?: string, failures?:
       }
       url.search = url.hash = ''
       const raw = asRawView(url.href)
-      if (!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[^/]+\/.+\.m?js$/i.test(raw)) {
+      if (
+        !/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[^/]+\/.+\.m?js$/i.test(raw)
+      ) {
         throw Error('链接必须指向 .js 或 .mjs 文件')
       }
-      source = raw.replace(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\//, 'https://github.com/$1/$2/blob/')
+      source = raw.replace(
+        /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\//,
+        'https://github.com/$1/$2/blob/',
+      )
       const [, owner] = new URL(raw).pathname.split('/')
       const rawName = decodeURIComponent(url.pathname.split('/').at(-1)!)
       const ext = rawName.toLowerCase().endsWith('.mjs') ? '.mjs' : '.js'
@@ -130,13 +153,17 @@ export async function buildScripts(registry: string, output?: string, failures?:
       if (!base.trim() || /[\x00-\x1f/\\]/.test(base)) throw Error('文件名无效')
       const slug = base.toLowerCase()
       const id = typeof entry === 'object' && entry.id !== undefined ? entry.id : slug
-      if (typeof id !== 'string' || !validId(id) || scripts.some(item => item.id === id)) {
+      if (typeof id !== 'string' || !validId(id) || scripts.some((item) => item.id === id)) {
         throw Error('脚本 ID 无效或重复（须为小写字母开头、仅含小写字母/数字/-，2~40 字）')
       }
       if (urls.has(source)) throw Error('重复的脚本文件链接')
       const rawUrl = await pinnedFile(raw, refs)
-      const response = await fetch(rawUrl, { signal: AbortSignal.timeout(15_000), redirect: 'error' })
-      if (!response.ok || !response.body) throw Error('GitHub 文件读取失败，HTTP ' + response.status)
+      const response = await fetch(rawUrl, {
+        signal: AbortSignal.timeout(15_000),
+        redirect: 'error',
+      })
+      if (!response.ok || !response.body)
+        throw Error('GitHub 文件读取失败，HTTP ' + response.status)
       const chunks: Uint8Array[] = []
       let size = 0
       for await (const chunk of response.body) {
@@ -162,9 +189,22 @@ export async function buildScripts(registry: string, output?: string, failures?:
         mirror = 'artifacts/' + mirrorName
       }
       const name = extractExportString(text, 'name') || extractJsdocField(text, 'name') || id
-      const description = (extractExportString(text, 'description') || extractJsdocField(text, 'description') || '').slice(0, 240)
-      const version = (extractExportString(text, 'version') || extractJsdocField(text, 'version') || '1.0.0').slice(0, 40)
-      const author = (extractExportString(text, 'author') || extractJsdocField(text, 'author') || owner || '').slice(0, 64)
+      const description = (
+        extractExportString(text, 'description') ||
+        extractJsdocField(text, 'description') ||
+        ''
+      ).slice(0, 240)
+      const version = (
+        extractExportString(text, 'version') ||
+        extractJsdocField(text, 'version') ||
+        '1.0.0'
+      ).slice(0, 40)
+      const author = (
+        extractExportString(text, 'author') ||
+        extractJsdocField(text, 'author') ||
+        owner ||
+        ''
+      ).slice(0, 64)
       const tags = extractExportTags(text)
       scripts.push({
         id,

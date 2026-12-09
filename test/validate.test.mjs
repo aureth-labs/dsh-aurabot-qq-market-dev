@@ -21,7 +21,7 @@ test('市场只接受 API 3，未写 platforms 时按全平台收录', async () 
   for (const api of [1, 2, 4]) {
     const pkg = read('good.json')
     pkg.aurabot.api = api
-    assert.ok(validateManifest(pkg).errors.some(error => error.includes('aurabot.api')))
+    assert.ok(validateManifest(pkg).errors.some((error) => error.includes('aurabot.api')))
   }
   const { index } = await buildMarket([source('good.json', 'someone')])
   assert.deepEqual(index.entries[0].platforms, ['*'])
@@ -46,17 +46,29 @@ test('产物必须是 https 的 zip + 合法 sha256 + 正整数大小', () => {
 })
 
 test('name 接受 npm scope；拒绝无 @ 的前缀和非法名称', () => {
-  assert.deepEqual(validateManifest({ ...read('good.json'), name: '@shangxueink/playmusic' }).errors, [])
+  assert.deepEqual(
+    validateManifest({ ...read('good.json'), name: '@shangxueink/playmusic' }).errors,
+    [],
+  )
   for (const bad of ['shangxueink/playmusic', '@bad//playmusic', 'PlayMusic']) {
     const { errors } = validateManifest({ ...read('good.json'), name: bad })
-    assert.ok(errors.some((e) => e.includes('name')), `${bad} 应该被拒`)
+    assert.ok(
+      errors.some((e) => e.includes('name')),
+      `${bad} 应该被拒`,
+    )
   }
 })
 
 test('owner 取自收录地址：raw / blob / jsDelivr 都认', () => {
-  assert.equal(ownerFromSource('https://raw.githubusercontent.com/shangxueink/r/main/a/package.json'), 'shangxueink')
+  assert.equal(
+    ownerFromSource('https://raw.githubusercontent.com/shangxueink/r/main/a/package.json'),
+    'shangxueink',
+  )
   assert.equal(ownerFromSource('https://github.com/Another/r/blob/main/a/package.json'), 'another')
-  assert.equal(ownerFromSource('https://cdn.jsdelivr.net/gh/SomeOne/r@main/a/package.json'), 'someone')
+  assert.equal(
+    ownerFromSource('https://cdn.jsdelivr.net/gh/SomeOne/r@main/a/package.json'),
+    'someone',
+  )
   assert.equal(ownerFromSource('https://example.com/a.json'), null)
   assert.equal(ownerFromSource('https://example.com/a.json', 'Local-Bot'), 'local-bot')
 })
@@ -77,14 +89,23 @@ test('同一 owner 下重名：按来源排序，后来者加 -2', async () => {
     source('good.json', 'shangxueink'),
   ])
   assert.equal(failures.length, 0)
-  assert.deepEqual(index.entries.map((e) => e.id).sort(), ['shangxueink/playmusic', 'shangxueink/playmusic-2'])
+  assert.deepEqual(index.entries.map((e) => e.id).sort(), [
+    'shangxueink/playmusic',
+    'shangxueink/playmusic-2',
+  ])
   assert.equal(renamed.length, 1)
 })
 
 test('同名不同 owner 可以共存', async () => {
-  const { index } = await buildMarket([source('good.json', 'shangxueink'), source('same-name.json', 'another')])
+  const { index } = await buildMarket([
+    source('good.json', 'shangxueink'),
+    source('same-name.json', 'another'),
+  ])
   assert.equal(index.entries.length, 2)
-  assert.deepEqual(index.entries.map((e) => e.id).sort(), ['another/playmusic', 'shangxueink/playmusic'])
+  assert.deepEqual(index.entries.map((e) => e.id).sort(), [
+    'another/playmusic',
+    'shangxueink/playmusic',
+  ])
 })
 
 test('地址里看不出 owner 又没写 owner：跳过并说明', async () => {
@@ -123,10 +144,15 @@ test('registry.jsonl 也认带引号的 JSON 字符串行', () => {
 
 test('blob 链接请求原始清单，链接本身不改', () => {
   assert.equal(
-    asRawView('https://github.com/shangxueink/dsh-aurabot-qq-plugins-template/blob/main/modules/ping/package.json'),
+    asRawView(
+      'https://github.com/shangxueink/dsh-aurabot-qq-plugins-template/blob/main/modules/ping/package.json',
+    ),
     'https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-plugins-template/main/modules/ping/package.json',
   )
-  assert.equal(asRawView('https://raw.githubusercontent.com/a/r/main/x.json'), 'https://raw.githubusercontent.com/a/r/main/x.json')
+  assert.equal(
+    asRawView('https://raw.githubusercontent.com/a/r/main/x.json'),
+    'https://raw.githubusercontent.com/a/r/main/x.json',
+  )
   assert.equal(asRawView('test/fixtures/good.json'), 'test/fixtures/good.json')
 })
 
@@ -135,5 +161,8 @@ test('索引版本必须与发行包根清单一致，即使发行包哈希正�
   const { readFile } = await import('node:fs/promises')
   const bytes = await readFile(new URL('./fixtures/ping-beta1.zip', import.meta.url))
   await verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.1', api: 3 })
-  await assert.rejects(verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.2', api: 3 }), /ping@2.0.0-beta.1.*ping@2.0.0-beta.2/)
+  await assert.rejects(
+    verifyManifest(bytes, { name: 'ping', version: '2.0.0-beta.2', api: 3 }),
+    /ping@2.0.0-beta.1.*ping@2.0.0-beta.2/,
+  )
 })

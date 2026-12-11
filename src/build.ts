@@ -59,7 +59,7 @@ async function githubSnapshot(
 ) {
   const raw = asRawView(source)
   const match =
-    /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(.+?)\/(modules\/[^/]+\/package\.json)$/i.exec(
+    /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/(.+?)\/((?:data\/)?modules\/[^/]+\/package\.json)$/i.exec(
       raw,
     ) ?? /^https:\/\/raw\.githubusercontent\.com\/([\w.-]+)\/([\w.-]+)\/([^/]+)\/(.+)$/i.exec(raw)
   if (!match) return raw

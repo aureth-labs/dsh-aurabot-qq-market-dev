@@ -41,11 +41,12 @@ async function main() {
   if (!owner) throw Error('请设置 GITHUB_REPOSITORY_OWNER 或 AURABOT_PREVIEW_OWNER')
   const statePath = '.aurabot/versions.json'
   const versions = existsSync(statePath) ? await readJson(statePath) : {}
+  const modules = existsSync('data/modules') ? 'data/modules' : 'modules'
   const files = packed
     ? process.argv.slice(3)
-    : (await readdir('modules', { withFileTypes: true }))
+    : (await readdir(modules, { withFileTypes: true }))
         .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
-        .map((entry) => join('modules', entry.name, 'package.json'))
+        .map((entry) => join(modules, entry.name, 'package.json'))
         .filter((file) => existsSync(file))
   if (packed && !files.length) throw Error('--packed 需要待发布的清单路径')
 

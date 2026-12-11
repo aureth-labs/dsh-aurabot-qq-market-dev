@@ -106,7 +106,7 @@ export function versionsLocation(source: string): string {
   const cdn = /^(https?:\/\/(?:cdn\.)?jsdelivr\.net\/gh\/[^/]+\/[^/]+)\//i.exec(raw)
   const repoRoot = github?.[1] ?? cdn?.[1]
   if (repoRoot) return repoRoot + '/.aurabot/versions.json'
-  const root = raw.replace(/[/\\](?:modules|manifests)[/\\][^/\\]+[/\\]package\.json$/, '')
+  const root = raw.replace(/[/\\](?:data[/\\])?(?:modules|manifests)[/\\][^/\\]+[/\\]package\.json$/, '')
   if (/^https?:\/\//i.test(raw))
     return new URL('.aurabot/versions.json', root === raw ? raw : root + '/').href
   return join(root === raw ? dirname(raw) : root, '.aurabot', 'versions.json')

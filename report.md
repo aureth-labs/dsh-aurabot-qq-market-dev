@@ -1,34 +1,29 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-11T14:45:00.072Z
-- 收录成功：1
+- 生成时间：2026-12-11T14:57:17.568Z
+- 收录成功：13
 - 收录人格：3
 - 收录脚本：3
-- 跳过（清单或发行包无效）：12
+- 跳过（清单或发行包无效）：0
 - 重命名（id 冲突）：0
-
-## 跳过
-
-| 来源 | id | 原因 |
-| --- | --- | --- |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/qzone/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-browse/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/qq-toolkit/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/webqq/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/playmusic/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/tell-owner/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/model-switch/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/web-search/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/reverse-gif/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/database-jsonl/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
-| https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/new-year-themes/package.json |  | 无法读取 GitHub 提交：HTTP 422 |
 
 ## 已收录
 
 | id | 版本 | 分类 | 审核 |
 | --- | --- | --- | --- |
 | aureth-labs/auto-reply | 2.0.0-beta.17 | tool | 未审核 |
+| shangxueink/bilibili | 2.0.0-beta.18 | social | 未审核 |
+| shangxueink/bilibili-browse | 1.0.0 | social | 未审核 |
+| shangxueink/database-jsonl | 3.0.4 | manage | 未审核 |
+| shangxueink/model-switch | 2.0.0-beta.14 | tool | 未审核 |
+| shangxueink/new-year-themes | 2.0.4 | creative | 未审核 |
+| shangxueink/playmusic | 2.0.0-beta.18 | social | 未审核 |
+| shangxueink/qq-toolkit | 2.0.0-beta.12 | social | 未审核 |
+| shangxueink/qzone | 2.0.0-beta.23 | social | 未审核 |
+| shangxueink/reverse-gif | 2.0.4 | tool | 未审核 |
+| shangxueink/tell-owner | 2.0.0-beta.14 | social | 未审核 |
+| shangxueink/web-search | 2.0.4 | tool | 未审核 |
+| shangxueink/webqq | 2.0.0-beta.14 | platform | 未审核 |
 
 ## 已收录脚本
 

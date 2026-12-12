@@ -16,6 +16,7 @@ on:
       - 'src/**'
       - 'data/schemas/**'
       - 'package.json'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/market.yml'
   schedule:
     # 每三小时重建一次，收录作者仓库发布的新版本
@@ -39,9 +40,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts
-      - run: npm run check
-      - run: npm test
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run check
+      - run: pnpm test
       - name: 读取上次发布的模块更新时间
         shell: bash
         run: |
@@ -58,7 +60,7 @@ jobs:
       - name: 构建市场索引
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: npm run market
+        run: pnpm run market
       - name: 将构建报告写入任务摘要
         if: always()
         run: |

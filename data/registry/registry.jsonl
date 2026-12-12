@@ -2,6 +2,9 @@
 # 以 # 开头的行是注释，空行会被忽略；重复的链接只收一次
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/qzone/package.json
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili/package.json
+https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-dynamic/package.json
+https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/roco-merchant/package.json
+https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/steam-friend-status/package.json
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-browse/package.json
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/qq-toolkit/package.json
 https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/autolike/package.json

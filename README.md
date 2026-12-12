@@ -2,6 +2,12 @@
 
 AuraBot 插件市场的**索引与镜像构建**。
 
+## 开发入口
+
+调试社区插件时，把 `dsh-aurabot-qq-market-dev-plugins` 放在 `dsh-aurabot-qq-v2` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。开发社区插件在插件仓库根目录执行 `pnpm dev`，开发主框架在主框架根目录执行 `pnpm dev`。同一数据目录只启动一个实例。详见[源码联调教程](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart)。
+
+日常联调直接加载源码，无需生成 ZIP 或构建市场。下面的本地验包步骤只供市场维护者排查发行包问题。正式发布由 GitHub Actions 完成。
+
 ## 它做什么
 
 1. 维护一份收录表 `data/registry/registry.jsonl`：一行一个作者仓库里 `package.json` 的 GitHub 链接
@@ -59,10 +65,10 @@ referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/da
 ## 快速开始
 
 ```bash
-npm install
-npm run build            # tsc → lib/
-npm run market           # data/registry/registry.jsonl → dist/market.json + dist/report.md
-npm test                 # 运行校验和构建测试
+pnpm install --frozen-lockfile
+pnpm run build            # tsc → lib/
+pnpm run market           # data/registry/registry.jsonl → dist/market.json + dist/report.md
+pnpm test                 # 运行校验和构建测试
 ```
 
 ## 插件市场镜像源
@@ -103,26 +109,26 @@ data/verified.json     已审核的 id 列表
 - [x] 索引构建器（拉取、校验、生成 market.json + 报告）
 - [x] package.json / market 的 schema
 - [x] 主框架改造清单
-- [x] 作者侧模板仓库（Actions + 两个示例插件）
+- [x] 作者侧模板仓库（Actions 和 auto-reply 示例插件）
 - [x] 市场仓库自己的 GitHub Actions：构建索引后同时发 Pages、固定 tag 的 Release、`market` 分支
 - [x] Pages 插件市场前端页（`index.html`）：卡片全部服务端渲染，JS 只加翻页、每行列数、右下角操作菜单；页内还带一份构建报告（跳过/改名的清单）
 
 
 ## 验收本地发行包
 
-在社区仓库运行 `npm run dry-run`。该命令生成 ZIP 和预览收录表，可通过 AURABOT_PREVIEW_OWNER 指定本地作者命名空间。在市场仓库运行以下命令。
+在社区仓库运行 `pnpm run dry-run`。该命令生成 ZIP 和预览收录表，可通过 AURABOT_PREVIEW_OWNER 指定本地作者命名空间。在市场仓库运行以下命令。
 
 本地验包可加 `--strict`，只要有条目被跳过就返回非零退出码，详情仍写入报告。
 
 ```sh
-npm run build
-node lib/index.js build --registry ../dsh-aurabot-qq-mods/dist/registry.jsonl --artifact-dir ../dsh-aurabot-qq-mods/dist --out dist/preview/market.json --report dist/preview/report.md --strict
+pnpm run build
+node lib/index.js build --registry ../dsh-aurabot-qq-market-dev-plugins/dist/registry.jsonl --artifact-dir ../dsh-aurabot-qq-market-dev-plugins/dist --out dist/preview/market.json --report dist/preview/report.md --strict
 ```
 
 构建器按清单核对 ZIP 的实际大小和 SHA-256，将文件写入索引旁的 artifacts/。宿主优先从同一镜像读取 ZIP，镜像不可达时可访问原始发行地址。预览清单使用本地工件。正式 CI 从作者的 Release 下载。
 
 ## 本机开发市场
 
-在与本仓库同级的插件发布仓库运行 `npm run dry-run`，然后在本仓库运行 `npm run market:local`。构建读取收录表，只使用本机对应仓库生成的清单与 ZIP。每份包都会校验大小、SHA-256、包名、版本和 API，通过后才替换索引。
+在与本仓库同级的插件发布仓库运行 `pnpm run dry-run`，然后在本仓库运行 `pnpm run market:local`。构建读取收录表，只使用本机对应仓库生成的清单与 ZIP。每份包都会校验大小、SHA-256、包名、版本和 API，通过后才替换索引。
 
-在控制台的「模块市场 → 模块市场地址」选择「本机开发市场」并保存。框架和构建命令读取同一 `AURABOT_DATA_DIR`（默认位于 DSH 数据目录）。索引和安装包存放在此目录同级的 `<目录名>.market-local`，重置用户数据后可重新选择本机市场。发布仓库位于其他位置时，可用 `npm run market:local -- <包含各仓库的目录>`。新安装的框架仍默认使用 GitHub 官方源。
+在控制台的「模块市场 → 模块市场地址」选择「本机开发市场」并保存。框架和构建命令读取同一 `AURABOT_DATA_DIR`（默认位于 DSH 数据目录）。索引和安装包存放在此目录同级的 `<目录名>.market-local`，重置用户数据后可重新选择本机市场。发布仓库位于其他位置时，可用 `pnpm run market:local -- <包含各仓库的目录>`。新安装的框架仍默认使用 GitHub 官方源。

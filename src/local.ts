@@ -43,7 +43,7 @@ if (
   result.index.entries.length !== sources.length
 ) {
   for (const row of result.failures) console.error(row.source, row.reason)
-  throw Error('请先在发布仓库运行 npm run dry-run。原索引已保留。')
+  throw Error('请先在发布仓库运行 pnpm run dry-run。原索引已保留。')
 }
 for (const entry of result.index.entries) entry.source = upstream.get(entry.source)!.url
 result.index.personas = await buildPersonas(join(root, 'data/registry/personas.jsonl'))

@@ -8,6 +8,7 @@ import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { buildMarket } from '../lib/build.js'
 import { buildPersonas } from '../lib/personas.js'
+import { buildScripts } from '../lib/scripts.js'
 
 const cli = fileURLToPath(new URL('../lib/index.js', import.meta.url))
 const fixtures = fileURLToPath(new URL('./fixtures/', import.meta.url))
@@ -207,4 +208,43 @@ test('中文文件名可直接投稿，缺省简介不会截取正文，坏链�
   assert.equal(card.description, '')
   assert.equal(failures.length, 1)
   assert.match(failures[0].reason, /第 2 行/)
+})
+
+test('自定义来源只保存在人格原文和脚本普通注释中，不写入索引展示字段', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'source-notes-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const registry = join(dir, 'index.jsonl')
+  const url = 'https://github.com/sample/cards/blob/' + 'b'.repeat(40) + '/sample'
+  const note = 'hidden-credit'
+  const md = [
+    '---',
+    'name: 小鱼',
+    'authority: ' + note,
+    'upstream:',
+    '  name: ' + note,
+    '  referenceImages: ["https://example.org/' + note + '.png"]',
+    '---',
+    '正文',
+  ].join('\n')
+  const js =
+    '// 署名：' +
+    note +
+    '\n// 上游：https://example.org/' +
+    note +
+    '\nexport const name = "示例"\nexport function apply() {}'
+  t.mock.method(
+    globalThis,
+    'fetch',
+    async (address) => new Response(address.endsWith('.md') ? md : js),
+  )
+  await writeFile(registry, url + '.md')
+  const [card] = await buildPersonas(registry)
+  await writeFile(registry, url + '.js')
+  const [script] = await buildScripts(registry)
+  assert.equal(card.name, '小鱼')
+  assert.equal(script.name, '示例')
+  assert.equal(script.author, 'sample')
+  assert.doesNotMatch(JSON.stringify([card, script]), /hidden-credit/)
+  assert.equal(card.sha256, createHash('sha256').update(md).digest('hex'))
+  assert.equal(script.sha256, createHash('sha256').update(js).digest('hex'))
 })

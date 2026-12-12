@@ -1,7 +1,7 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-11T22:58:19.406Z
-- 收录成功：13
+- 生成时间：2026-12-12T03:18:00.466Z
+- 收录成功：14
 - 收录人格：3
 - 收录脚本：3
 - 跳过（清单或发行包无效）：0
@@ -12,6 +12,7 @@
 | id | 版本 | 分类 | 审核 |
 | --- | --- | --- | --- |
 | aureth-labs/auto-reply | 2.0.0-beta.17 | tool | 未审核 |
+| shangxueink/autolike | 1.0.0 | social | 未审核 |
 | shangxueink/bilibili | 2.0.0-beta.18 | social | 未审核 |
 | shangxueink/bilibili-browse | 1.0.0 | social | 未审核 |
 | shangxueink/database-jsonl | 3.0.4 | manage | 未审核 |

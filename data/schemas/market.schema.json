@@ -67,7 +67,7 @@
           "displayName": { "type": "string" },
           "description": { "type": "string" },
           "panel": { "type": "string" },
-          "kind": { "enum": ["plugin", "adapter"] },
+          "kind": { "enum": ["plugin", "adapter", "service"] },
           "category": { "enum": ["adapter", "platform", "social", "creative", "desktop", "manage", "tool"] },
           "capabilities": { "type": "array", "items": { "type": "string" } },
           "platforms": { "type": "array", "items": { "type": "string" } },

@@ -33,7 +33,8 @@
       "default": "./dist/panel.js",
       "description": "面板文件，相对模块根目录；前端源码写 client/*.ts，编译到 dist/"
         },
-        "kind": { "enum": ["plugin", "adapter"] },
+        "kind": { "enum": ["plugin", "adapter", "service"] },
+        "protocol": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "reloadOnConfig": { "type": "boolean" },
         "category": {
           "enum": ["adapter", "platform", "social", "creative", "desktop", "manage", "tool"],

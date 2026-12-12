@@ -27,6 +27,14 @@ test('市场只接受 API 3，未写 platforms 时按全平台收录', async () 
   assert.deepEqual(index.entries[0].platforms, ['*'])
 })
 
+test('服务与普通插件可共用业务分类，清单拒绝未知的模块类型', () => {
+  const pkg = read('good.json')
+  pkg.aurabot.kind = 'service'
+  assert.equal(validateManifest(pkg).manifest.aurabot.kind, 'service')
+  pkg.aurabot.kind = 'unknown'
+  assert.match(validateManifest(pkg).errors.join(' '), /aurabot.kind/)
+})
+
 test('缺 aurabot 段直接报错', () => {
   const { errors } = validateManifest({ name: 'playmusic', version: '1.0.0', type: 'module' })
   assert.equal(errors.length, 1)

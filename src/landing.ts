@@ -54,7 +54,7 @@ const script = asset('market.js')
 
 function cardView(entry: MarketEntry) {
   const categoryLabel = CATEGORY_LABEL[entry.category] ?? entry.category
-  const badges = [...entry.capabilities, ...entry.platforms]
+  const badges = [...(entry.kind === 'service' ? ['服务'] : []), ...entry.capabilities, ...entry.platforms]
   const search = [
     entry.displayName,
     entry.id,
@@ -63,6 +63,7 @@ function cardView(entry: MarketEntry) {
     entry.description,
     categoryLabel,
     entry.category,
+    entry.kind,
     ...badges,
     entry.verified ? '已审核 verified' : '',
   ]

@@ -29,6 +29,9 @@ export interface Artifact {
   size: number
 }
 
+export const MODULE_KINDS = ['plugin', 'adapter', 'service'] as const
+export type ModuleKind = (typeof MODULE_KINDS)[number]
+
 export interface AurabotManifest {
   displayName?: string
 
@@ -41,7 +44,8 @@ export interface AurabotManifest {
   api: number
 
   requires?: string[]
-  kind?: 'plugin' | 'adapter'
+  kind?: ModuleKind
+  protocol?: string
 
   platforms?: string[]
 }
@@ -76,7 +80,7 @@ export interface MarketEntry {
   panel: string
   category: Category
   capabilities: Capability[]
-  kind: 'plugin' | 'adapter'
+  kind: ModuleKind
   platforms: string[]
   requires: string[]
   minPluginVersion: string

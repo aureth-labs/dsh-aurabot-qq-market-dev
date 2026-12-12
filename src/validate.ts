@@ -1,4 +1,4 @@
-import { CAPABILITIES, CATEGORIES, type Artifact, type PackageManifest } from './types.js'
+import { CAPABILITIES, CATEGORIES, MODULE_KINDS, type Artifact, type PackageManifest } from './types.js'
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/
 
@@ -126,8 +126,10 @@ export function validateManifest(raw: unknown): ValidationResult {
     }
   }
 
-  if (aurabot.kind !== undefined && aurabot.kind !== 'adapter' && aurabot.kind !== 'plugin')
-    errors.push('aurabot.kind 需要是 adapter 或 plugin')
+  if (aurabot.kind !== undefined && !(MODULE_KINDS as readonly unknown[]).includes(aurabot.kind))
+    errors.push('aurabot.kind 需要是 ' + MODULE_KINDS.join('、'))
+  if (aurabot.protocol !== undefined && (typeof aurabot.protocol !== 'string' || !aurabot.protocol.trim()))
+    errors.push('aurabot.protocol 需要是非空协议名称')
   const platforms = aurabot.platforms
   if (platforms !== undefined) {
     if (!Array.isArray(platforms) || platforms.length === 0)

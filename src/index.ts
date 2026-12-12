@@ -2,7 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { mirrorArtifacts } from './artifacts.js'
-import { buildMarket } from './build.js'
+import { buildMarket, readPreviousEntries } from './build.js'
 import { parseRegistry } from './registry.js'
 import { renderLanding } from './landing.js'
 import { buildPersonas } from './personas.js'
@@ -58,7 +58,7 @@ async function main(): Promise<number> {
       : [],
   )
 
-  const result = await buildMarket(sources, { verified })
+  const result = await buildMarket(sources, { verified, previous: await readPreviousEntries(outPath) })
   for (const reason of errors) result.failures.push({ source: registry, reason })
 
   await mirrorArtifacts(result, dirname(outPath), arg('--artifact-dir', '') || undefined)
@@ -71,7 +71,6 @@ async function main(): Promise<number> {
     dirname(outPath),
     result.failures,
   )
-  result.index.generatedAt = new Date().toISOString()
 
   await mkdir(dirname(outPath), { recursive: true })
   await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')

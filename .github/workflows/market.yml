@@ -42,6 +42,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run check
       - run: npm test
+      - name: 读取上次发布的模块更新时间
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/market > /dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/market
+            mkdir -p dist
+            git show FETCH_HEAD:market.json > dist/market.json
+          else
+            status=$?
+            # 首次发布时还没有 market 分支。网络故障应终止构建，避免重置全部时间。
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+          fi
       - name: 构建市场索引
         env:
           GITHUB_TOKEN: ${{ github.token }}

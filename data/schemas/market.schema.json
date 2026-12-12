@@ -52,7 +52,7 @@
       "items": {
         "type": "object",
         "required": [
-          "id", "owner", "name", "version", "displayName", "description", "panel",
+          "id", "owner", "name", "version", "updatedAt", "displayName", "description", "panel",
           "category", "capabilities", "platforms", "requires",
           "minPluginVersion", "api", "license", "author", "artifact", "source", "verified"
         ],
@@ -63,6 +63,7 @@
           "owner": { "type": "string" },
           "name": { "type": "string" },
           "version": { "type": "string" },
+          "updatedAt": { "type": "string", "format": "date-time" },
           "displayName": { "type": "string" },
           "description": { "type": "string" },
           "panel": { "type": "string" },

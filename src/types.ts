@@ -69,6 +69,7 @@ export interface MarketEntry {
   owner: string
   name: string
   version: string
+  updatedAt: string
   displayName: string
   description: string
 

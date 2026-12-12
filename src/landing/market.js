@@ -80,6 +80,9 @@
       action.download = file.download
       action.dataset.size = file.dataset.size
       action.dataset.digest = file.dataset.digest
+      var gallery = detail.querySelector('.ps-reference-images')
+      gallery.replaceChildren(card.querySelector('.ps-reference-template').content.cloneNode(true))
+      gallery.hidden = !gallery.childElementCount
       var output = detail.querySelector('pre')
       var controller = (activePreview = new AbortController())
       output.textContent = '正在读取作者原文…'
@@ -106,7 +109,6 @@
   selectMarket()
   window.addEventListener('hashchange', selectMarket)
   var personaSearch = document.getElementById('persona-search')
-  var tagSelect = document.getElementById('persona-tag')
   cards.forEach(function (card) {
     card.querySelector('[data-preview]').hidden = false
   })
@@ -127,23 +129,16 @@
     }
   })
   personaSearch.hidden = !cards.length
-  tagSelect.hidden = tagSelect.options.length < 2
   function filterPersonas() {
     var term = personaSearch.value.trim().toLowerCase()
     var matches = 0
     cards.forEach(function (card) {
-      var tags = Array.from(card.querySelectorAll('.ps-tag'), function (tag) {
-        return tag.textContent
-      })
-      card.hidden =
-        !card.dataset.persona.toLowerCase().includes(term) ||
-        (tagSelect.value && tags.indexOf(tagSelect.value) < 0)
+      card.hidden = !card.dataset.persona.toLowerCase().includes(term)
       if (!card.hidden) matches++
     })
     document.getElementById('persona-no-match').hidden = matches > 0
   }
   personaSearch.addEventListener('input', filterPersonas)
-  tagSelect.addEventListener('change', filterPersonas)
 
   var PAGE_SIZE = Number(grid.dataset.pageSize)
   var items = Array.prototype.map.call(grid.children, function (card) {

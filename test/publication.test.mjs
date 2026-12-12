@@ -93,6 +93,10 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   }
   assert.equal(run('--strict').status, 1)
 
+  const rebuilt = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
+  assert.equal(rebuilt.entries[0].updatedAt, entries[0].updatedAt)
+  assert.notEqual(rebuilt.generatedAt, entries[0].updatedAt)
+
   const target = join(output, entries[0].artifact.mirror)
   await rm(target)
   await mkdir(target)

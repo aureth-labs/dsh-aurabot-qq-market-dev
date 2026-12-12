@@ -15,7 +15,23 @@ export interface Failure {
   reason: string
 }
 
+const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i
+
+type PreviousEntry = Pick<MarketEntry, 'id' | 'version' | 'packageName'> & { updatedAt?: string }
+
+export async function readPreviousEntries(path: string): Promise<PreviousEntry[]> {
+  try {
+    const index = JSON.parse(await readFile(path, 'utf8'))
+    if (!Array.isArray(index.entries)) throw Error('上次构建的市场索引缺少 entries')
+    return index.entries
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+    throw error
+  }
+}
+
 export interface BuildOptions {
+  previous?: PreviousEntry[]
   verified?: Set<string>
 
   timeoutMs?: number
@@ -126,7 +142,7 @@ interface Candidate {
   source: string
 }
 
-function toEntry(candidate: Candidate, id: string, verified: boolean): MarketEntry {
+function toEntry(candidate: Candidate, id: string, verified: boolean, updatedAt: string): MarketEntry {
   const { manifest, owner, name, source } = candidate
   return {
     id,
@@ -134,6 +150,7 @@ function toEntry(candidate: Candidate, id: string, verified: boolean): MarketEnt
     name,
     packageName: manifest.name,
     version: manifest.version,
+    updatedAt,
     displayName: manifest.aurabot.displayName || name,
     description: manifest.description ?? '',
     panel: manifest.aurabot.panel ?? DEFAULT_PANEL,
@@ -156,6 +173,8 @@ export async function buildMarket(
   sources: Source[],
   options: BuildOptions = {},
 ): Promise<BuildResult> {
+  const generatedAt = new Date().toISOString()
+  const previous = new Map(options.previous?.map((entry) => [entry.id, entry]))
   const verified = options.verified ?? new Set<string>()
   const timeoutMs = options.timeoutMs ?? 15_000
   const failures: Failure[] = []
@@ -247,13 +266,22 @@ export async function buildMarket(
     group.forEach((candidate, index) => {
       const finalId = index === 0 ? id : `${candidate.id}-${index + 1}`
       if (finalId !== id) renamed.push({ from: id, to: finalId })
-      entries.push(toEntry(candidate, finalId, verified.has(finalId) || verified.has(id)))
+      const old = previous.get(finalId)
+      const sameVersion =
+        old?.version === candidate.manifest.version &&
+        (!old.packageName || old.packageName === candidate.manifest.name)
+      const stamp = sameVersion ? old.updatedAt : undefined
+      const updatedAt =
+        stamp && timestampPattern.test(stamp) && Number.isFinite(Date.parse(stamp))
+          ? stamp
+          : generatedAt
+      entries.push(toEntry(candidate, finalId, verified.has(finalId) || verified.has(id), updatedAt))
     })
   }
 
   entries.sort((a, b) => a.id.localeCompare(b.id))
   return {
-    index: { schema: 2, generatedAt: new Date().toISOString(), entries },
+    index: { schema: 2, generatedAt, entries },
     failures,
     renamed,
   }

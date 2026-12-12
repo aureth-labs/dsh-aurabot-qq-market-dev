@@ -166,3 +166,22 @@ test('索引版本必须与发行包根清单一致，即使发行包哈希正�
     /ping@2.0.0-beta.1.*ping@2.0.0-beta.2/,
   )
 })
+
+test('插件更新时间沿用同一版本的记录，缺失或版本变化时取本次构建时间', async () => {
+  const sources = [source('good.json', 'someone')]
+  const { index: first } = await buildMarket(sources)
+  const entry = first.entries[0]
+  assert.equal(entry.updatedAt, first.generatedAt)
+  const old = '2025-01-01T00:00:00.000Z'
+  for (const [previous, preserve] of [
+    [{ ...entry, updatedAt: old }, true],
+    [{ ...entry, version: '0.9.0', updatedAt: old }, false],
+    [{ ...entry, updatedAt: undefined }, false],
+    [{ ...entry, updatedAt: 'invalid' }, false],
+  ]) {
+    const { index } = await buildMarket(sources, { previous: [previous] })
+    assert.equal(index.entries[0].updatedAt, preserve ? old : index.generatedAt)
+    const next = await buildMarket(sources, { previous: index.entries })
+    assert.equal(next.index.entries[0].updatedAt, index.entries[0].updatedAt)
+  }
+})

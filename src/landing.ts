@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import Mustache from 'mustache'
-import type { BuildResult } from './build.js'
+import { asRawView, type BuildResult } from './build.js'
 import type { MarketEntry } from './types.js'
 
 const CATEGORY_LABEL: Record<string, string> = {
@@ -80,7 +80,10 @@ function cardView(entry: MarketEntry) {
 }
 
 export function renderLanding({ index, failures, renamed }: BuildResult): string {
-  const personas = index.personas ?? []
+  const personas = (index.personas ?? []).map((card) => ({
+    ...card,
+    referenceImages: [...new Set(card.referenceImages?.map(asRawView))],
+  }))
   const scripts = (index.scripts ?? []).map((item) => ({
     ...item,
     sizeLabel: formatSize(item.size),
@@ -93,7 +96,6 @@ export function renderLanding({ index, failures, renamed }: BuildResult): string
     personas,
     scripts,
     scriptCount: scripts.length,
-    personaTags: [...new Set(personas.flatMap((p) => p.tags ?? []))],
     pageSize: PAGE_SIZE,
     pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
     generatedAt: index.generatedAt,

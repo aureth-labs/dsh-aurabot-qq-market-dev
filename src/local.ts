@@ -3,7 +3,7 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mirrorArtifacts } from './artifacts.js'
-import { buildMarket } from './build.js'
+import { buildMarket, readPreviousEntries } from './build.js'
 import { buildPersonas } from './personas.js'
 import { buildScripts } from './scripts.js'
 import { parseRegistry } from './registry.js'
@@ -21,7 +21,7 @@ if (errors.length || !sources.length) throw Error(errors.join('；') || '收录�
 const upstream = new Map<string, { url: string; dist: string }>()
 const manifests = sources.map(({ url }) => {
   const match =
-    /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/blob\/[^/]+\/modules\/([a-z0-9-]+)\/package\.json$/.exec(
+    /^https:\/\/github\.com\/([\w-]+)\/([\w.-]+)\/blob\/[^/]+\/(?:data\/)?modules\/([a-z0-9-]+)\/package\.json$/.exec(
       url,
     )
   if (!match?.[1] || !match[2] || !match[3] || match[2] === '.' || match[2] === '..')
@@ -35,7 +35,7 @@ const manifests = sources.map(({ url }) => {
 const verified = new Set<string>(
   JSON.parse(await readFile(join(root, 'data/verified.json'), 'utf8')),
 )
-const result = await buildMarket(manifests, { verified })
+const result = await buildMarket(manifests, { verified, previous: await readPreviousEntries(join(output, 'market.json')) })
 await mirrorArtifacts(result, output, (entry) => upstream.get(entry.source)!.dist)
 if (
   result.failures.length ||
@@ -48,7 +48,6 @@ if (
 for (const entry of result.index.entries) entry.source = upstream.get(entry.source)!.url
 result.index.personas = await buildPersonas(join(root, 'data/registry/personas.jsonl'))
 result.index.scripts = await buildScripts(join(root, 'data/registry/scripts.jsonl'), output)
-result.index.generatedAt = new Date().toISOString()
 const tmp = join(output, '.' + randomUUID() + '.json')
 try {
   await writeFile(tmp, JSON.stringify(result.index, null, 2) + '\n')

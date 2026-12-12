@@ -39,3 +39,14 @@ test('an empty registry still renders the clean build report', () => {
   assert.match(html, /class="report-clean"/)
   assert.doesNotMatch(html, /<article|class="report-block"/)
 })
+
+test('人格搜索包含简介和标签，预览图使用图片直链', () => {
+  const personas = [{
+    id: 'whale', name: '小鲸鱼', description: 'DeepSeek', tags: ['群聊'],
+    referenceImages: ['https://github.com/test/cards/blob/main/whale.webp'],
+  }]
+  const html = renderLanding({ index: { generatedAt, entries: [], personas }, failures: [], renamed: [] })
+  assert.match(html, /data-persona="whale 小鲸鱼 DeepSeek 群聊 /)
+  assert.doesNotMatch(html, /id="persona-tag"/)
+  assert.match(html.replaceAll('&#x2F;', '/'), /<img src="https:\/\/raw\.githubusercontent\.com\/test\/cards\/main\/whale.webp"/)
+})

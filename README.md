@@ -4,7 +4,7 @@ AuraBot 插件市场的**索引与镜像构建**。
 
 ## 开发入口
 
-调试社区插件时，把 `dsh-aurabot-qq-market-dev-plugins` 放在 `dsh-aurabot-qq-v2` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。开发社区插件在插件仓库根目录执行 `pnpm dev`，开发主框架在主框架根目录执行 `pnpm dev`。同一数据目录只启动一个实例。详见[源码联调教程](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart)。
+调试社区插件时，把 `dsh-aurabot-qq-market-dev-plugins` 放在 `dsh-aurabot-qq` 旁边。首次在主框架根目录执行 `pnpm install --frozen-lockfile`。开发社区插件在插件仓库根目录执行 `pnpm dev`，开发主框架在主框架根目录执行 `pnpm dev`。同一数据目录只启动一个实例。详见[源码联调教程](https://aureth-labs.github.io/dsh-aurabot-qq-docs/dev/module-quickstart)。
 
 日常联调直接加载源码，无需生成 ZIP 或构建市场。下面的本地验包步骤只供市场维护者排查发行包问题。正式发布由 GitHub Actions 完成。
 
@@ -38,7 +38,7 @@ interests: [白米饭, 游戏, 追剧, 动漫, 猫, 奶茶]
 minRelevance: 0.25
 minRecentMessages: 3
 activeWindowSec: 300
-referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq-v2/blob/beta/data/personas/dafeiyu/3526.webp"]
+referenceImages: ["https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/data/personas/dafeiyu/deepseek.webp", "https://github.com/aureth-labs/dsh-aurabot-qq/blob/v2/data/personas/dafeiyu/3526.webp"]
 ---
 
 # 角色设定

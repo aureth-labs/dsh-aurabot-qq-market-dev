@@ -481,12 +481,11 @@ body.embed .report { margin-top: 28px; }
 .ps-heading { justify-content: space-between; margin: 4px 0 18px; }
 .persona-square .ps-heading h2 { margin: 0; font-size: clamp(22px, 3vw, 30px); letter-spacing: -.035em; color: inherit; }
 .ps-tools { margin-bottom: 20px; }
-.persona-square .ps-search, .persona-square .ps-select {
+.persona-square .ps-search {
   color: var(--ps-ink); background: var(--ps-paper); border: 1px solid var(--ps-line); border-radius: 9px;
   font: inherit; padding: 9px 12px; min-width: 0; box-sizing: border-box;
 }
 .ps-search { flex: 1 1 210px; }
-.ps-select { max-width: 100%; }
 .ps-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 320px),1fr)); gap: 18px; }
 .persona-square .ps-card {
   display: flex; flex-direction: column; gap: 14px; padding: clamp(16px, 2vw, 24px); margin: 0;
@@ -515,7 +514,9 @@ body.embed .report { margin-top: 28px; }
 .ps-detail { max-width: 80ch; margin: 0 auto; }
 .ps-detail .ps-heading { margin-top: 18px; align-items: start; }
 .persona-square .ps-raw { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ps-ink); background: var(--ps-soft); border-radius: 9px; padding: clamp(14px, 3vw, 26px); font: 14px/1.8 ui-monospace, monospace; }
-@media(max-width:500px) { .ps-tools { gap: 8px; } .ps-search { flex-basis: 155px; } .ps-select { max-width: 44%; } .ps-grid { gap: 12px; } }
+@media(max-width:500px) { .ps-tools { gap: 8px; } .ps-search { flex-basis: 155px; } .ps-grid { gap: 12px; } }
+.ps-reference-images:not([hidden]) { display: flex; gap: 10px; height: clamp(72px, 16vh, 128px); overflow-x: auto; }
+.ps-reference-images img { height: 100%; width: 148px; max-width: 100%; flex: none; object-fit: contain; }
 </style>
 </head>
 <body>
@@ -524,7 +525,7 @@ body.embed .report { margin-top: 28px; }
     <h1>AuraBot <em>插件市场</em></h1>
     <p class="meta">
       收录 14 个插件<span class="dot">·</span>生成于
-      <time class="stamp" datetime="2026-12-12T03:18:00.466Z" data-iso="2026-12-12T03:18:00.466Z" title="2026-12-12T03:18:00.466Z">2026-12-12 11:18:00 (GMT+8)</time><span class="dot">·</span><a href="./market.json">market.json</a>
+      <time class="stamp" datetime="2026-12-12T03:27:01.122Z" data-iso="2026-12-12T03:27:01.122Z" title="2026-12-12T03:27:01.122Z">2026-12-12 11:27:01 (GMT+8)</time><span class="dot">·</span><a href="./market.json">market.json</a>
     </p>
   </header>
 
@@ -921,8 +922,7 @@ body.embed .report { margin-top: 28px; }
     <div id="persona-list">
     <div class="ps-heading"><h2>人格市场</h2><a class="ps-button" href="https://github.com/aureth-labs/dsh-aurabot-qq-market-dev#投稿人格">投稿人格 ↗</a></div>
     <div class="ps-tools">
-      <input class="ps-search" id="persona-search" type="search" placeholder="搜索名称、设定或标签…" aria-label="搜索人格" hidden>
-      <select class="ps-select" id="persona-tag" aria-label="按标签筛选" hidden><option value="">全部标签</option><option>仿真</option><option>真人感</option><option>甜美</option><option>粘人</option><option>二次元</option><option>卡拉彼丘</option><option>猫娘</option><option>活泼</option><option>治愈</option><option>蔚蓝档案</option><option>勇者</option><option>可爱</option><option>游戏</option></select>
+      <input class="ps-search" id="persona-search" type="search" placeholder="搜索名称、简介或标签…" aria-label="搜索人格" hidden>
     </div>
     <p id="persona-no-match" hidden>没有匹配的人格。</p>
     <div class="ps-grid">
@@ -930,6 +930,7 @@ body.embed .report { margin-top: 28px; }
       <div class="ps-ident"><h3><a class="ps-title" href="#personas/dafeiyu">小鲸鱼</a></h3></div>
       <p class="ps-desc">混在群里的 DeepSeek 小鲸鱼。爱吃白米饭，会潜水、接梗，也会在被调侃时嘴硬回击。</p>
       <div class="ps-tags"><span class="ps-tag">仿真</span><span class="ps-tag">真人感</span><span class="ps-tag">甜美</span><span class="ps-tag">粘人</span></div>
+      <template class="ps-reference-template"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;aureth-labs&#x2F;dsh-aurabot-qq-v2&#x2F;beta&#x2F;data&#x2F;personas&#x2F;dafeiyu&#x2F;deepseek.webp" alt="小鲸鱼人设参考图" referrerpolicy="no-referrer"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;aureth-labs&#x2F;dsh-aurabot-qq-v2&#x2F;beta&#x2F;data&#x2F;personas&#x2F;dafeiyu&#x2F;3526.webp" alt="小鲸鱼人设参考图" referrerpolicy="no-referrer"></template>
       <div class="ps-foot"><a class="ps-link" href="https:&#x2F;&#x2F;github.com&#x2F;aureth-labs&#x2F;dsh-aurabot-qq-v2&#x2F;blob&#x2F;beta&#x2F;data&#x2F;personas&#x2F;dafeiyu&#x2F;dafeiyu.md" target="_blank" rel="noopener noreferrer">仓库地址 ↗</a><div class="ps-actions">
         <a class="ps-link" href="#personas/dafeiyu" data-preview hidden>查看原文</a>
         <a class="ps-button" href="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;aureth-labs&#x2F;dsh-aurabot-qq-v2&#x2F;a9924e962ea26e75a2e8514e67deb4e2bf77bc4c&#x2F;data&#x2F;personas&#x2F;dafeiyu&#x2F;dafeiyu.md" download="dafeiyu.md" data-size="24829" data-digest="28034db45580d232a2416b0222af5f6cfb170add8d5b67c7909f7a339c7b4145">下载文件 ↓</a>
@@ -939,6 +940,7 @@ body.embed .report { margin-top: 28px; }
       <div class="ps-ident"><h3><a class="ps-title" href="#personas/xiaohui">小绘精灵</a></h3></div>
       <p class="ps-desc">《卡拉彼丘》的小绘精灵「星绘」——住在群里的软萌猫娘精灵，短句活泼、偶带喵尾，会撒娇也会认真关心人。</p>
       <div class="ps-tags"><span class="ps-tag">二次元</span><span class="ps-tag">卡拉彼丘</span><span class="ps-tag">猫娘</span><span class="ps-tag">活泼</span><span class="ps-tag">治愈</span></div>
+      <template class="ps-reference-template"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;main&#x2F;data&#x2F;personas&#x2F;xiaohui&#x2F;xiaohuicard1.png" alt="小绘精灵人设参考图" referrerpolicy="no-referrer"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;main&#x2F;data&#x2F;personas&#x2F;xiaohui&#x2F;xiaohuicard2.png" alt="小绘精灵人设参考图" referrerpolicy="no-referrer"></template>
       <div class="ps-foot"><a class="ps-link" href="https:&#x2F;&#x2F;github.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;blob&#x2F;main&#x2F;data&#x2F;personas&#x2F;xiaohui&#x2F;xiaohui.md" target="_blank" rel="noopener noreferrer">仓库地址 ↗</a><div class="ps-actions">
         <a class="ps-link" href="#personas/xiaohui" data-preview hidden>查看原文</a>
         <a class="ps-button" href="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;312a9a1620a82474de85615b6403624da11fe4fe&#x2F;data&#x2F;personas&#x2F;xiaohui&#x2F;xiaohui.md" download="xiaohui.md" data-size="18935" data-digest="903a5d8b9e7016c7f34fea7bb8c0f8756363939e65c214a55d99805e850654fc">下载文件 ↓</a>
@@ -948,6 +950,7 @@ body.embed .report { margin-top: 28px; }
       <div class="ps-ident"><h3><a class="ps-title" href="#personas/alice">爱丽丝</a></h3></div>
       <p class="ps-desc">《蔚蓝档案》千年科技学院游戏开发部的天童爱丽丝。自称勇者、常蹦出“邦邦邦邦”游戏台词的纯真少女，最喜欢和 Sensei 一起去冒险。</p>
       <div class="ps-tags"><span class="ps-tag">二次元</span><span class="ps-tag">蔚蓝档案</span><span class="ps-tag">勇者</span><span class="ps-tag">可爱</span><span class="ps-tag">游戏</span></div>
+      <template class="ps-reference-template"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;main&#x2F;data&#x2F;personas&#x2F;alice&#x2F;104652_1.jpg" alt="爱丽丝人设参考图" referrerpolicy="no-referrer"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;main&#x2F;data&#x2F;personas&#x2F;alice&#x2F;104652_2.jpg" alt="爱丽丝人设参考图" referrerpolicy="no-referrer"><img src="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;main&#x2F;data&#x2F;personas&#x2F;alice&#x2F;104652_3.jpg" alt="爱丽丝人设参考图" referrerpolicy="no-referrer"></template>
       <div class="ps-foot"><a class="ps-link" href="https:&#x2F;&#x2F;github.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;blob&#x2F;main&#x2F;data&#x2F;personas&#x2F;alice&#x2F;alice.md" target="_blank" rel="noopener noreferrer">仓库地址 ↗</a><div class="ps-actions">
         <a class="ps-link" href="#personas/alice" data-preview hidden>查看原文</a>
         <a class="ps-button" href="https:&#x2F;&#x2F;raw.githubusercontent.com&#x2F;shangxueink&#x2F;dsh-aurabot-qq-market-dev-plugins&#x2F;312a9a1620a82474de85615b6403624da11fe4fe&#x2F;data&#x2F;personas&#x2F;alice&#x2F;alice.md" download="alice.md" data-size="16147" data-digest="dd35e27f9722834696685afac896d7d7757bdc95e468ae30d7f9e91ad84464ed">下载文件 ↓</a>
@@ -959,7 +962,7 @@ body.embed .report { margin-top: 28px; }
     <section id="persona-detail" class="ps-detail" hidden aria-labelledby="persona-title">
       <a class="ps-link" href="#personas">← 返回人格市场</a>
       <div class="ps-heading"><div class="ps-ident"><h2 id="persona-title"></h2><code></code></div>
-      <a class="ps-button primary" data-file>下载文件 ↓</a></div><pre class="ps-raw"></pre>
+      <a class="ps-button primary" data-file>下载文件 ↓</a></div><div class="ps-reference-images" role="group" aria-label="人设参考图" hidden></div><pre class="ps-raw"></pre>
     </section>
   </section>
 
@@ -1097,6 +1100,9 @@ body.embed .report { margin-top: 28px; }
       action.download = file.download
       action.dataset.size = file.dataset.size
       action.dataset.digest = file.dataset.digest
+      var gallery = detail.querySelector('.ps-reference-images')
+      gallery.replaceChildren(card.querySelector('.ps-reference-template').content.cloneNode(true))
+      gallery.hidden = !gallery.childElementCount
       var output = detail.querySelector('pre')
       var controller = (activePreview = new AbortController())
       output.textContent = '正在读取作者原文…'
@@ -1123,7 +1129,6 @@ body.embed .report { margin-top: 28px; }
   selectMarket()
   window.addEventListener('hashchange', selectMarket)
   var personaSearch = document.getElementById('persona-search')
-  var tagSelect = document.getElementById('persona-tag')
   cards.forEach(function (card) {
     card.querySelector('[data-preview]').hidden = false
   })
@@ -1144,23 +1149,16 @@ body.embed .report { margin-top: 28px; }
     }
   })
   personaSearch.hidden = !cards.length
-  tagSelect.hidden = tagSelect.options.length < 2
   function filterPersonas() {
     var term = personaSearch.value.trim().toLowerCase()
     var matches = 0
     cards.forEach(function (card) {
-      var tags = Array.from(card.querySelectorAll('.ps-tag'), function (tag) {
-        return tag.textContent
-      })
-      card.hidden =
-        !card.dataset.persona.toLowerCase().includes(term) ||
-        (tagSelect.value && tags.indexOf(tagSelect.value) < 0)
+      card.hidden = !card.dataset.persona.toLowerCase().includes(term)
       if (!card.hidden) matches++
     })
     document.getElementById('persona-no-match').hidden = matches > 0
   }
   personaSearch.addEventListener('input', filterPersonas)
-  tagSelect.addEventListener('change', filterPersonas)
 
   var PAGE_SIZE = Number(grid.dataset.pageSize)
   var items = Array.prototype.map.call(grid.children, function (card) {

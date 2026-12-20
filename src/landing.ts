@@ -1,32 +1,30 @@
 import { readFileSync } from 'node:fs'
-import Mustache from 'mustache'
-import type { BuildResult } from './build.js'
+import { createElement } from 'react'
+import { renderToString } from 'react-dom/server'
+import { App, BrandIcon } from './landing/App.js'
+import { asRawView, type BuildResult } from './build.js'
 import type { MarketEntry } from './types.js'
 
 const CATEGORY_LABEL: Record<string, string> = {
   adapter: '适配器',
-  platform: '平台',
-  social: '社交',
+  service: '服务',
+  platform: '逛平台',
+  social: '聊天互动',
+  prompt: '系统提示词',
   creative: '创作',
   desktop: '桌面',
   manage: '管理',
   tool: '工具',
 }
 
-/** 20018 → 19.6 KB。卡片上只留一位小数，太精确没意义。 */
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`
 }
 
-/**
- * 时间戳按 UTC+8 出静态版本；浏览器有 JS 时会换成访问者本机时区（见 market.js）。
- * 两个分支共用这套拼法，保证「2026-11-25 20:57:35 (GMT+8)」这种形状一致。
- */
 const TIME_ZONE = 'Asia/Shanghai'
 
-/** 每页多少个。列数交给 CSS 自动排，所以这里只管「一页装多少张卡」。 */
 const PAGE_SIZE = 24
 
 function clockParts(date: Date, timeZone?: string): Record<string, string> {
@@ -55,27 +53,110 @@ function formatTime(iso: string, timeZone: string = TIME_ZONE): string {
 
 const asset = (name: string) => readFileSync(new URL('./landing/' + name, import.meta.url), 'utf8')
 const template = asset('index.html')
-const style = asset('market.css') + '\n' + asset('personas.css')
+const style = asset('market.css')
 const script = asset('market.js')
 
-function cardView(entry: MarketEntry) {
-  const categoryLabel = CATEGORY_LABEL[entry.category] ?? entry.category
-  const badges = [...entry.capabilities, ...entry.platforms]
-  const search = [entry.displayName, entry.id, entry.name, entry.owner, entry.description,
-    categoryLabel, entry.category, ...badges, entry.verified ? '已审核 verified' : ''].join(' ').toLowerCase()
-  return { ...entry, search, categoryLabel, initial: categoryLabel.slice(0, 1), badges,
-    ownerLower: entry.owner.toLowerCase(), size: formatSize(entry.artifact.size) }
+const CAPABILITY_LABEL: Record<string, string> = {
+  network: '联网',
+  filesystem: '读写本机文件',
+  process: '启动其他程序',
+  'dynamic-code': '动态执行代码',
+  'plugin-config': '读写插件配置（含账号 Cookie）',
+  'plugin-internals': '使用插件内部接口',
 }
 
-/** Pages and downloadable releases both serve a self-contained, server-rendered page. */
-export function renderLanding({ index, failures, renamed }: BuildResult): string {
-  const personas = index.personas ?? []
-  const count = index.entries.length
-  return Mustache.render(template, {
-    style, script, count, personas,
-    personaTags: [...new Set(personas.flatMap(p => p.tags ?? []))], pageSize: PAGE_SIZE, pages: Math.max(1, Math.ceil(count / PAGE_SIZE)),
-    generatedAt: index.generatedAt, localTime: formatTime(index.generatedAt), cards: index.entries.map(cardView),
-    failureCount: failures.length, failures: failures.map(row => ({ ...row, id: row.id ?? '—' })),
-    renameCount: renamed.length, renamed, clean: !failures.length && !renamed.length,
-  })
+function publisher(item: { author?: string; owner?: string; source: string }) {
+  const repo = /^https:\/\/(?:github\.com|raw\.githubusercontent\.com)\/([^/]+)\//i.exec(
+    item.source,
+  )
+  for (const candidate of [item.author, item.owner, repo?.[1]]) {
+    const login = candidate?.trim().replace(/^@/, '')
+    if (login && /^[a-z0-9](?:[a-z0-9-]{0,37}[a-z0-9])?$/i.test(login)) {
+      return { login, initial: login.charAt(0).toUpperCase() }
+    }
+  }
+  return {}
+}
+
+function cardView(entry: MarketEntry) {
+  const categories = new Set<string>()
+  if (entry.kind === 'service' || entry.kind === 'adapter') categories.add(entry.kind)
+  categories.add(entry.category)
+  const categoryLabel = [...categories].map((key) => CATEGORY_LABEL[key] ?? key).join(' · ')
+  const permissions = entry.capabilities.map((key) => CAPABILITY_LABEL[key] ?? key).join('、')
+  const platforms = entry.platforms.map((name) => (name === '*' ? '全平台' : name))
+  const search = [
+    entry.displayName,
+    entry.id,
+    entry.name,
+    entry.owner,
+    entry.author,
+    entry.description,
+    categoryLabel,
+    entry.category,
+    entry.kind,
+    entry.category === 'social' ? '社交' : '',
+    permissions,
+    ...entry.capabilities,
+    ...entry.platforms,
+    ...platforms,
+    entry.verified ? '已审核 verified' : '',
+  ].join(' ')
+  return {
+    ...entry,
+    ...publisher(entry),
+    platforms,
+    search,
+    categoryLabel,
+    permissions,
+    categoryKeys: [...categories],
+    size: formatSize(entry.artifact.size),
+  }
+}
+
+function prepare({ index, failures, renamed }: BuildResult) {
+  const personas = (index.personas ?? []).map((card) => ({
+    ...card,
+    ...publisher(card),
+    referenceImages: [...new Set(card.referenceImages?.map(asRawView))],
+  }))
+  const scripts = (index.scripts ?? []).map((item) => ({
+    ...item,
+    ...publisher(item),
+    sizeLabel: formatSize(item.size),
+  }))
+  const cards = index.entries.map(cardView)
+
+  return {
+    personas,
+    scripts,
+    categories: [...new Set(cards.flatMap((card) => card.categoryKeys))].map((value) => ({
+      value,
+      label: CATEGORY_LABEL[value] ?? value,
+    })),
+    pageSize: PAGE_SIZE,
+    generatedAt: index.generatedAt,
+    localTime: formatTime(index.generatedAt),
+    cards,
+    failures: failures.map((row) => ({ ...row, id: row.id ?? '—' })),
+    renamed,
+  }
+}
+
+export type LandingData = ReturnType<typeof prepare>
+
+export function renderLanding(result: BuildResult): string {
+  const data = prepare(result)
+  const slots = {
+    style,
+    icon: encodeURIComponent(renderToString(createElement(BrandIcon))),
+    app: renderToString(createElement(App, { data })),
+    // JSON 中的标签不能提前结束 script。用回调替换，保留作者输入的 $& 等文本。
+    data: JSON.stringify(data).replaceAll('<', '\\u003c'),
+    script: script.replace(/<\/script/gi, '<\\/script'),
+  }
+  return template.replace(
+    /<!--(style|icon|app|data|script)-->/g,
+    (_, key: keyof typeof slots) => slots[key],
+  )
 }

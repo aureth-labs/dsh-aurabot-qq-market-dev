@@ -11,10 +11,12 @@ on:
     paths:
       - 'data/registry/registry.jsonl'
       - 'data/registry/personas.jsonl'
+      - 'data/registry/scripts.jsonl'
       - 'data/verified.json'
       - 'src/**'
       - 'data/schemas/**'
       - 'package.json'
+      - 'pnpm-lock.yaml'
       - '.github/workflows/market.yml'
   schedule:
     # 每三小时重建一次，收录作者仓库发布的新版本
@@ -38,13 +40,31 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
-      - run: npm ci --ignore-scripts
-      - run: npm run check
-      - run: npm test
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '12.29.0'
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run check
+      - run: pnpm test
+      - name: 读取上次发布的索引与插件镜像
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin refs/heads/market > /dev/null; then
+            git fetch --no-tags --depth=1 origin refs/heads/market
+            # 单独解包，避免已下架的插件和旧脚本混入本次发布。
+            mkdir -p "$RUNNER_TEMP/previous-market"
+            git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/previous-market"
+            test -s "$RUNNER_TEMP/previous-market/market.json"
+          else
+            status=$?
+            # 首次发布时还没有 market 分支。网络故障应终止构建，避免重置全部时间。
+            if [ "$status" -ne 2 ]; then exit "$status"; fi
+          fi
       - name: 构建市场索引
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: npm run market
+        run: pnpm run market --previous "$RUNNER_TEMP/previous-market/market.json"
       - name: 将构建报告写入任务摘要
         if: always()
         run: |

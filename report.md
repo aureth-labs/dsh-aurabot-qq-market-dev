@@ -1,6 +1,6 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-23T09:39:19.469Z
+- 生成时间：2026-12-23T18:45:17.386Z
 - 收录成功：26
 - 收录人格：2
 - 收录脚本：3
@@ -14,7 +14,7 @@
 | accomplish07zrh-eng/mail | 1.1.0 | tool | 未审核 |
 | accomplish07zrh-eng/town-fish | 1.2.0 | social | 未审核 |
 | accomplish07zrh-eng/vault | 1.0.0 | tool | 未审核 |
-| moblice/sheng-tai-yu-tang | 1.2.1 | tool | 未审核 |
+| moblice/sheng-tai-yu-tang | 1.2.2 | tool | 未审核 |
 | qiyanyan2037-web/map-tools | 1.0.1 | tool | 未审核 |
 | shangxueink/autolike | 1.2.1 | social | 未审核 |
 | shangxueink/balance | 1.0.5 | tool | 未审核 |

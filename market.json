@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-24T09:55:26.724Z",
+  "generatedAt": "2026-12-24T18:24:00.939Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -108,8 +108,8 @@
       "owner": "moblice",
       "name": "sheng-tai-yu-tang",
       "packageName": "@moblice/sheng-tai-yu-tang",
-      "version": "1.2.2",
-      "updatedAt": "2026-12-23T18:45:17.386Z",
+      "version": "1.2.3",
+      "updatedAt": "2026-12-24T18:24:00.939Z",
       "displayName": "生态鱼塘",
       "description": "生态鱼塘：主聊天负责唠嗑，鱼塘负责干活。按鱼塘繁荣度养着一排鱼苗窗口，杂活丢给空闲鱼苗；鱼苗干满长大线会换观赏鱼名字，鱼塘满了排队、添鱼或请小虾米；群聊不提内部安排，支持投放鱼苗开关与二次确认的装修鱼塘；默认仅主人可用。",
       "panel": "./dist/panel.js",
@@ -132,10 +132,10 @@
       "license": "MIT",
       "author": "Moblice",
       "artifact": {
-        "url": "https://github.com/Moblice/aurabot-wet-dry/releases/download/moblice-sheng-tai-yu-tang-v1.2.2/moblice-sheng-tai-yu-tang-v1.2.2.zip",
-        "sha256": "85e987fe8effb2f46351c411f1102646bdac75c3b4e2f3f29b4454d329f23040",
-        "size": 57535,
-        "mirror": "artifacts/85e987fe8effb2f46351c411f1102646bdac75c3b4e2f3f29b4454d329f23040.zip"
+        "url": "https://github.com/Moblice/aurabot-wet-dry/releases/download/moblice-sheng-tai-yu-tang-v1.2.3/moblice-sheng-tai-yu-tang-v1.2.3.zip",
+        "sha256": "b4fffe015e87556e30e79920cc7e1235bb0ff0665a99e3f32d46288c771a2b68",
+        "size": 57725,
+        "mirror": "artifacts/b4fffe015e87556e30e79920cc7e1235bb0ff0665a99e3f32d46288c771a2b68.zip"
       },
       "source": "https://github.com/Moblice/aurabot-wet-dry/blob/main/modules/sheng-tai-yu-tang/package.json",
       "verified": false

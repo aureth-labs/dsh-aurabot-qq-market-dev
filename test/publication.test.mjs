@@ -61,11 +61,12 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   assert.equal(publish.stderr, '')
   assert.match(publish.stdout, /收录 1 个，跳过 2 个/)
   const output = join(cwd, 'dist')
-  const { entries, personas } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
+  const { entries, personas, generatedAt } = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
   const digest = createHash('sha256').update(raw).digest('hex')
   assert.deepEqual(personas, [
     {
       id: 'seabreeze',
+      updatedAt: generatedAt,
       name: '海风',
       source,
       rawUrl,
@@ -95,6 +96,7 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
   assert.equal(run('--strict').status, 1)
 
   const rebuilt = JSON.parse(await readFile(join(output, 'market.json'), 'utf8'))
+  assert.equal(rebuilt.personas[0].updatedAt, generatedAt)
   assert.equal(rebuilt.entries[0].updatedAt, entries[0].updatedAt)
   assert.notEqual(rebuilt.generatedAt, entries[0].updatedAt)
 

@@ -48,7 +48,6 @@ async function pinnedFile(raw: string, refs: Map<string, Promise<string>>) {
   )
 }
 
-// 同一轮只解析一次分支；每个文件每轮都重新下载，不依赖可选的脚本版本。
 export function createFileReader() {
   const refs = new Map<string, Promise<string>>()
   return async (raw: string, kind: '脚本' | '人格') => {

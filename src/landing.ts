@@ -3,19 +3,11 @@ import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { App, BrandIcon } from './landing/App.js'
 import { asRawView, type BuildResult } from './build.js'
+import { categoryOf } from './types.js'
 import type { MarketEntry } from './types.js'
+import { packageSource } from './plugin-links.js'
 
-const CATEGORY_LABEL: Record<string, string> = {
-  adapter: '适配器',
-  service: '服务',
-  platform: '逛平台',
-  social: '聊天互动',
-  prompt: '系统提示词',
-  creative: '创作',
-  desktop: '桌面',
-  manage: '管理',
-  tool: '工具',
-}
+const CATEGORY_LABEL = { tool: '工具', social: '互动服务', prompt: '提示词' } as const
 
 function formatSize(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`
@@ -79,10 +71,8 @@ function publisher(item: { author?: string; owner?: string; source: string }) {
 }
 
 function cardView(entry: MarketEntry) {
-  const categories = new Set<string>()
-  if (entry.kind === 'service' || entry.kind === 'adapter') categories.add(entry.kind)
-  categories.add(entry.category)
-  const categoryLabel = [...categories].map((key) => CATEGORY_LABEL[key] ?? key).join(' · ')
+  const category = categoryOf(entry.category, entry.kind)
+  const categoryLabel = CATEGORY_LABEL[category]
   const permissions = entry.capabilities.map((key) => CAPABILITY_LABEL[key] ?? key).join('、')
   const platforms = entry.platforms.map((name) => (name === '*' ? '全平台' : name))
   const search = [
@@ -109,7 +99,7 @@ function cardView(entry: MarketEntry) {
     search,
     categoryLabel,
     permissions,
-    categoryKeys: [...categories],
+    categoryKeys: [category],
     size: formatSize(entry.artifact.size),
   }
 }
@@ -123,17 +113,53 @@ function prepare({ index, failures, renamed }: BuildResult) {
   const scripts = (index.scripts ?? []).map((item) => ({
     ...item,
     ...publisher(item),
+    categoryKeys: [categoryOf(item.category)],
+    categoryLabel: CATEGORY_LABEL[categoryOf(item.category)],
     sizeLabel: formatSize(item.size),
   }))
-  const cards = index.entries.map(cardView)
+  const bySource = new Map<string, MarketEntry[]>()
+  for (const entry of index.entries) {
+    const source = packageSource(entry.source)
+    if (!source) continue
+    const keys = [source.repository]
+    if (source.path) keys.push(source.repository + '/' + source.path)
+    for (const key of keys) {
+      const matches = bySource.get(key) ?? []
+      matches.push(entry)
+      bySource.set(key, matches)
+    }
+  }
+  function dependenciesOf(entry: MarketEntry) {
+    const result = new Map<string, { id: string; name: string; problem?: string }>()
+    for (const link of entry.requiredPlugins ?? []) {
+      const source = packageSource(link)
+      if (!source) continue
+      const key = source.repository + (source.path ? '/' + source.path : '')
+      const matches = bySource.get(key)
+      if (matches?.length === 1 && matches[0]) {
+        const match = matches[0]
+        result.set(match.id, {
+          id: match.id, name: match.displayName || match.name,
+          ...(match.id === entry.id && { problem: '插件不能依赖自身' }),
+        })
+      } else {
+        result.set(key, {
+          id: key, name: source.path.split('/').at(-2) || source.repository,
+          problem: matches?.length ? '仓库包含多个插件，请指定 package.json' : '市场尚未收录此依赖',
+        })
+      }
+    }
+    return [...result.values()]
+  }
+  const cards = index.entries.map(entry => ({
+    ...cardView(entry),
+    dependencies: dependenciesOf(entry),
+  }))
 
   return {
     personas,
     scripts,
-    categories: [...new Set(cards.flatMap((card) => card.categoryKeys))].map((value) => ({
-      value,
-      label: CATEGORY_LABEL[value] ?? value,
-    })),
+    categories: Object.entries(CATEGORY_LABEL).map(([value, label]) => ({ value, label })),
     pageSize: PAGE_SIZE,
     generatedAt: index.generatedAt,
     localTime: formatTime(index.generatedAt),
@@ -151,12 +177,11 @@ export function renderLanding(result: BuildResult): string {
     style,
     icon: encodeURIComponent(renderToString(createElement(BrandIcon))),
     app: renderToString(createElement(App, { data })),
-    // JSON 中的标签不能提前结束 script。用回调替换，保留作者输入的 $& 等文本。
     data: JSON.stringify(data).replaceAll('<', '\\u003c'),
     script: script.replace(/<\/script/gi, '<\\/script'),
   }
   return template.replace(
-    /<!--(style|icon|app|data|script)-->/g,
+    /\{\{(style|icon|app|data|script)\}\}/g,
     (_, key: keyof typeof slots) => slots[key],
   )
 }

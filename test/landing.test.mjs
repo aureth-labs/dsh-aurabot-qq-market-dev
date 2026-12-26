@@ -4,6 +4,27 @@ import { renderLanding } from '../lib/landing.js'
 
 const generatedAt = '2026-11-30T16:00:00Z'
 
+test('插件市场将清单依赖映射到唯一的插件搜索入口，未收录或多义的链接保留说明', () => {
+  const repo = 'https://github.com/author/collection'
+  const item = name => ({
+    id: 'author/' + name, name, owner: 'author', category: 'tool', kind: 'plugin',
+    description: name, version: '1.0.0', capabilities: [], platforms: ['*'],
+    source: repo + '/blob/main/data/modules/' + name + '/package.json',
+    artifact: { url: 'https://example.org/archive.zip', size: 200 },
+  })
+  const provider = { ...item('browse'), displayName: '网上冲浪' }
+  const consumer = { ...item('feed'), requiredPlugins: [
+    provider.source, 'https://raw.githubusercontent.com/author/collection/main/data/modules/browse/package.json',
+    repo, 'https://github.com/author/missing',
+  ] }
+  const html = renderLanding({ index: { generatedAt, entries: [consumer, provider] }, failures: [], renamed: [] })
+  const links = html.match(/<p class="requirements">([\s\S]*?)<\/p>/)?.[1] ?? ''
+  assert.match(links, /在插件市场中搜索 author\/browse">网上冲浪<\/button>/)
+  assert.equal(links.match(/<button/g)?.length, 1)
+  assert.match(links, /仓库包含多个插件，请指定 package.json/)
+  assert.match(links, /市场尚未收录此依赖/)
+})
+
 test('the standalone landing page renders cards and reports before JavaScript runs', () => {
   const entry = {
     id: 'alice/demo',
@@ -39,11 +60,8 @@ test('the standalone landing page renders cards and reports before JavaScript ru
     categories,
     /data-category="tool" aria-pressed="false"><span>工具<\/span><small>1<\/small>/,
   )
-  assert.match(
-    categories,
-    /data-category="service" aria-pressed="false"><span>服务<\/span><small>1<\/small>/,
-  )
-  assert.match(html, /data-categories="service tool /)
+  assert.doesNotMatch(categories, /data-category="service"/)
+  assert.match(html, /data-categories="tool /)
   assert.match(html, /<span>全平台<\/span>/)
   assert.match(html, /aria-label="筛选作者 alice"/)
   assert.match(html, /x &lt; y/)
@@ -116,7 +134,7 @@ test('人格搜索包含简介和标签，预览图使用图片直链', () => {
 })
 
 test('索引文字不能结束数据脚本，特殊替换字符和标签能原样还原', () => {
-  const name = '</script><script>demo()</script>$&<!--app-->'
+  const name = '</script><script>demo()</script>$&{{app}}<!--app-->'
   const html = renderLanding({
     index: {
       generatedAt,
@@ -156,8 +174,8 @@ test('分类按插件去重，服务与分类同名时只统计一次，下载�
     failures: [],
     renamed: [],
   })
-  assert.equal(html.match(/data-category="service"/g)?.length, 1)
-  assert.ok(html.includes('<span>服务</span><small>1</small>'))
+  assert.equal(html.match(/data-category="social"/g)?.length, 1)
+  assert.ok(html.includes('<span>互动服务</span><small>1</small>'))
   assert.ok(html.includes('href="./artifacts/file.zip" download="voice-1.2.0.zip"'))
   assert.ok(html.includes('href="' + entry.artifact.url + '"'))
 })

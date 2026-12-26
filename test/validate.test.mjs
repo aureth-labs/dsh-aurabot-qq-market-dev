@@ -17,6 +17,19 @@ test('合法清单通过：name 只写包名本身', () => {
   assert.equal(result.manifest.aurabot.category, 'social')
 })
 
+test('GitHub 插件依赖允许仓库和清单文件，拒绝重复、非 GitHub 和错误路径', () => {
+  const pkg = read('good.json')
+  const repo = 'https://github.com/author/collection'
+  const file = repo + '/blob/main/data/modules/search/package.json'
+  const links = [repo, file]
+  pkg.aurabot.requiredPlugins = links
+  assert.deepEqual(validateManifest(pkg).manifest.aurabot.requiredPlugins, links)
+  for (const invalid of [repo, [repo, repo], [repo + '/issues'], ['https://example.org/a/b'], [file + '?token=123']]) {
+    pkg.aurabot.requiredPlugins = invalid
+    assert.match(validateManifest(pkg).errors.join(' '), /aurabot.requiredPlugins/)
+  }
+})
+
 test('市场只接受 API 3，未写 platforms 时按全平台收录', async () => {
   for (const api of [1, 2, 4]) {
     const pkg = read('good.json')

@@ -79,7 +79,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     console.log(review(api))
   } catch (error) {
-    // gh 的状态码不区分仓库权限与请求格式错误，保留 API 给出的具体原因。
     let detail
     try {
       detail = JSON.parse(error.stdout)

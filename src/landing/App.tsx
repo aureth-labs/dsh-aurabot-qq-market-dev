@@ -31,7 +31,6 @@ function matches(item: Item, words: string[]) {
   })
 }
 
-// 与 Harness 侧栏的 LivingEyes 共用相同的 40 × 40 眼睛坐标与 34 / 36 尺寸比例。
 export function BrandIcon() {
   return (
     <svg
@@ -85,7 +84,7 @@ function Catalog({
   mounted: boolean
 }) {
   const [category, setCategory] = useState('')
-  const [recent, setRecent] = useState(false)
+  const [recent, setRecent] = useState(true)
   const [terms, setTerms] = useState<string[]>([])
   const [draft, setDraft] = useState('')
   const [page, setPage] = useState(1)
@@ -96,13 +95,13 @@ function Catalog({
   const items: Item[] = plugins ? data.cards : data[market]
   const categories = new Map<string, { label: string; count: number }>()
   for (const item of items) {
-    const keys = 'categoryKeys' in item ? item.categoryKeys : item.tags
+    const keys = 'categoryKeys' in item ? item.categoryKeys : []
     for (const key of new Set(keys)) {
       const current = categories.get(key)
       if (current) current.count++
       else
         categories.set(key, {
-          label: plugins ? (data.categories.find((c) => c.value === key)?.label ?? key) : key,
+          label: data.categories.find((c) => c.value === key)?.label ?? key,
           count: 1,
         })
     }
@@ -114,10 +113,10 @@ function Catalog({
   const words = [...terms, draft].join(' ').toLowerCase().trim().split(/\s+/)
   const results = items.filter(
     (item) =>
-      (!category || ('categoryKeys' in item ? item.categoryKeys : item.tags)?.includes(category)) &&
+      (!category || ('categoryKeys' in item && item.categoryKeys.some(key => key === category))) &&
       matches(item, words),
   )
-  const updated = (item: Item) => ('updatedAt' in item ? Date.parse(item.updatedAt) || 0 : 0)
+  const updated = (item: Item) => Date.parse(item.updatedAt || '') || 0
   if (recent) results.sort((a, b) => updated(b) - updated(a))
   const pages = Math.ceil(results.length / data.pageSize)
   const start = (page - 1) * data.pageSize
@@ -201,7 +200,7 @@ function Catalog({
               </button>
             )}
           </div>
-          <select
+          {market !== 'personas' && <select
             className="mobile-category"
             aria-label="筛选分类"
             value={category}
@@ -212,12 +211,11 @@ function Catalog({
           >
             {filters.map((c) => (
               <option key={c.value} value={c.value}>
-                {c.value ? c.label : plugins ? '全部分类' : '全部标签'} ({c.count})
+                {c.value ? c.label : '全部分类'} ({c.count})
               </option>
             ))}
-          </select>
-          {plugins && (
-            <select
+          </select>}
+          <select
               aria-label="排序"
               value={recent ? 'recent' : 'default'}
               onChange={(e) => {
@@ -227,8 +225,7 @@ function Catalog({
             >
               <option value="default">默认排序</option>
               <option value="recent">最近更新</option>
-            </select>
-          )}
+          </select>
           <button
             className="refresh"
             title="刷新市场"
@@ -239,7 +236,7 @@ function Catalog({
           </button>
         </div>
       </div>
-      <aside className="categories" aria-label={plugins ? '分类' : '标签'}>
+      {market !== 'personas' && <aside className="categories" aria-label="分类">
         {filters.map((c) => (
           <button
             key={c.value}
@@ -256,7 +253,7 @@ function Catalog({
             <small>{c.count}</small>
           </button>
         ))}
-      </aside>
+      </aside>}
       <div role="status" className="count">
         {results.length !== items.length && '找到 ' + results.length + ' 项'}
       </div>
@@ -265,7 +262,6 @@ function Catalog({
           <Card
             key={item.id}
             item={item}
-            recent={recent}
             filter={(term) => {
               search('', [term])
               setCategory('')

@@ -7,6 +7,7 @@ import {
   validateArtifact,
   validateManifest,
 } from './validate.js'
+import { categoryOf } from './types.js'
 import type { Artifact, MarketEntry, MarketIndex, PackageManifest, Source } from './types.js'
 
 export interface Failure {
@@ -20,14 +21,31 @@ const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-
 export type PreviousEntry = Pick<MarketEntry, 'id' | 'version' | 'packageName'> &
   Partial<Pick<MarketEntry, 'updatedAt' | 'source' | 'artifact' | 'api'>>
 
-export async function readPreviousEntries(path: string): Promise<PreviousEntry[]> {
+export async function readPreviousIndex(path: string): Promise<Pick<MarketIndex, 'scripts' | 'personas'> & { entries: PreviousEntry[] }> {
   try {
     const index = JSON.parse(await readFile(path, 'utf8'))
     if (!Array.isArray(index.entries)) throw Error('上次构建的市场索引缺少 entries')
-    return index.entries
+    return index
   } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return []
+    if ((error as NodeJS.ErrnoException).code === 'ENOENT') return { entries: [] }
     throw error
+  }
+}
+
+export async function readPreviousEntries(path: string): Promise<PreviousEntry[]> {
+  return (await readPreviousIndex(path)).entries
+}
+
+export function stampMarketFiles(index: MarketIndex, previous: Pick<MarketIndex, 'scripts' | 'personas'>) {
+  for (const kind of ['scripts', 'personas'] as const) {
+    const last = new Map<string, { source: string; sha256: string; updatedAt?: string }>()
+    for (const row of previous[kind] ?? []) last.set(row.id, row)
+    for (const row of index[kind] ?? []) {
+      const old = last.get(row.id)
+      const stamp = old?.source === row.source && old.sha256 === row.sha256 ? old.updatedAt : undefined
+      row.updatedAt = stamp && timestampPattern.test(stamp) && Number.isFinite(Date.parse(stamp))
+        ? stamp : index.generatedAt
+    }
   }
 }
 
@@ -155,12 +173,13 @@ function toEntry(candidate: Candidate, id: string, verified: boolean, updatedAt:
     displayName: manifest.aurabot.displayName || name,
     description: manifest.description ?? '',
     panel: manifest.aurabot.panel ?? DEFAULT_PANEL,
-    category: manifest.aurabot.category,
+    category: categoryOf(manifest.aurabot.category, manifest.aurabot.kind),
     capabilities: manifest.aurabot.capabilities,
     kind: manifest.aurabot.kind ?? 'plugin',
     platforms: manifest.aurabot.platforms ?? ['*'],
     provides: manifest.aurabot.provides ?? [],
     requires: manifest.aurabot.requires ?? [],
+    ...(manifest.aurabot.requiredPlugins?.length && { requiredPlugins: manifest.aurabot.requiredPlugins }),
     minPluginVersion: manifest.aurabot.minPluginVersion,
     api: manifest.aurabot.api,
     license: manifest.license ?? '',

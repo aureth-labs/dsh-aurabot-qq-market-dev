@@ -1,14 +1,11 @@
-export const CATEGORIES = [
-  'adapter',
-  'platform',
-  'social',
-  'prompt',
-  'creative',
-  'desktop',
-  'manage',
-  'tool',
-] as const
+export const CATEGORIES = ['tool', 'social', 'prompt'] as const
 export type Category = (typeof CATEGORIES)[number]
+export const manifestCategories = [...CATEGORIES, 'adapter', 'service', 'platform', 'creative', 'desktop', 'manage'] as const
+export function categoryOf(category?: string, kind?: string): Category {
+  if (category === 'prompt' || category === 'creative') return 'prompt'
+  if (category !== 'tool' && (kind === 'adapter' || kind === 'service')) return 'social'
+  return ['social', 'service', 'platform', 'adapter'].includes(category || '') ? 'social' : 'tool'
+}
 
 export const CAPABILITIES = [
   'network',
@@ -37,7 +34,7 @@ export interface AurabotManifest {
   displayName?: string
 
   panel?: string
-  category: Category
+  category: (typeof manifestCategories)[number]
   capabilities: Capability[]
 
   minPluginVersion: string
@@ -46,6 +43,7 @@ export interface AurabotManifest {
 
   provides?: string[]
   requires?: string[]
+  requiredPlugins?: string[]
   kind?: ModuleKind
   protocol?: string
 
@@ -86,6 +84,7 @@ export interface MarketEntry {
   platforms: string[]
   provides?: string[]
   requires: string[]
+  requiredPlugins?: string[]
   minPluginVersion: string
   api: number
   license: string
@@ -98,6 +97,7 @@ export interface MarketEntry {
 }
 
 export interface MarketPersona {
+  updatedAt?: string
   source: string
   rawUrl: string
   description?: string
@@ -110,6 +110,8 @@ export interface MarketPersona {
 }
 
 export interface MarketScript {
+  updatedAt?: string
+  category?: Category
   id: string
   name: string
   description?: string

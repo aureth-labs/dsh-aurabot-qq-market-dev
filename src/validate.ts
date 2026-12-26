@@ -1,4 +1,5 @@
-import { CAPABILITIES, CATEGORIES, MODULE_KINDS, type Artifact, type PackageManifest } from './types.js'
+import { CAPABILITIES, CATEGORIES, manifestCategories, MODULE_KINDS, type Artifact, type PackageManifest } from './types.js'
+import { validPluginLinks } from './plugin-links.js'
 
 const NAME_RE = /^[a-z0-9][a-z0-9-]{0,39}$/
 
@@ -73,7 +74,7 @@ export function validateManifest(raw: unknown): ValidationResult {
 
   if (
     typeof aurabot.category !== 'string' ||
-    !(CATEGORIES as readonly string[]).includes(aurabot.category)
+    !(manifestCategories as readonly string[]).includes(aurabot.category)
   ) {
     errors.push(`aurabot.category 要从这些里选一个：${CATEGORIES.join('、')}`)
   }
@@ -113,6 +114,8 @@ export function validateManifest(raw: unknown): ValidationResult {
     !aurabot.provides.every(id => typeof id === 'string' && SERVICE_ID_RE.test(id)))) {
     errors.push('aurabot.provides 需要是服务名称数组')
   }
+  if (!validPluginLinks(aurabot.requiredPlugins))
+    errors.push('aurabot.requiredPlugins 需要不重复的 GitHub 仓库或 package.json HTTPS 链接，最多 64 个')
   const requires = aurabot.requires
   if (requires !== undefined) {
     if (!Array.isArray(requires)) errors.push('aurabot.requires 要是数组')

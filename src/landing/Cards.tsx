@@ -134,11 +134,9 @@ export function Preview({ item }: { item: Persona }) {
 
 export function Card({
   item,
-  recent,
   filter,
 }: {
   item: Item
-  recent: boolean
   filter: (term: string) => void
 }) {
   const plugin = 'artifact' in item ? item : null
@@ -157,7 +155,7 @@ export function Card({
     <article
       className="card"
       data-services={plugin?.provides?.length ? plugin.provides.join(' ') + ' ' : undefined}
-      data-categories={plugin ? plugin.categoryKeys.join(' ') + ' ' : undefined}
+      data-categories={'categoryKeys' in item ? item.categoryKeys.join(' ') + ' ' : undefined}
       data-script-id={script?.id}
       data-owner={item.login}
       data-id={persona?.id}
@@ -207,8 +205,8 @@ export function Card({
             </span>
           )}
           {persona && <a href={'#personas/' + item.id}>查看原文</a>}
-          {recent && plugin?.updatedAt && (
-            <time dateTime={plugin.updatedAt}>{plugin.updatedAt.slice(0, 10)}</time>
+          {item.updatedAt && (
+            <time dateTime={item.updatedAt}>最后更新于 {item.updatedAt.slice(0, 10)}</time>
           )}
           <a href={item.source} target="_blank" rel="noreferrer noopener">
             <Code2 size={16} />
@@ -237,13 +235,21 @@ export function Card({
             {plugin && (
               <>
                 <p>权限　{plugin.permissions || '无需额外权限'}</p>
+                {plugin.dependencies?.length > 0 && (
+                  <p className="requirements">需先安装{plugin.dependencies.map(dep => (
+                    dep.problem ? <span key={dep.id}>{dep.name} · {dep.problem}</span> :
+                      <button type="button" key={dep.id} title={'在插件市场中搜索 ' + dep.id} onClick={() => filter(dep.id)}>
+                        {dep.name}
+                      </button>
+                  ))}</p>
+                )}
                 {plugin.requires?.length > 0 && <p>依赖服务　{plugin.requires.join('、')}</p>}
                 {plugin.minPluginVersion && <p>最低框架版本　{plugin.minPluginVersion}</p>}
                 {plugin.artifact.mirror && <a href={plugin.artifact.url}>从原仓库下载 ZIP</a>}
               </>
             )}
             <div className="tags">
-              {plugin && <span>{plugin.categoryLabel}</span>}
+              {'categoryLabel' in item && <span>{item.categoryLabel}</span>}
               {tags?.map((tag) => (
                 <span key={tag}>{tag}</span>
               ))}

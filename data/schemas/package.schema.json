@@ -37,8 +37,8 @@
         "protocol": { "type": "string", "minLength": 1, "pattern": "\\S" },
         "reloadOnConfig": { "type": "boolean" },
         "category": {
-          "enum": ["adapter", "platform", "social", "prompt", "creative", "desktop", "manage", "tool"],
-          "description": "单选。adapter=适配器 / platform=逛平台 / social=聊天互动 / prompt=系统提示词 / creative=创作 / desktop=桌面 / manage=管理 / tool=工具"
+          "enum": ["tool", "social", "prompt"],
+          "description": "单选。tool 为工具，social 为互动服务，prompt 为提示词。kind 独立声明插件类型。"
         },
         "capabilities": {
           "type": "array",
@@ -51,6 +51,11 @@
         },
         "api": { "const": 3 },
         "provides": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-zA-Z][a-zA-Z0-9_.-]{0,79}$" } },
+        "requiredPlugins": {
+          "type": "array", "uniqueItems": true, "maxItems": 64,
+          "items": { "type": "string", "maxLength": 500, "pattern": "^https://(github\\.com|raw\\.githubusercontent\\.com)/[a-zA-Z0-9_-]+/[a-zA-Z0-9_.-]+(/[a-zA-Z0-9_.@/-]+/package\\.json)?/?$" },
+          "description": "需先安装的市场插件，使用 GitHub 仓库地址或具体 package.json 链接"
+        },
         "requires": {
           "type": "array",
           "uniqueItems": true,

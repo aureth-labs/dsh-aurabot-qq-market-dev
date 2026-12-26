@@ -76,14 +76,12 @@ async function cachedZip(entry: MarketEntry, previous: PreviousEntry | undefined
   )
     return
 
-  // 只用本轮校验过的哈希构造路径，不信任旧索引中的 mirror 路径。
   const path = join(root, 'artifacts', artifact.sha256 + '.zip')
   try {
     if ((await stat(path)).size !== artifact.size) return
     const bytes = await readFile(path)
     if (matchesDigest(bytes, artifact)) return bytes
   } catch {
-    // 上次构建的镜像缺失或不可读时，回到原始发行地址下载。
   }
 }
 

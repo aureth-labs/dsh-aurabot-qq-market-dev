@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createFileReader } from './github-file.js'
 import { asRawView, type Failure } from './build.js'
+import { CATEGORIES, categoryOf } from './types.js'
 import type { MarketScript } from './types.js'
 
 const validId = (id: string) =>
@@ -148,7 +149,11 @@ export async function buildScripts(
         ''
       ).slice(0, 64)
       const tags = extractExportTags(text)
+      const category = extractExportString(text, 'category')
+      if (category && !(CATEGORIES as readonly string[]).includes(category))
+        throw Error('脚本 category 请输入 ' + CATEGORIES.join('、'))
       scripts.push({
+        category: categoryOf(category),
         id,
         name,
         ...(description ? { description } : {}),

@@ -2,7 +2,7 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { mirrorArtifacts } from './artifacts.js'
-import { buildMarket, readPreviousEntries } from './build.js'
+import { buildMarket, readPreviousIndex, stampMarketFiles } from './build.js'
 import { parseRegistry } from './registry.js'
 import { renderLanding } from './landing.js'
 import { createFileReader } from './github-file.js'
@@ -60,7 +60,8 @@ async function main(): Promise<number> {
   )
 
   const previousPath = resolve(arg('--previous', outPath))
-  const previous = await readPreviousEntries(previousPath)
+  const prior = await readPreviousIndex(previousPath)
+  const previous = prior.entries
   const result = await buildMarket(sources, { verified, previous })
   for (const reason of errors) result.failures.push({ source: registry, reason })
 
@@ -87,6 +88,7 @@ async function main(): Promise<number> {
     readSource,
   )
 
+  stampMarketFiles(result.index, prior)
   await mkdir(dirname(outPath), { recursive: true })
   await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')
   await mkdir(dirname(reportPath), { recursive: true })

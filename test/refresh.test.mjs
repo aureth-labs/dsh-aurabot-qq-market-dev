@@ -60,7 +60,6 @@ test('同版本复用已校验的 ZIP，升级、来源变更或镜像损坏时�
   await rm(path)
   await repeat({}, 0)
 
-  // 即使缓存的哈希和大小正确，压缩包里的版本也必须与清单一致。
   pkg.version = '3.0.0'
   await writeFile(source, JSON.stringify(pkg))
   await writeFile(path, archive)

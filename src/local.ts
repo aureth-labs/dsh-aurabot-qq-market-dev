@@ -3,7 +3,7 @@ import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mirrorArtifacts } from './artifacts.js'
-import { buildMarket, readPreviousEntries } from './build.js'
+import { buildMarket, readPreviousIndex, stampMarketFiles } from './build.js'
 import { createFileReader } from './github-file.js'
 import { buildPersonas } from './personas.js'
 import { buildScripts } from './scripts.js'
@@ -36,9 +36,10 @@ const manifests = sources.map(({ url }) => {
 const verified = new Set<string>(
   JSON.parse(await readFile(join(root, 'data/verified.json'), 'utf8')),
 )
+const prior = await readPreviousIndex(join(output, 'market.json'))
 const result = await buildMarket(manifests, {
   verified,
-  previous: await readPreviousEntries(join(output, 'market.json')),
+  previous: prior.entries,
 })
 await mirrorArtifacts(result, output, (entry) => upstream.get(entry.source)!.dist)
 if (
@@ -62,6 +63,7 @@ result.index.scripts = await buildScripts(
   undefined,
   readSource,
 )
+stampMarketFiles(result.index, prior)
 const tmp = join(output, '.' + randomUUID() + '.json')
 try {
   await writeFile(tmp, JSON.stringify(result.index, null, 2) + '\n')

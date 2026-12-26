@@ -1,6 +1,6 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-26T17:26:08.712Z
+- 生成时间：2026-12-26T17:37:29.996Z
 - 收录成功：26
 - 收录人格：2
 - 收录脚本：3
@@ -20,14 +20,14 @@
 | shangxueink/balance | 1.0.5 | tool | 未审核 |
 | shangxueink/bilibili-browse | 1.4.3 | social | 未审核 |
 | shangxueink/bilibili-dynamic | 1.0.8 | social | 未审核 |
-| shangxueink/database-jsonl | 3.0.10 | manage | 未审核 |
-| shangxueink/device-control | 1.0.4 | desktop | 未审核 |
+| shangxueink/database-jsonl | 3.0.10 | social | 未审核 |
+| shangxueink/device-control | 1.0.4 | tool | 未审核 |
 | shangxueink/emoji-react | 1.0.4 | social | 未审核 |
 | shangxueink/group-moments | 1.0.1 | social | 未审核 |
 | shangxueink/human | 1.1.0 | prompt | 未审核 |
 | shangxueink/mentions-catchup | 1.0.5 | social | 未审核 |
 | shangxueink/model-switch | 2.0.1 | tool | 未审核 |
-| shangxueink/new-year-themes | 2.0.6 | creative | 未审核 |
+| shangxueink/new-year-themes | 2.0.6 | tool | 未审核 |
 | shangxueink/playmusic | 2.0.5 | social | 未审核 |
 | shangxueink/qq-toolkit | 2.0.2 | social | 未审核 |
 | shangxueink/qzone | 2.0.3 | social | 未审核 |
@@ -36,7 +36,7 @@
 | shangxueink/steam-friend-status | 1.0.12 | social | 未审核 |
 | shangxueink/tell-owner | 2.0.2 | social | 未审核 |
 | shangxueink/web-search | 2.0.7 | tool | 未审核 |
-| shangxueink/webqq | 2.0.2 | platform | 未审核 |
+| shangxueink/webqq | 2.0.2 | social | 未审核 |
 
 ## 已收录脚本
 

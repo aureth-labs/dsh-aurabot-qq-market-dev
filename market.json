@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-26T17:26:08.712Z",
+  "generatedAt": "2026-12-26T17:37:29.996Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -199,7 +199,7 @@
         "profile-likes"
       ],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -274,7 +274,7 @@
       "requires": [
         "subscriptions"
       ],
-      "minPluginVersion": "2.0.0-beta.50",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "",
@@ -313,7 +313,10 @@
         "database",
         "subscriptions"
       ],
-      "minPluginVersion": "2.0.0-beta.42",
+      "requiredPlugins": [
+        "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-browse/package.json"
+      ],
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -336,7 +339,7 @@
       "displayName": "JSONL 数据库",
       "description": "以 JSONL 事务日志保存 AuraBot 插件数据。支持与 SQLite 校验迁移。",
       "panel": "./dist/panel.js",
-      "category": "manage",
+      "category": "social",
       "capabilities": [
         "filesystem"
       ],
@@ -371,7 +374,7 @@
       "displayName": "操作设备",
       "description": "供主人在私聊通过截图操作 Windows、Linux 桌面或 ADB 安卓设备。",
       "panel": "./dist/panel.js",
-      "category": "desktop",
+      "category": "tool",
       "capabilities": [
         "process",
         "filesystem",
@@ -383,7 +386,7 @@
       ],
       "provides": [],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -450,7 +453,7 @@
       "requires": [
         "browser"
       ],
-      "minPluginVersion": "2.0.0-beta.50",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -515,7 +518,7 @@
       ],
       "provides": [],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -569,9 +572,9 @@
       "version": "2.0.6",
       "updatedAt": "2026-12-12T16:41:09.764Z",
       "displayName": "新年配色方案",
-      "description": "为控制台添加朱砂春联和元宵灯市两套春节配色。",
+      "description": "为控制台添加朱砂春联和元宵灯饰，均支持浅色、深色和跟随系统。",
       "panel": "./dist/panel.js",
-      "category": "creative",
+      "category": "tool",
       "capabilities": [],
       "kind": "plugin",
       "platforms": [
@@ -614,7 +617,7 @@
       ],
       "provides": [],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.56",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -650,7 +653,7 @@
       ],
       "provides": [],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.50",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "",
@@ -686,7 +689,7 @@
       ],
       "provides": [],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "",
@@ -759,7 +762,7 @@
         "http",
         "subscriptions"
       ],
-      "minPluginVersion": "2.0.0-beta.37",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -797,7 +800,7 @@
         "http",
         "subscriptions"
       ],
-      "minPluginVersion": "2.0.0-beta.41",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -833,7 +836,7 @@
       ],
       "provides": [],
       "requires": [],
-      "minPluginVersion": "2.0.0-beta.26",
+      "minPluginVersion": "2.0.0-canvas.2",
       "api": 3,
       "license": "MIT",
       "author": "shangxueink",
@@ -891,7 +894,7 @@
       "displayName": "WebQQ",
       "description": "在控制台打开本机托管的 Stapxs QQ Lite，连接你的 OneBot 服务",
       "panel": "./dist/panel.js",
-      "category": "platform",
+      "category": "social",
       "capabilities": [
         "network"
       ],
@@ -934,7 +937,8 @@
       "size": 19395,
       "sha256": "38c9267eb077ba39689856cd92389d57f6405b59f1a65f8a3987e5cc2a633466",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/xiaohui/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ca5807b8aae301762f43016556219d1002d3e54f/data/personas/xiaohui/xiaohui.md"
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/0ea5fde1cb4ce6404d71b004a7f233c6ec0d91b8/data/personas/xiaohui/xiaohui.md",
+      "updatedAt": "2026-12-26T17:37:29.996Z"
     },
     {
       "id": "alice",
@@ -955,11 +959,13 @@
       "size": 16655,
       "sha256": "4beb138a560fe723bd971299455bf89d245d54dce01e4c5157203f6c088a1333",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/alice/alice.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ca5807b8aae301762f43016556219d1002d3e54f/data/personas/alice/alice.md"
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/0ea5fde1cb4ce6404d71b004a7f233c6ec0d91b8/data/personas/alice/alice.md",
+      "updatedAt": "2026-12-26T17:37:29.996Z"
     }
   ],
   "scripts": [
     {
+      "category": "tool",
       "id": "bv-parse",
       "name": "BV 号解析",
       "description": "自动解析 BV 号、哔哩哔哩视频链接或 b23.tv 短链，可保留分享标题并在链接后发送视频。",
@@ -971,12 +977,14 @@
         "实用工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/bv-parse.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ca5807b8aae301762f43016556219d1002d3e54f/data/scripts/bv-parse.js",
-      "mirror": "artifacts/0173d6882ca5682a98cb8981fabd534766a01f8d5a9827bc07f1024a0247e304.js",
-      "size": 11069,
-      "sha256": "0173d6882ca5682a98cb8981fabd534766a01f8d5a9827bc07f1024a0247e304"
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/0ea5fde1cb4ce6404d71b004a7f233c6ec0d91b8/data/scripts/bv-parse.js",
+      "mirror": "artifacts/4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99.js",
+      "size": 11022,
+      "sha256": "4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99",
+      "updatedAt": "2026-12-26T17:37:29.996Z"
     },
     {
+      "category": "tool",
       "id": "ping",
       "name": "Ping 检测",
       "description": "发送 ping 指令快速检测机器人是否在线并能正常回复当前会话。",
@@ -987,12 +995,14 @@
         "基础工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/ping.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ca5807b8aae301762f43016556219d1002d3e54f/data/scripts/ping.js",
-      "mirror": "artifacts/9049d75da3943ec03e18bc2b24c33e561f13884f0fdd34bff47c591eda7e0313.js",
-      "size": 690,
-      "sha256": "9049d75da3943ec03e18bc2b24c33e561f13884f0fdd34bff47c591eda7e0313"
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/0ea5fde1cb4ce6404d71b004a7f233c6ec0d91b8/data/scripts/ping.js",
+      "mirror": "artifacts/ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600.js",
+      "size": 721,
+      "sha256": "ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600",
+      "updatedAt": "2026-12-26T17:37:29.996Z"
     },
     {
+      "category": "social",
       "id": "remind",
       "name": "定时提醒",
       "description": "在当前私聊或群聊中用指令设置几分钟后的定时文字提醒，随插件卸载自动清理。",
@@ -1003,10 +1013,11 @@
         "效率工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/remind.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/ca5807b8aae301762f43016556219d1002d3e54f/data/scripts/remind.js",
-      "mirror": "artifacts/6bbec9d2f1026d0dda72593dc4b239a335900dd5f515a8a4bcc7d1bee01b2775.js",
-      "size": 1361,
-      "sha256": "6bbec9d2f1026d0dda72593dc4b239a335900dd5f515a8a4bcc7d1bee01b2775"
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/0ea5fde1cb4ce6404d71b004a7f233c6ec0d91b8/data/scripts/remind.js",
+      "mirror": "artifacts/97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299.js",
+      "size": 1394,
+      "sha256": "97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299",
+      "updatedAt": "2026-12-26T17:37:29.996Z"
     }
   ]
 }

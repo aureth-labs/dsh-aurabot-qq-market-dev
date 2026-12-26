@@ -1,7 +1,7 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-26T19:57:43.708Z
-- 收录成功：26
+- 生成时间：2026-12-26T20:32:16.953Z
+- 收录成功：27
 - 收录人格：2
 - 收录脚本：3
 - 跳过（清单或发行包无效）：0
@@ -35,6 +35,7 @@
 | shangxueink/roco-merchant | 1.0.7 | social | 未审核 |
 | shangxueink/steam-friend-status | 1.0.12 | social | 未审核 |
 | shangxueink/tell-owner | 2.0.2 | social | 未审核 |
+| shangxueink/tts | 1.0.0 | social | 未审核 |
 | shangxueink/web-search | 2.0.7 | tool | 未审核 |
 | shangxueink/webqq | 2.0.2 | social | 未审核 |
 

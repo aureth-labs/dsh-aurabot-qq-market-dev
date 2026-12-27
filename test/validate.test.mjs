@@ -196,6 +196,7 @@ test('插件更新时间沿用同一版本的记录，缺失或版本变化时�
   const old = '2025-01-01T00:00:00.000Z'
   for (const [previous, preserve] of [
     [{ ...entry, updatedAt: old }, true],
+    [{ ...entry, updatedAt: old, artifact: { ...entry.artifact, sha256: '0'.repeat(64) } }, false],
     [{ ...entry, version: '0.9.0', updatedAt: old }, false],
     [{ ...entry, updatedAt: undefined }, false],
     [{ ...entry, updatedAt: 'invalid' }, false],

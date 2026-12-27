@@ -72,6 +72,7 @@ test('发布索引时跳过有问题的条目，继续发布后续插件及其 Z
       rawUrl,
       description: '旅行者 <script>demo()</script>',
       tags: ['旅行'],
+      characterCount: 'Thisbodystaysintheauthorrepository.'.length,
       size: Buffer.byteLength(raw),
       sha256: digest,
     },
@@ -226,7 +227,7 @@ test('自定义来源只保存在人格原文和脚本普通注释中，不写�
     '  name: ' + note,
     '  referenceImages: ["https://example.org/' + note + '.png"]',
     '---',
-    '正文',
+    '正 文\r\n　🐋',
   ].join('\n')
   const js =
     '// 署名：' +
@@ -244,6 +245,7 @@ test('自定义来源只保存在人格原文和脚本普通注释中，不写�
   await writeFile(registry, url + '.js')
   const [script] = await buildScripts(registry)
   assert.equal(card.name, '小鱼')
+  assert.equal(card.characterCount, 3)
   assert.equal(script.name, '示例')
   assert.equal(script.author, 'sample')
   assert.doesNotMatch(JSON.stringify([card, script]), /hidden-credit/)

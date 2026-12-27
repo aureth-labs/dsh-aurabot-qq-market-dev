@@ -260,45 +260,34 @@ header {
   font-size: 13px;
   color: var(--text);
   font-weight: 550;
-  min-height: 22px;
+  min-height: 30px;
 }
 .card .actions {
-  gap: 6px 13px;
+  gap: 13px;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   float: left;
   max-width: calc(100% - 52px);
   justify-content: start;
 }
-.actions > a:first-child {
+.actions > a {
+  min-height: 30px;
   color: var(--accent);
 }
 .actions > a:hover {
   text-decoration: underline;
 }
 .actions span {
+  min-width: 0;
   color: var(--muted);
   gap: 5px;
+}
+.actions bdi {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .actions time {
   color: var(--muted);
   font-weight: 400;
-}
-.details-body > time {
-  display: none;
-}
-@container (max-width: 410px) {
-  .actions time {
-    display: none;
-  }
-  .details-body > time {
-    display: block;
-    margin-bottom: 8px;
-    color: var(--muted);
-  }
-  .actions > a {
-    white-space: nowrap;
-    min-height: 30px;
-  }
-  .info .access summary {
-    min-height: 30px;
-  }
 }

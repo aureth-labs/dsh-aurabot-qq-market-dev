@@ -14,6 +14,8 @@ on:
       - 'data/registry/scripts.jsonl'
       - 'data/verified.json'
       - 'src/**'
+      - 'scripts/**'
+      - '.github/scripts/publish.mjs'
       - 'data/schemas/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
@@ -31,6 +33,43 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # 自动合并后由 registry-review 调用本工作流，手动合并、推送和定时构建也走同一入口。
+  sort:
+    name: 整理三份市场收录表
+    if: github.repository == 'aureth-labs/dsh-aurabot-qq-market-dev' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/heads/main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: 按作者和项目首字母排序，有变化时写回 main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3; do
+            base=$(git rev-parse HEAD)
+            node scripts/sort-registry.mjs
+            git add -- data/registry/{registry,scripts,personas}.jsonl
+            if git diff --cached --quiet; then
+              echo "收录表已按顺序排列"
+              exit 0
+            fi
+            git commit -m "chore: 整理市场收录表 [skip ci]"
+            if git push origin HEAD:refs/heads/main; then exit 0; fi
+            # 同时有新投稿合并时，从新版本重新排序，绝不强推旧文件。
+            git fetch --no-tags --depth=1 origin refs/heads/main
+            if [ "$(git rev-parse FETCH_HEAD)" = "$base" ]; then exit 1; fi
+            git checkout --detach FETCH_HEAD
+          done
+          exit 1
+
   build:
     # Fork 可通过推送或手动运行验证索引，定时重建只在官方仓库执行。
     if: github.event_name != 'schedule' || github.repository == 'aureth-labs/dsh-aurabot-qq-market-dev'
@@ -63,10 +102,13 @@ jobs:
             # 首次发布时还没有 market 分支。网络故障应终止构建，避免重置全部时间。
             if [ "$status" -ne 2 ]; then exit "$status"; fi
           fi
+      # 当前构建使用相同顺序，无需等待写回 main 或触发第二轮发布。
+      - name: 整理本次构建使用的收录表
+        run: node scripts/sort-registry.mjs
       - name: 构建市场索引
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: pnpm run market --previous "$RUNNER_TEMP/previous-market/market.json"
+        run: pnpm run market --verify-upstream --previous "$RUNNER_TEMP/previous-market/market.json"
       - name: 将构建报告写入任务摘要
         if: always()
         run: |
@@ -136,28 +178,21 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/scripts
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: 22
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: market
           path: dist
-      - name: 覆盖 market-latest 这个唯一 release
+      - name: 核验新附件并替换 market-latest
         env:
           GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          TAG='market-latest'
-          TS=$(jq -r .generatedAt dist/market.json)
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" dist/market.json dist/report.md dist/index.html --clobber
-            gh release edit "$TAG" \
-              --title '插件市场镜像源' \
-              --notes "滚动更新：附件永远是最新一版。本次构建 ${TS}"
-          else
-            gh release create "$TAG" dist/market.json dist/report.md dist/index.html \
-              --title '插件市场镜像源' \
-              --notes "滚动更新：附件永远是最新一版。本次构建 ${TS}"
-          fi
+        run: node .github/scripts/publish.mjs market
 
   # 出口三：market 分支。raw 直链给客户端做兜底，也方便 git 侧回滚。
   branch:
@@ -185,7 +220,7 @@ jobs:
             git worktree add -q --orphan -B market .market
           fi
           mkdir -p .market
-          cp dist/market.json dist/report.md dist/index.html .market/
+          cp dist/market.json dist/report.md dist/report.html dist/index.html .market/
           rsync -a --delete dist/artifacts/ .market/artifacts/
           cd .market
           git add -A -- .

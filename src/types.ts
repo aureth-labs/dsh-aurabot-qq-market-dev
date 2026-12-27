@@ -103,6 +103,7 @@ export interface MarketPersona {
   description?: string
   tags?: string[]
   referenceImages?: string[]
+  characterCount?: number
   id: string
   name: string
   size: number

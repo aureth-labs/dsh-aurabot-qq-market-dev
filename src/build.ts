@@ -1,3 +1,5 @@
+import { checkResponse, retryRead, transientFlag } from './network.js'
+import { pinnedFile } from './github-file.js'
 import { dirname, join } from 'node:path'
 import { readFile } from 'node:fs/promises'
 import {
@@ -14,6 +16,9 @@ export interface Failure {
   source: string
   id?: string
   reason: string
+  transient?: boolean
+  recovered?: boolean
+  kind?: string
 }
 
 const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/i
@@ -21,7 +26,7 @@ const timestampPattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-
 export type PreviousEntry = Pick<MarketEntry, 'id' | 'version' | 'packageName'> &
   Partial<Pick<MarketEntry, 'updatedAt' | 'source' | 'artifact' | 'api'>>
 
-export async function readPreviousIndex(path: string): Promise<Pick<MarketIndex, 'scripts' | 'personas'> & { entries: PreviousEntry[] }> {
+export async function readPreviousIndex(path: string): Promise<Pick<MarketIndex, 'scripts' | 'personas'> & { entries: MarketEntry[] }> {
   try {
     const index = JSON.parse(await readFile(path, 'utf8'))
     if (!Array.isArray(index.entries)) throw Error('上次构建的市场索引缺少 entries')
@@ -60,6 +65,8 @@ export interface BuildResult {
   index: MarketIndex
 
   failures: Failure[]
+  blocked?: string[]
+  removed?: string[]
 
   renamed: { from: string; to: string }[]
 }
@@ -73,16 +80,18 @@ export function asRawView(url: string): string {
 
 async function readJson(source: string, timeoutMs: number): Promise<unknown> {
   if (/^https?:\/\//i.test(source)) {
-    const res = await fetch(asRawView(source), {
-      headers: {
-        'user-agent':
-          'aurabot-market/0.1 (+https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)',
-        accept: 'application/json',
-      },
-      signal: AbortSignal.timeout(timeoutMs),
+    return retryRead(async () => {
+      const res = await fetch(asRawView(source), {
+        headers: {
+          'user-agent':
+            'aurabot-market/0.1 (+https://github.com/aureth-labs/dsh-aurabot-qq-market-dev)',
+          accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+      })
+      checkResponse(res, '无法读取清单')
+      return res.json()
     })
-    if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`)
-    return await res.json()
   }
   return JSON.parse(await readFile(source, 'utf8')) as unknown
 }
@@ -113,14 +122,20 @@ async function githubSnapshot(
       'user-agent': 'aurabot-market',
     }
     if (process.env.GITHUB_TOKEN) headers.authorization = 'Bearer ' + process.env.GITHUB_TOKEN
-    const request = fetch(endpoint, { headers, signal: AbortSignal.timeout(timeoutMs) }).then(
-      async (response) => {
-        if (!response.ok) throw Error('无法读取 GitHub 提交：HTTP ' + response.status)
-        const sha = (await response.text()).trim()
-        if (!/^[a-f0-9]{40}$/i.test(sha)) throw Error('GitHub 返回了无效的提交编号')
-        return sha
-      },
-    )
+    const request = retryRead(async () => {
+      const response = await fetch(endpoint, { headers, signal: AbortSignal.timeout(timeoutMs) })
+      if (response.status === 403 || response.status === 429) {
+        const pinned = await pinnedFile(
+          'https://raw.githubusercontent.com/' + owner + '/' + repo + '/' + encodeURIComponent(decodeURIComponent(ref)) + '/' + path,
+          new Map(),
+        )
+        return new URL(pinned).pathname.split('/')[3]!
+      }
+      checkResponse(response, '无法读取 GitHub 提交')
+      const sha = (await response.text()).trim()
+      if (!/^[a-f0-9]{40}$/i.test(sha)) throw Error('GitHub 返回了无效的提交编号')
+      return sha
+    })
     refs.set(endpoint, request)
   }
   return (
@@ -133,6 +148,22 @@ async function githubSnapshot(
     '/' +
     path
   )
+}
+
+// Read just the declared identity. A missing ZIP or release ledger must not free an existing name.
+export async function registeredPlugins(sources: Source[], owners: Set<string>) {
+  const refs = new Map<string, Promise<string>>()
+  const result = []
+  const official = ['shangxueink', 'aureth-labs']
+  for (const item of sources) {
+    const owner = ownerFromSource(item.url, item.owner)
+    if (!owner || (!owners.has(owner) && !(official.includes(owner) && official.some(o => owners.has(o))))) continue
+    const snapshot = await githubSnapshot(item.url, refs, 15_000)
+    const manifest = await readJson(snapshot, 15_000) as { name?: unknown }
+    if (typeof manifest?.name !== 'string') throw Error('无法确认已收录的包名 ' + item.url)
+    result.push({ id: qualify(owner, manifest.name.split('/').at(-1)!), packageName: manifest.name, source: item.url })
+  }
+  return result
 }
 
 export function versionsLocation(source: string): string {
@@ -256,7 +287,7 @@ export async function buildMarket(
         artifact: validateArtifact(artifact),
       })
     } catch (error) {
-      failures.push({ source, reason: (error as Error).message })
+      failures.push({ source, reason: (error as Error).message, ...transientFlag(error) })
     }
   }
 
@@ -291,7 +322,8 @@ export async function buildMarket(
       const sameVersion =
         old?.version === candidate.manifest.version &&
         (!old.packageName || old.packageName === candidate.manifest.name)
-      const stamp = sameVersion ? old.updatedAt : undefined
+      const stamp = sameVersion && (!old.artifact || old.artifact.sha256 === candidate.artifact.sha256)
+        ? old.updatedAt : undefined
       const updatedAt =
         stamp && timestampPattern.test(stamp) && Number.isFinite(Date.parse(stamp))
           ? stamp

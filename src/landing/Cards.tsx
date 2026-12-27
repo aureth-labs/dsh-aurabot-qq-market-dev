@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react'
-import { Code2, ChevronDown, Tag, ArrowLeft, Download, Bot } from 'lucide-react'
+import { Code2, ChevronDown, Tag, ArrowLeft, Download, Bot, FileText } from 'lucide-react'
 import { Button, LinkButton, Surface } from './canvas.js'
 import type { LandingData } from '../landing.js'
 
@@ -202,17 +202,20 @@ export function Card({
             <p className="description ab-market-summary">{item.description || '暂无简介'}</p>
           </div>
         </div>
-        <div className={'actions ab-market-actions' + (plugin ? ' plugin-actions' : '')}>
-          {!plugin && <DownloadLink item={item} />}
-          {'version' in item && item.version && (
+        <div className="actions ab-market-actions">
+          {persona?.characterCount != null && (
+            <span title="人格正文字数（不含文件头和空白）">
+              <FileText size={14} /><bdi>{persona.characterCount.toLocaleString('zh-CN')} 字</bdi>
+            </span>
+          )}
+          {!persona && 'version' in item && item.version && (
             <span>
               <Tag size={14} /><bdi>v{item.version}</bdi>
             </span>
           )}
-          {persona && <a href={'#personas/' + item.id}>查看原文</a>}
           {item.updatedAt && (
             <time dateTime={item.updatedAt} aria-label={'更新日期 ' + item.updatedAt.slice(0, 10)}>
-              {!plugin && '最后更新于 '}{item.updatedAt.slice(0, 10)}
+              {item.updatedAt.slice(0, 10)}
             </time>
           )}
           <a href={item.source} target="_blank" rel="noreferrer noopener">
@@ -226,9 +229,6 @@ export function Card({
             <ChevronDown size={14} />
           </summary>
           <div className="details-body">
-            {!plugin && item.updatedAt && (
-              <time dateTime={item.updatedAt}>最后更新于 {item.updatedAt.slice(0, 10)}</time>
-            )}
             <div className="package">
               {item.login && (
                 <img
@@ -255,12 +255,13 @@ export function Card({
                 )}
                 {plugin.requires?.length > 0 && <p>依赖服务　{plugin.requires.join('、')}</p>}
                 {plugin.minPluginVersion && <p>最低框架版本　{plugin.minPluginVersion}</p>}
-                <div className="plugin-downloads">
-                  <DownloadLink item={plugin} />
-                  {plugin.artifact.mirror && <a href={plugin.artifact.url}>从原仓库下载 ZIP</a>}
-                </div>
               </>
             )}
+            <div className="card-downloads">
+              <DownloadLink item={item} />
+              {plugin?.artifact.mirror && <a href={plugin.artifact.url}>从原仓库下载 ZIP</a>}
+              {persona && <a href={'#personas/' + item.id}>查看原文</a>}
+            </div>
             <div className="tags">
               {'categoryLabel' in item && <span>{item.categoryLabel}</span>}
               {tags?.map((tag) => (

@@ -10,8 +10,11 @@
     const root = document.documentElement
     let setting = ''
     try { setting = localStorage.getItem('aurabot.market.theme') || '' } catch {}
+    const params = new URLSearchParams(location.search)
+    const embedded = params.get('embed') === '1'
+    const marketHost = embedded && globalThis.parent && parent !== globalThis ? params.get('host') : null
+    if (marketHost) setting = params.get('theme') || 'ocean/dark'
     const theme = /^(ocean|mono|ink|coffee)\/(light|dark|system)$/.exec(setting)
-    const embedded = new URLSearchParams(location.search).get('embed') === '1'
     const marketFrame = embedded ? globalThis.frameElement : null
     function marketSystemMode() {
       const host = marketFrame?.style.colorScheme

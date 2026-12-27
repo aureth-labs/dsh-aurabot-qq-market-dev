@@ -8,15 +8,32 @@ import {
 type Preference = Appearance & { system?: boolean }
 const initial: Preference = { accent: 'ocean', mode: 'dark', scheme: 'default' }
 const media = '(prefers-color-scheme: dark)'
+declare const marketHost: string | null
 declare const marketFrame: Element | null
 declare function marketSystemMode(): Mode
 
 export function useMarketTheme() {
   const [theme, setTheme] = useState(initial)
+  const [hosted, setHosted] = useState(false)
   useLayoutEffect(() => {
     const { accent, mode, system } = document.documentElement.dataset
     setTheme({ ...initial, accent: accent || initial.accent, mode: mode === 'light' ? 'light' : 'dark',
       system: system !== undefined })
+    if (!marketHost) return
+    setHosted(true)
+    function receive(event: MessageEvent) {
+      if (event.source !== parent || event.origin !== marketHost || event.data?.type !== 'aurabot:host') return
+      const match = /^(ocean|mono|ink|coffee)\/(light|dark)$/.exec(event.data.theme)
+      if (!match) return
+      const [, accent, mode] = match
+      const root = document.documentElement
+      root.dataset.accent = accent
+      root.dataset.mode = mode
+      root.dataset.scheme = 'default-' + mode
+      setTheme({ ...initial, accent: accent!, mode: mode === 'light' ? 'light' : 'dark' })
+    }
+    window.addEventListener('message', receive)
+    return () => window.removeEventListener('message', receive)
   }, [])
   const { picker, apply } = usePaletteTransition(theme, (next: Preference) => {
     const root = document.documentElement
@@ -45,7 +62,7 @@ export function useMarketTheme() {
       query.removeEventListener('change', update)
     }
   }, [apply, theme.mode, theme.system])
-  return { theme, picker, apply }
+  return { theme, picker, apply, hosted }
 }
 
 export function MarketMark({ theme }: { theme: Preference }) {

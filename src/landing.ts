@@ -5,6 +5,7 @@ import { App, Favicon } from './landing/App.js'
 import { asRawView, type BuildResult } from './build.js'
 import { categoryOf } from './types.js'
 import type { MarketEntry } from './types.js'
+import { remedy } from './report.js'
 import { packageSource } from './plugin-links.js'
 
 const CATEGORY_LABEL = { tool: '工具', social: '互动服务', prompt: '提示词' } as const
@@ -104,7 +105,7 @@ function cardView(entry: MarketEntry) {
   }
 }
 
-function prepare({ index, failures, renamed }: BuildResult) {
+function prepare({ index, failures, renamed, blocked, removed }: BuildResult, reportOnly: boolean) {
   const personas = (index.personas ?? []).map((card) => ({
     ...card,
     ...publisher(card),
@@ -164,15 +165,20 @@ function prepare({ index, failures, renamed }: BuildResult) {
     generatedAt: index.generatedAt,
     localTime: formatTime(index.generatedAt),
     cards,
-    failures: failures.map((row) => ({ ...row, id: row.id ?? '—' })),
+    reportOnly,
+    blocked: blocked ?? [],
+    removed: removed ?? [],
+    failures: failures.map((row) => ({
+      ...row, id: row.id ?? '—', advice: remedy(row.reason, row.recovered),
+    })),
     renamed,
   }
 }
 
 export type LandingData = ReturnType<typeof prepare>
 
-export function renderLanding(result: BuildResult): string {
-  const data = prepare(result)
+export function renderLanding(result: BuildResult, reportOnly = false): string {
+  const data = prepare(result, reportOnly)
   const slots = {
     style,
     icon: encodeURIComponent(renderToString(createElement(Favicon))),
@@ -180,7 +186,8 @@ export function renderLanding(result: BuildResult): string {
     data: JSON.stringify(data).replaceAll('<', '\\u003c'),
     script: script.replace(/<\/script/gi, '<\\/script'),
   }
-  return template.replace(
+  const html = reportOnly ? template.replace('<title>AuraBot 插件市场</title>', '<title>构建报告 · AuraBot 市场</title>') : template
+  return html.replace(
     /\{\{(style|icon|app|data|script)\}\}/g,
     (_, key: keyof typeof slots) => slots[key],
   )

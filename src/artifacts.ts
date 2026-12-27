@@ -1,3 +1,4 @@
+import { checkResponse, retryRead, transientFlag } from './network.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -18,10 +19,10 @@ async function readArtifact(asset: Artifact, localDir?: string) {
     return readFile(path)
   }
   const res = await fetch(asset.url, { signal: AbortSignal.timeout(90_000) })
-  if (!res.ok || !res.body) throw Error('无法下载发行包，HTTP ' + res.status)
+  checkResponse(res, '无法下载发行包，')
   const chunks: Uint8Array[] = []
   let size = 0
-  for await (const chunk of res.body) {
+  for await (const chunk of res.body!) {
     size += chunk.byteLength
     if (size > asset.size) throw Error('下载的 ZIP 超过清单大小')
     chunks.push(chunk)
@@ -31,13 +32,20 @@ async function readArtifact(asset: Artifact, localDir?: string) {
 
 export async function verifyManifest(bytes: Buffer, entry: MarketEntry) {
   const zip = await fromBufferPromise(bytes)
+  const names = new Set<string>()
+  const required: string[] = []
   let found = false
   try {
     for await (const file of zip.eachEntry()) {
+      if (names.has(file.fileName)) throw Error('发行包存在重复文件 ' + file.fileName)
+      names.add(file.fileName)
       if (file.fileName !== 'package.json') continue
       if (found || file.uncompressedSize > 1024 * 1024) throw Error('发行包清单重复或过大')
       found = true
       const pkg = JSON.parse(await text(await zip.openReadStreamPromise(file)))
+      for (const path of [pkg.main, pkg.aurabot?.panel]) {
+        if (typeof path === 'string' && path) required.push(path.replace(/^\.\//, ''))
+      }
       if (
         (entry.packageName
           ? pkg.name !== entry.packageName
@@ -52,6 +60,7 @@ export async function verifyManifest(bytes: Buffer, entry: MarketEntry) {
       }
     }
     if (!found) throw Error('发行包缺少根目录 package.json')
+    for (const file of required) if (!names.has(file)) throw Error('发行包缺少声明的入口 ' + file)
   } finally {
     zip.close()
   }
@@ -105,16 +114,17 @@ export async function mirrorArtifacts(
       if (cached) {
         bytes = cached
       } else {
-        bytes = await readArtifact(
+        bytes = await retryRead(() => readArtifact(
           asset,
           typeof localDir === 'function' ? localDir(entry) : localDir,
-        )
+        ))
         if (!matchesDigest(bytes, asset)) throw Error('发行包大小或 SHA-256 与清单不符')
       }
       await verifyManifest(bytes, entry)
       if (cached) reused++
     } catch (error) {
       result.failures.push({
+        ...transientFlag(error),
         id: entry.id,
         source: entry.source,
         reason: error instanceof Error ? error.message : String(error),

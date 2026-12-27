@@ -8,10 +8,15 @@ import {
   Search,
   X,
 } from 'lucide-react'
+import { BuildReport } from './BuildReport.js'
 import type { LandingData } from '../landing.js'
 import { Artwork, MarketMark, ThemeSwitch, useMarketTheme } from './Artwork.js'
 import { Button, EmptyState, FieldControl, FlowNumber, LinkButton, SegmentedControl, Select, revealContent, useSegmentTrack } from './canvas.js'
 import { Card, Preview, searchText, type Item } from './Cards.js'
+
+declare const marketHost: string | null
+const routePattern = /^#(plugins|scripts|personas)(?:\/([^?]+))?(?:\?(.*))?$/
+type Navigate = (hash: string, replace?: boolean) => void
 
 const markets = ['plugins', 'scripts', 'personas'] as const
 type Market = (typeof markets)[number]
@@ -47,25 +52,32 @@ function Catalog({
   data,
   market,
   active,
+  query,
+  navigate,
   mounted,
 }: {
   data: LandingData
   market: Market
   active: boolean
+  query: string
+  navigate: Navigate
   mounted: boolean
 }) {
-  const [category, setCategory] = useState('')
-  const [recent, setRecent] = useState(true)
-  const [terms, setTerms] = useState<string[]>([])
-  const [draft, setDraft] = useState('')
-  const [page, setPage] = useState(1)
+  const params = new URLSearchParams(query)
+  const recent = params.get('sort') !== 'default'
+  const terms = Array.from(new Set(params.getAll('term')))
+  const draft = params.get('q') ?? ''
+  function filter(patch: Record<string, string>, chips = terms, replace = true) {
+    params.delete('term')
+    for (const term of chips) params.append('term', term)
+    for (const [key, value] of Object.entries(patch)) {
+      if (value) params.set(key, value)
+      else params.delete(key)
+    }
+    navigate('#' + market + (params.size ? '?' + params : ''), replace)
+  }
   const input = useRef<HTMLInputElement>(null)
   const grid = useRef<HTMLDivElement>(null)
-  useLayoutEffect(() => {
-    if (!active) return
-    const enter = revealContent(grid.current, { distance: 9, scale: 1, duration: 320 })
-    return () => enter?.cancel()
-  }, [active, category, page, recent])
   const label = labels[market]
   const plugins = market === 'plugins'
   const items: Item[] = plugins ? data.cards : data[market]
@@ -86,6 +98,7 @@ function Catalog({
     { value: '', label: '全部', count: items.length },
     ...Array.from(categories, ([value, c]) => ({ value, ...c })),
   ]
+  const category = filters.find(c => c.value === params.get('category'))?.value ?? ''
   const track = useSegmentTrack(category, active, filters.map(c => c.value).join('\n'))
   const words = [...terms, draft].join(' ').toLowerCase().trim().split(/\s+/)
   const results = items.filter(
@@ -96,19 +109,22 @@ function Catalog({
   const updated = (item: Item) => Date.parse(item.updatedAt || '') || 0
   if (recent) results.sort((a, b) => updated(b) - updated(a))
   const pages = Math.ceil(results.length / data.pageSize)
+  const page = Math.max(1, Math.min(pages, Math.floor(Number(params.get('page'))) || 1))
+  useLayoutEffect(() => {
+    if (!active) return
+    const enter = revealContent(grid.current, { distance: 9, scale: 1, duration: 320 })
+    return () => enter?.cancel()
+  }, [active, category, page, recent])
   const start = (page - 1) * data.pageSize
   function search(value: string, chips = terms) {
-    setPage(1)
-    setDraft(value)
-    setTerms(chips)
+    filter({ q: value, page: '' }, chips)
   }
   function clear() {
-    search('', [])
-    setCategory('')
+    filter({ q: '', category: '', page: '' }, [])
     input.current?.focus()
   }
   function changePage(value: number) {
-    setPage(value)
+    filter({ page: value === 1 ? '' : String(value) }, terms, false)
     grid.current?.scrollIntoView({ block: 'start' })
   }
   useEffect(() => {
@@ -182,11 +198,11 @@ function Catalog({
             <div className="mobile-category">
               <Select ariaLabel="筛选分类" value={category}
                 options={filters.map(c => ({ value: c.value, label: (c.value ? c.label : '全部分类') + ' (' + c.count + ')' }))}
-                onChange={value => { setCategory(value); setPage(1) }} />
+                onChange={value => { filter({ category: value, page: '' }, terms, false) }} />
             </div>
           )}
           <Select ariaLabel="排序" value={recent ? 'recent' : 'default'} options={sortOptions}
-            onChange={value => { setRecent(value === 'recent'); setPage(1) }} />
+            onChange={value => { filter({ sort: value === 'recent' ? '' : value, page: '' }) }} />
           <Button variant="plain"
             className="refresh"
             title="刷新市场"
@@ -204,8 +220,7 @@ function Catalog({
             data-category={c.value}
             aria-pressed={category === c.value}
             onClick={() => {
-              setCategory(c.value)
-              setPage(1)
+              filter({ category: c.value, page: '' }, terms, false)
               if (grid.current && grid.current.getBoundingClientRect().top < 70)
                 grid.current.scrollIntoView()
             }}
@@ -221,8 +236,7 @@ function Catalog({
             key={item.id}
             item={item}
             filter={(term) => {
-              search('', [term])
-              setCategory('')
+              filter({ q: '', category: '', page: '' }, [term])
               input.current?.focus()
             }}
           />
@@ -283,7 +297,7 @@ function Report({ data }: { data: LandingData }) {
           GitHub
         </a>
         <a href="./market.json">market.json</a>
-        <a href="./report.md">
+        <a href="./report.html" target="_blank" rel="noreferrer">
           构建报告 <ArrowUpRight size={14} />
         </a>
       </div>
@@ -292,7 +306,7 @@ function Report({ data }: { data: LandingData }) {
       ) : (
         <details className="report-block">
           <summary>
-            跳过 {data.failures.length} 项 · 改名 {data.renamed.length} 项
+            跳过 {data.failures.filter(f => !f.recovered).length} 项 · 保留 {data.failures.filter(f => f.recovered).length} 项 · 改名 {data.renamed.length} 项
           </summary>
           <table>
             <tbody>
@@ -301,7 +315,7 @@ function Report({ data }: { data: LandingData }) {
                   <td>
                     <code>{f.id}</code>
                   </td>
-                  <td>{f.reason}</td>
+                  <td>{f.recovered && '沿用上次记录 · '}{f.reason}</td>
                   <td>
                     <a href={f.source} rel="noreferrer">
                       来源
@@ -354,22 +368,57 @@ const CatalogPanel = memo(Catalog)
 const Footer = memo(Report)
 
 export function App({ data }: { data: LandingData }) {
+  return data.reportOnly ? <BuildReport data={data} /> : <MarketApp data={data} />
+}
+
+function MarketApp({ data }: { data: LandingData }) {
   const appearance = useMarketTheme()
   const [hash, setHash] = useState<string>()
-  useEffect(() => {
-    function navigate() {
-      setHash(location.hash)
-      window.scrollTo({ top: 0, behavior: 'instant' })
+  const last = useRef(new Map<string, string>())
+  function navigate(next: string, replace = false, fromHost = false) {
+    const route = routePattern.exec(next)
+    if (!route) return
+    if (!route[2]) last.current.set(route[1]!, next)
+    if (next !== location.hash) {
+      if (marketHost || replace) history.replaceState(null, '', next)
+      else history.pushState(null, '', next)
+      if (marketHost && !fromHost)
+        parent.postMessage({ type: 'aurabot:navigate', hash: next, replace }, marketHost)
     }
-    navigate()
-    window.addEventListener('hashchange', navigate)
-    window.addEventListener('popstate', navigate)
+    setHash(next)
+    if (!replace) window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  useEffect(() => {
+    function restore() {
+      navigate(routePattern.test(location.hash) ? location.hash : '#plugins', true, true)
+    }
+    function receive(event: MessageEvent) {
+      if (event.source !== parent || event.origin !== marketHost ||
+          event.data?.type !== 'aurabot:host' || typeof event.data.hash !== 'string') return
+      navigate(event.data.hash, true, true)
+    }
+    function follow(event: MouseEvent) {
+      if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      const link = (event.target as Element).closest('a')?.getAttribute('href')
+      if (link && routePattern.test(link)) {
+        event.preventDefault()
+        navigate(link === '#personas' ? last.current.get('personas') ?? link : link)
+      }
+    }
+    restore()
+    document.addEventListener('click', follow)
+    window.addEventListener('hashchange', restore)
+    window.addEventListener('popstate', restore)
+    window.addEventListener('message', receive)
+    if (marketHost) parent.postMessage({ type: 'aurabot:ready' }, marketHost)
     return () => {
-      window.removeEventListener('hashchange', navigate)
-      window.removeEventListener('popstate', navigate)
+      document.removeEventListener('click', follow)
+      window.removeEventListener('hashchange', restore)
+      window.removeEventListener('popstate', restore)
+      window.removeEventListener('message', receive)
     }
   }, [])
-  const [, name, id] = /^#(plugins|scripts|personas)(?:\/(.+))?$/.exec(hash ?? '') ?? []
+  const [, name, id, query] = routePattern.exec(hash ?? '') ?? []
   const market = name ?? 'plugins'
   const detail = market === 'personas' && data.personas.find((p) => p.id === id)
   return (
@@ -386,9 +435,7 @@ export function App({ data }: { data: LandingData }) {
               <a key={tab.value} href={'#' + tab.value}>{tab.label}</a>
             )) : <SegmentedControl kind="tabs" fullWidth options={tabs} value={market}
               aria-label="市场切换" onChange={value => {
-                history.pushState(null, '', '#' + value)
-                setHash('#' + value)
-                window.scrollTo({ top: 0, behavior: 'instant' })
+                navigate(last.current.get(value) ?? '#' + value)
               }} />}
           </nav>
           <div className="links">
@@ -400,7 +447,7 @@ export function App({ data }: { data: LandingData }) {
             >
               投稿指南
             </LinkButton>
-            <ThemeSwitch {...appearance} />
+            {!appearance.hosted && <ThemeSwitch {...appearance} />}
           </div>
         </div>
       </header>
@@ -413,6 +460,8 @@ export function App({ data }: { data: LandingData }) {
               data={data}
               market={m}
               active={!detail && market === m}
+              query={market === m ? query ?? '' : ''}
+              navigate={navigate}
               mounted={hash !== undefined}
             />
           ))}

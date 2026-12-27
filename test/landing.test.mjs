@@ -55,7 +55,7 @@ test('市场在首次渲染前恢复配色，嵌入页可跟随文档且允许�
   function startup(setting, search = '', dark = false, colorScheme = '') {
     const dataset = { accent: 'ocean', mode: 'dark' }
     runInNewContext(boot, {
-      frameElement: { style: { colorScheme } }, URLSearchParams, location: { search }, document: { documentElement: { dataset } },
+      parent: {}, frameElement: { style: { colorScheme } }, URLSearchParams, location: { search }, document: { documentElement: { dataset } },
       matchMedia: () => ({ matches: dark }),
       localStorage: { getItem() {
         if (setting === undefined) throw Error('storage denied')
@@ -69,6 +69,8 @@ test('市场在首次渲染前恢复配色，嵌入页可跟随文档且允许�
   assert.deepEqual(startup(null, '?embed=1', false, 'dark'), ['ocean', 'default-dark', true])
   assert.deepEqual(startup('ink/system', '', true), ['ink', 'default-dark', true])
   assert.deepEqual(startup('coffee/light', '?embed=1', true), ['coffee', 'default-light', false])
+  assert.deepEqual(startup('mono/light', '?embed=1&host=https://docs.test&theme=coffee/dark'), ['coffee', 'default-dark', false])
+  assert.deepEqual(startup('mono/light', '?theme=coffee/dark'), ['mono', 'default-light', false])
   assert.deepEqual(startup('unknown/light'), ['ocean', 'default-dark', false])
 })
 
@@ -250,7 +252,7 @@ test('分类按插件去重，服务与分类同名时只统计一次，下载�
   })
   assert.equal(html.match(/data-category="social"/g)?.length, 1)
   assert.ok(html.includes('<span>互动服务</span><small>1</small>'))
-  const [footer, details] = html.split('class="actions ab-market-actions plugin-actions">')[1]
+  const [footer, details] = html.split('class="actions ab-market-actions">')[1]
     .split('</details>')[0].split('<details')
   const labels = footer.replaceAll('<!-- -->', '').replace(/<[^>]*>/g, ' ').trim().split(/\s+/)
   assert.deepEqual(labels, ['v1.2.0', '2026-11-30', '源码'])
@@ -266,4 +268,30 @@ test('分类按插件去重，服务与分类同名时只统计一次，下载�
   }).split('<details class="access">')[1].split('</details>')[0]
   assert.ok(direct.includes('href="' + entry.artifact.url + '" download="voice-1.2.0.zip"'))
   assert.doesNotMatch(direct, /从原仓库下载 ZIP/)
+})
+
+test('脚本和人格沿用插件的单行底栏，下载及原文在详情内', () => {
+  const shared = { updatedAt: generatedAt, size: 9876, source: 'https://github.com/owner/repo' }
+  const script = { ...shared, id: 'ping', name: '检测', version: '1.2.3', mirror: 'artifacts/ping.js' }
+  const persona = { ...shared, id: 'whale', name: '鲸鱼', rawUrl: 'https://example.org/whale.md', characterCount: 1234 }
+  const html = renderLanding({
+    index: { generatedAt, entries: [], scripts: [script], personas: [persona] },
+    failures: [], renamed: [],
+  })
+  for (const [selector, label, file] of [
+    ['data-script-id="ping"', 'v1.2.3', 'ping.js'],
+    ['data-id="whale"', '1,234 字', 'whale.md'],
+  ]) {
+    const card = html.split(selector)[1].split('</article>')[0]
+    const [footer, details] = card.split('class="actions ab-market-actions">')[1].split('<details')
+    const text = footer.replaceAll('<!-- -->', '').replace(/<[^>]*>/g, ' ').trim().replace(/\s+/g, ' ')
+    assert.equal(text, label + ' 2026-11-30 源码')
+    assert.ok(footer.includes('href="' + shared.source + '"'))
+    assert.doesNotMatch(footer, /download|查看原文/)
+    assert.match(details, /<summary[^>]*>详情/)
+    assert.doesNotMatch(details, /<time/)
+    assert.ok(details.includes('download="' + file + '"'))
+    if (file === 'whale.md') assert.match(details, /href="#personas\/whale">查看原文/)
+    else assert.match(details, /href="\.\/artifacts\/ping.js"/)
+  }
 })

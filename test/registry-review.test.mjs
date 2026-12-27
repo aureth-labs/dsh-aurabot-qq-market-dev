@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { eligible, review } from '../.github/scripts/registry-review.mjs'
+import { eligible, review as runReview } from '../.github/scripts/registry-review.mjs'
 import { appendOnly } from '../.github/scripts/registry-policy.mjs'
 
 const entry = (name, owner = 'Wilidy') =>
@@ -24,7 +24,7 @@ function change(rows, remove = false, filename = path) {
   }
 }
 
-test('整份 PR 只允许本人单向新增或删除 1 到 10 条，按账号而不是仓库名计数', () => {
+test('整份 PR 只允许本人单向新增或删除 1 到 10 条，按账号而不是仓库名计数', async () => {
   for (const remove of [true, false]) {
     for (const size of [0, 1, 3, 10, 11]) {
       const rows = Array.from({ length: size }, (_, n) =>
@@ -39,7 +39,7 @@ test('整份 PR 只允许本人单向新增或删除 1 到 10 条，按账号而
   }
 })
 
-test('收录表合计计数，三种投稿按各自文件格式检查', () => {
+test('收录表合计计数，三种投稿按各自文件格式检查', async () => {
   const { pr, file } = change(trio)
   const script = change(['"https://github.com/Wilidy/r/blob/main/hello.js"'], false, 'data/registry/scripts.jsonl')
   const persona = change(['"https://github.com/wilidy/r/blob/main/小鱼.md"'], false, 'data/registry/personas.jsonl')
@@ -52,7 +52,7 @@ test('收录表合计计数，三种投稿按各自文件格式检查', () => {
   assert.ok(!eligible(mixed, [file, script.file, script.file]))
 })
 
-test('拒绝伪装链接、其他作者、改写、路径绕行、缺失和截断的补丁', () => {
+test('拒绝伪装链接、其他作者、改写、路径绕行、缺失和截断的补丁', async () => {
   for (const line of ['"new"', '{}', '{"owner":"wilidy","url":"https://other.test"}', '',
     '"https://github.com/Wilidy/../blob/main/package.json"',
     '"https://github.com/Wilidy/repo/blob/main/%2e%2e/package.json"',
@@ -118,9 +118,9 @@ function fixture(dirty = false) {
   return { api, repo, pr, calls, file, reviews, blobs, settings }
 }
 
-test('按审核过的 SHA 自动合并；已有机器审批也会合并且不重复审批', () => {
+test('按审核过的 SHA 自动合并；已有机器审批也会合并且不重复审批', async () => {
   const { api, repo, calls, reviews, file } = fixture()
-  assert.equal(review(api, repo), '已合并')
+  assert.equal(await review(api, repo), '已合并')
   assert.deepEqual(calls.map(c => c.suffix), ['/reviews', '/merge'])
   assert.equal(calls[0].body.event, 'APPROVE')
   assert.equal(calls[0].body.commit_id, 'head')
@@ -128,16 +128,16 @@ test('按审核过的 SHA 自动合并；已有机器审批也会合并且不重
   const approval = { id: 1, user: { login: 'github-actions[bot]' }, state: 'APPROVED', ...calls[0].body }
   reviews.push(approval, { ...approval, id: 2, user: { login: 'maintainer' } }, { ...approval, id: 3, body: 'other' })
   calls.length = 0
-  review(api, repo)
+  await review(api, repo)
   file.filename = 'other'
-  review(api, repo)
+  await review(api, repo)
   assert.deepEqual(calls.map(c => c.suffix), ['/merge', '/reviews/1/dismissals'])
 })
 
-test('并发追加只在当前主分支上补入已核对的条目，保留其他人的新增和顺序', () => {
+test('并发追加只在当前主分支上补入已核对的条目，保留其他人的新增和顺序', async () => {
   const { calls, api, repo, blobs } = fixture(true)
   blobs.base = entry('inserted', 'Another') + '\n' + blobs.base
-  assert.equal(review(api, repo), '已合并')
+  assert.equal(await review(api, repo), '已合并')
   assert.deepEqual(calls.map(c => c.suffix), ['/reviews', '/git/trees', '/git/commits', '/git/refs/heads/main'])
   assert.equal(calls[1].body.base_tree, 'current-tree')
   assert.equal(calls[1].body.tree[0].content, blobs.base + trio.join('\n') + '\n')
@@ -147,7 +147,7 @@ test('并发追加只在当前主分支上补入已核对的条目，保留其�
   assert.equal(appendOnly(existing, 'changed\n', blobs.head, trio), undefined)
 })
 
-test('保护分支、非普通文件、非追加冲突、要求修改或重复投稿不审批、不写入', () => {
+test('保护分支、非普通文件、非追加冲突、要求修改或重复投稿不审批、不写入', async () => {
   for (const alter of [
     f => { f.settings.protected = true },
     f => { f.settings.mode = '100755' },
@@ -158,12 +158,12 @@ test('保护分支、非普通文件、非追加冲突、要求修改或重复�
   ]) {
     const f = fixture(true)
     alter(f)
-    assert.match(review(f.api, f.repo), /人工审核/)
+    assert.match(await review(f.api, f.repo), /人工审核/)
     assert.deepEqual(f.calls, [])
   }
 })
 
-test('仅删除本人条目时自动合并，删除发生冲突时保留人工审核', () => {
+test('仅删除本人条目时自动合并，删除发生冲突时保留人工审核', async () => {
   for (const dirty of [false, true]) {
     const f = fixture(dirty)
     const { file } = change(trio, true)
@@ -171,12 +171,12 @@ test('仅删除本人条目时自动合并，删除发生冲突时保留人工�
     Object.assign(f.pr, { additions: 0, deletions: 3 })
     f.blobs.base = f.blobs.head
     f.blobs.head = existing
-    review(f.api, f.repo)
+    await review(f.api, f.repo)
     assert.deepEqual(f.calls.map(c => c.suffix), dirty ? [] : ['/reviews', '/merge'])
   }
 })
 
-test('审核中更换提交或转为草稿时不合并', () => {
+test('审核中更换提交或转为草稿时不合并', async () => {
   for (const stage of [2, 3]) {
     const f = fixture()
     let reads = 0
@@ -188,12 +188,12 @@ test('审核中更换提交或转为草稿时不合并', () => {
       }
       return result
     }
-    assert.match(review(api, f.repo), /重新核对/)
+    assert.match(await review(api, f.repo), /重新核对/)
     assert.deepEqual(f.calls.map(c => c.suffix), stage === 2 ? [] : ['/reviews'])
   }
 })
 
-test('投稿基准不变但主分支在审批中前进时重新核对', () => {
+test('投稿基准不变但主分支在审批中前进时重新核对', async () => {
   const f = fixture(true)
   let reads = 0
   const repo = (suffix, ...args) => {
@@ -201,6 +201,33 @@ test('投稿基准不变但主分支在审批中前进时重新核对', () => {
     if (suffix === '/branches/main' && ++reads > 1) result.commit.sha = 'newer'
     return result
   }
-  assert.match(review(f.api, repo), /重新核对/)
+  assert.match(await review(f.api, repo), /重新核对/)
   assert.deepEqual(f.calls.map(c => c.suffix), ['/reviews'])
+})
+
+function review(api, repo) {
+  return runReview(api, repo, async () => [])
+}
+
+test('发行包无效时撤销既有审批、留言并阻止正常及并发合并', async () => {
+  for (const dirty of [true, false]) {
+    const f = fixture(dirty)
+    f.reviews.push({ user: { login: 'github-actions[bot]' }, state: 'APPROVED',
+      body: '<!-- aurabot-registry-review -->', id: 12, commit_id: 'head' })
+    const repo = (path, method, body) => method === 'pages' ? [] : f.repo(path, method, body)
+    await assert.rejects(runReview(f.api, repo, async () => ['HTTP 404']), /完整性/)
+    assert.deepEqual(f.calls.map(c => c.suffix), ['/reviews/12/dismissals', '/issues/' + f.pr.number + '/comments'])
+  }
+})
+
+test('核对已登记来源时发生异常，撤回旧审批且不把异常细节发到 PR', async t => {
+  t.mock.method(console, 'error', () => {})
+  const f = fixture()
+  f.reviews.push({ user: { login: 'github-actions[bot]' }, state: 'APPROVED',
+    body: '<!-- aurabot-registry-review -->', id: 13, commit_id: 'head' })
+  const repo = (path, method, body) => method === 'pages' ? [] : f.repo(path, method, body)
+  await assert.rejects(runReview(f.api, repo, async () => { throw Error('internal details') }), /完整性/)
+  assert.deepEqual(f.calls.map(c => c.suffix), ['/reviews/13/dismissals', '/issues/9/comments'])
+  assert.match(f.calls[1].body.body, /已登记的来源/)
+  assert.doesNotMatch(f.calls[1].body.body, /internal details/)
 })

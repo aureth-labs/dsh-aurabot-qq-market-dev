@@ -1,11 +1,10 @@
+import { transientFlag } from './network.js'
 import { createFileReader } from './github-file.js'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { asRawView, type Failure } from './build.js'
+import { fileIdentity } from './identity.js'
+import type { Failure } from './build.js'
 import type { MarketPersona } from './types.js'
-
-const validId = (id: string) =>
-  /^[a-z0-9_-]{1,40}$/.test(id) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id)
 
 function stripQuotes(value: string): string {
   const trimmed = value.trim()
@@ -70,41 +69,16 @@ export async function buildPersonas(
     if (!value || value.startsWith('#')) continue
     let source = registry + ':' + (index + 1)
     try {
-      const entry = /^["{]/.test(value) ? JSON.parse(value) : value
-      const input = typeof entry === 'string' ? entry : entry?.url
-      const url = new URL(input)
-      if (
-        url.protocol !== 'https:' ||
-        url.username ||
-        url.password ||
-        url.port ||
-        !['github.com', 'raw.githubusercontent.com'].includes(url.hostname)
-      )
-        throw Error('需要公开的 GitHub Markdown 文件链接')
-      url.search = url.hash = ''
-      const raw = asRawView(url.href)
-      if (!/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[^/]+\/.+\.md$/i.test(raw))
-        throw Error('链接必须指向 .md 文件')
-      source = raw.replace(
-        /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\//,
-        'https://github.com/$1/$2/blob/',
-      )
-      const filename = decodeURIComponent(url.pathname.split('/').at(-1)!).slice(0, -3)
-      if (!filename.trim() || /[\x00-\x1f/\\]/.test(filename)) throw Error('文件名无效')
-      const slug = filename.toLowerCase()
-      const id =
-        typeof entry === 'object' && entry.id !== undefined
-          ? entry.id
-          : validId(slug)
-            ? slug
-            : 'card-' + createHash('sha256').update(source).digest('hex').slice(0, 16)
-      if (typeof id !== 'string' || !validId(id) || cards.some((card) => card.id === id))
-        throw Error('人格 ID 无效或重复，可在索引行指定独立的 id')
+      const identity = fileIdentity(value, '人格')
+      source = identity.source
+      const { id, raw, filename } = identity
       if (urls.has(source)) throw Error('重复的人格文件链接')
+      if (cards.some(item => item.id === id)) throw Error('人格 ID 无效或重复，请更换文件名或指定独立的 id')
       const { rawUrl, bytes, size } = await readSource(raw, '人格')
       const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
       const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
-      if (!text.slice(header?.[0].length ?? 0).trim()) throw Error('人格正文为空')
+      const body = text.slice(header?.[0].length ?? 0).replace(/\s+/gu, '')
+      if (!body) throw Error('人格正文为空')
       const fields = new Map<string, string>()
       const refListItems: string[] = []
       let inRefList = false
@@ -140,6 +114,7 @@ export async function buildPersonas(
         description: (fields.get('description') || '').slice(0, 240),
         tags: [...new Set(tags)].slice(0, 12),
         ...(referenceImages.length ? { referenceImages } : {}),
+        characterCount: [...body].length,
         size,
         sha256: createHash('sha256').update(bytes).digest('hex'),
         source,
@@ -149,7 +124,7 @@ export async function buildPersonas(
     } catch (error) {
       const reason = '人格索引第 ' + (index + 1) + ' 行：' + (error as Error).message
       if (!failures) throw Error(reason)
-      failures.push({ source, reason })
+      failures.push({ source, reason, kind: '人格', ...transientFlag(error) })
     }
   }
   return cards

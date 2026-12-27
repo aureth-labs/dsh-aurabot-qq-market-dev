@@ -8,6 +8,7 @@ import { renderLanding } from './landing.js'
 import { createFileReader } from './github-file.js'
 import { buildPersonas } from './personas.js'
 import { buildScripts } from './scripts.js'
+import { protectBuild } from './protection.js'
 import { renderReport } from './report.js'
 
 const arg = (name: string, fallback: string): string => {
@@ -69,7 +70,7 @@ async function main(): Promise<number> {
     result,
     dirname(outPath),
     arg('--artifact-dir', '') || undefined,
-    {
+    flag('--verify-upstream') ? undefined : {
       entries: previous,
       root: dirname(previousPath),
     },
@@ -88,22 +89,44 @@ async function main(): Promise<number> {
     readSource,
   )
 
+  const registered = (kind: string, rows: { source: string }[]) => new Set([
+    ...rows.map(row => row.source), ...result.failures.filter(f => f.kind === kind).map(f => f.source),
+  ])
+  const registeredPlugins = new Set(sources.map(item => item.url))
+  await protectBuild(result, prior, dirname(previousPath), dirname(outPath), {
+    entries: registeredPlugins,
+    scripts: registered('脚本', result.index.scripts),
+    personas: registered('人格', result.index.personas),
+  }, verified)
+  if (errors.length && previous.some(row => !registeredPlugins.has(row.source)))
+    result.blocked?.push('插件收录表存在格式错误，无法确认下架范围，请修正后重新构建')
   stampMarketFiles(result.index, prior)
   await mkdir(dirname(outPath), { recursive: true })
-  await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')
   await mkdir(dirname(reportPath), { recursive: true })
   await writeFile(reportPath, renderReport(result))
 
+  await writeFile(resolve(dirname(reportPath), 'report.html'), renderLanding(result, true))
+  if (result.blocked?.length) {
+    console.error('已阻止发布，保留旧索引。' + result.blocked.join('。'))
+    return 1
+  }
+  await writeFile(outPath, JSON.stringify(result.index, null, 2) + '\n')
   const landingPath = resolve(dirname(outPath), 'index.html')
   await writeFile(landingPath, renderLanding(result), 'utf8')
 
   console.log(
-    `收录 ${result.index.entries.length} 个，跳过 ${result.failures.length} 个，重命名 ${result.renamed.length} 个（人格 ${result.index.personas.length} 个，脚本 ${result.index.scripts.length} 个）`,
+    `收录 ${result.index.entries.length} 个，跳过 ${result.failures.filter(f => !f.recovered).length} 个，重命名 ${result.renamed.length} 个（人格 ${result.index.personas.length} 个，脚本 ${result.index.scripts.length} 个）`,
   )
   console.log(`索引：${outPath}`)
   console.log(`报告：${reportPath}`)
   console.log(`落地页：${landingPath}`)
 
+  if (process.env.GITHUB_ACTIONS === 'true') {
+    for (const { source, reason } of result.failures) {
+      const message = (source + ' — ' + reason).replaceAll('%', '%25').replaceAll('\r', '%0D').replaceAll('\n', '%0A')
+      console.log('::warning title=市场收录异常::' + message)
+    }
+  }
   if (result.failures.length && flag('--strict')) return 1
   return 0
 }

@@ -140,36 +140,19 @@ header { background: var(--glass); position: relative; z-index: 2; }
 .card:has(details[open]) .byline { flex-wrap: wrap; }
 .card:has(details[open]) .byline button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
 .card .actions { margin: 0; padding-top: 9px; }
-.card .plugin-actions {
-  flex-wrap: nowrap;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.plugin-actions span { min-width: 0; }
-.plugin-actions bdi { overflow: hidden; text-overflow: ellipsis; }
-.plugin-actions time { display: block; }
-.plugin-actions a { color: var(--accent); }
-.plugin-actions a, .plugin-actions + .access summary { min-height: 30px; }
-.plugin-downloads { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
-.plugin-downloads .download {
+.card-downloads { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; }
+.card-downloads .download {
   padding: 6px 12px;
   color: var(--acc-ink);
   background: var(--acc-fill);
   border-radius: 9px;
 }
-.plugin-downloads .download:hover { filter: brightness(1.08); }
+.card-downloads .download:hover { filter: brightness(1.08); }
 @container (max-width: 310px) {
-  .card .plugin-actions { gap: 8px; font-size: 12px; }
-  .plugin-actions + .access summary { font-size: 12px; }
-}
-@container (max-width: 270px) {
-  .card .plugin-actions svg { display: none; }
-}
-@container (max-width: 260px) {
-  .card .actions { gap: 4px 7px; }
+  .card .actions { gap: 8px; }
   .card .actions, .card .access summary { font-size: 12px; }
 }
-@container (max-width: 208px) {
+@container (max-width: 270px) {
   .card .actions svg { display: none; }
 }
 .card .access { border-top: 1px solid var(--line); padding-top: 8px; }

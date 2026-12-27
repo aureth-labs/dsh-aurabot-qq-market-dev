@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { appendFileSync } from 'node:fs'
 import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
+import { checkSubmission } from './registry-integrity.mjs'
 import { appendOnly, candidate, submission } from './registry-policy.mjs'
 
 export { eligible } from './registry-policy.mjs'
@@ -35,10 +36,12 @@ function plan(pr, changes, repo) {
   const main = branch.commit.sha
   const current = registryFiles(repo, main, changes.keys())
   if (!proposed || !current) return
+  const registries = new Map()
   const dirty = pr.mergeable_state === 'dirty' && pr.mergeable === false
   if (dirty && (!pr.additions || changes.size !== 1)) return
   for (const [path, lines] of changes) {
     const base = readBlob(repo, current.get(path))
+    registries.set(path, base)
     const existing = new Set(base.split(/\r?\n/))
     if (lines.some(line => existing.has(line) !== (pr.deletions > 0))) return
     if (!dirty) continue
@@ -49,9 +52,9 @@ function plan(pr, changes, repo) {
     const content = appendOnly(readBlob(repo, original.get(path)), base, readBlob(repo, proposed.get(path)), lines)
     if (!content) return
     const tree = [{ path, type: 'blob', mode: '100644', content }]
-    return { main, update: { base_tree: branch.commit.commit.tree.sha, tree } }
+    return { main, registries, update: { base_tree: branch.commit.commit.tree.sha, tree } }
   }
-  return { native: true, main }
+  return { native: true, main, registries }
 }
 
 function requestedChanges(reviews) {
@@ -62,7 +65,7 @@ function requestedChanges(reviews) {
   return [...decisions.values()].includes('CHANGES_REQUESTED')
 }
 
-export function review(api, repo) {
+export async function review(api, repo, validate = checkSubmission) {
   const pr = api('')
   if (pr.state !== 'open') return 'PR 已关闭'
   const changes = candidate(pr) && submission(pr, api('/files'))
@@ -70,12 +73,30 @@ export function review(api, repo) {
   const previous = reviews.filter(item => item.user?.login === 'github-actions[bot]' &&
     item.body?.includes(marker) && item.state === 'APPROVED')
   const decision = changes && !requestedChanges(reviews) && plan(pr, changes, repo)
+  let failures = []
+  if (decision && pr.additions) {
+    try {
+      failures = await validate(changes, decision.registries)
+    } catch (error) {
+      console.error('无法完成收录校验', error)
+      failures = ['无法完整读取或核对已登记的来源，请维护者检查构建日志后重试。']
+    }
+  }
   const latest = api('')
   if (!same(pr, latest)) return retry
   const sha = pr.head.sha
   for (const item of previous) {
-    if (decision && item.commit_id === sha) continue
+    if (decision && !failures.length && item.commit_id === sha) continue
     api('/reviews/' + item.id + '/dismissals', 'PUT', { message: '收录表改动已变化，撤销旧的自动审批。' })
+  }
+  if (failures.length) {
+    const note = '<!-- aurabot-integrity:' + sha + ' -->'
+    const comments = '/issues/' + pr.number + '/comments'
+    const body = note + '\n本次投稿未通过完整性校验，已暂停自动合并。请修复后重新提交或联系维护者复查。\n\n' +
+      failures.map(line => '    ' + line.replace(/[\r\n]+/g, ' ').slice(0, 500)).join('\n')
+    if (!repo(comments, 'pages').some(c => c.user.login === 'github-actions[bot]' && c.body.includes(note)))
+      repo(comments, 'POST', { body })
+    throw Error('投稿完整性校验失败')
   }
   if (!decision) return '不符合自动合并条件，留给人工审核'
   if (pr.mergeable == null || latest.mergeable !== pr.mergeable) return retry
@@ -85,7 +106,7 @@ export function review(api, repo) {
       event: 'APPROVE',
       commit_id: sha,
       body: marker + '\n仅' + (pr.additions ? '新增' : '删除') + (pr.additions + pr.deletions) +
-        ' 条投稿者本人名下的镜像源。仅核对收录表，不审核外部代码。',
+        ' 条投稿者本人名下的镜像源。新增条目已通过完整性校验，未执行外部代码。',
     })
   }
   const checked = api('')
@@ -122,7 +143,7 @@ async function run(number) {
   for (let attempt = 0; attempt < 5; attempt++) {
     if (attempt) await delay(2000 * attempt)
     try {
-      const result = review(api, request)
+      const result = await review(api, request)
       if (result === retry) continue
       console.log('#' + number + ' ' + result)
       if (result === '已合并') appendFileSync(process.env.GITHUB_OUTPUT, 'merged=true\n')

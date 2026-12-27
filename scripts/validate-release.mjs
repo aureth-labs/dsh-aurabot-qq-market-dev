@@ -1,8 +1,10 @@
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { readFile, readdir } from 'node:fs/promises'
 import { join, relative, resolve, sep } from 'node:path'
 import Ajv2020 from 'ajv/dist/2020.js'
 import addFormats from 'ajv-formats'
+import { verifyManifest } from '../lib/artifacts.js'
 import { buildMarket } from '../lib/build.js'
 
 const readJson = async (path) => JSON.parse(await readFile(path, 'utf8'))
@@ -42,8 +44,9 @@ async function main() {
   const statePath = '.aurabot/versions.json'
   const versions = existsSync(statePath) ? await readJson(statePath) : {}
   const modules = existsSync('data/modules') ? 'data/modules' : 'modules'
+  const checkZips = packed && process.argv[3] === '--verify-zips'
   const files = packed
-    ? process.argv.slice(3)
+    ? process.argv.slice(checkZips ? 4 : 3)
     : (await readdir(modules, { withFileTypes: true }))
         .filter((entry) => entry.isDirectory() && !entry.name.startsWith('.'))
         .map((entry) => join(modules, entry.name, 'package.json'))
@@ -68,9 +71,25 @@ async function main() {
     if (packed || record?.version === pkg.version) sources.push({ url: resolve(file), owner })
   }
 
-  const { index, failures } = await buildMarket(sources)
+  const { index, failures, renamed } = await buildMarket(sources)
   const displayPath = (path) => relative(process.cwd(), path).split(sep).join('/')
   for (const failure of failures) diagnostic(displayPath(failure.source), failure.reason)
+  for (const item of renamed) diagnostic(item.from, '插件 ID 重复，请更换包名')
+  if (checkZips) {
+    for (const entry of index.entries) {
+      try {
+        const file = new URL(entry.artifact.url).pathname.split('/').pop()
+        const bytes = await readFile(join('dist', file))
+        if (bytes.length > 25 * 1024 * 1024) throw Error('发行包超过 25 MiB')
+        if (bytes.length !== entry.artifact.size ||
+            createHash('sha256').update(bytes).digest('hex') !== entry.artifact.sha256)
+          throw Error('ZIP 大小或 SHA-256 与发布记录不符')
+        await verifyManifest(bytes, entry)
+      } catch (error) {
+        diagnostic(displayPath(entry.source), error.message)
+      }
+    }
+  }
   if (!checkMarket(index)) {
     for (const error of checkMarket.errors) {
       const row = /^\/entries\/(\d+)/.exec(error.instancePath)

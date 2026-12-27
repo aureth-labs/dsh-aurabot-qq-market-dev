@@ -1,13 +1,12 @@
+import { transientFlag } from './network.js'
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createFileReader } from './github-file.js'
-import { asRawView, type Failure } from './build.js'
+import { fileIdentity } from './identity.js'
+import type { Failure } from './build.js'
 import { CATEGORIES, categoryOf } from './types.js'
 import type { MarketScript } from './types.js'
-
-const validId = (id: string) =>
-  /^[a-z][a-z0-9-]{1,39}$/.test(id) && !/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(id)
 
 const NAMED_APPLY_RE =
   /\bexport\s+(?:async\s+)?function\s+apply\b|\bexport\s+(?:const|let|var)\s+apply\b|\bexport\s*\{[^}]*\bapply\b[^}]*\}/
@@ -80,40 +79,11 @@ export async function buildScripts(
     if (!value || value.startsWith('#')) continue
     let source = registry + ':' + (index + 1)
     try {
-      const entry = /^["{]/.test(value) ? JSON.parse(value) : value
-      const input = typeof entry === 'string' ? entry : entry?.url
-      const url = new URL(input)
-      if (
-        url.protocol !== 'https:' ||
-        url.username ||
-        url.password ||
-        url.port ||
-        !['github.com', 'raw.githubusercontent.com'].includes(url.hostname)
-      ) {
-        throw Error('需要公开的 GitHub JavaScript 文件链接')
-      }
-      url.search = url.hash = ''
-      const raw = asRawView(url.href)
-      if (
-        !/^https:\/\/raw\.githubusercontent\.com\/[\w.-]+\/[\w.-]+\/[^/]+\/.+\.m?js$/i.test(raw)
-      ) {
-        throw Error('链接必须指向 .js 或 .mjs 文件')
-      }
-      source = raw.replace(
-        /^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\//,
-        'https://github.com/$1/$2/blob/',
-      )
-      const [, owner] = new URL(raw).pathname.split('/')
-      const rawName = decodeURIComponent(url.pathname.split('/').at(-1)!)
-      const ext = rawName.toLowerCase().endsWith('.mjs') ? '.mjs' : '.js'
-      const base = rawName.slice(0, -ext.length)
-      if (!base.trim() || /[\x00-\x1f/\\]/.test(base)) throw Error('文件名无效')
-      const slug = base.toLowerCase()
-      const id = typeof entry === 'object' && entry.id !== undefined ? entry.id : slug
-      if (typeof id !== 'string' || !validId(id) || scripts.some((item) => item.id === id)) {
-        throw Error('脚本 ID 无效或重复（须为小写字母开头、仅含小写字母/数字/-，2~40 字）')
-      }
+      const identity = fileIdentity(value, '脚本')
+      source = identity.source
+      const { id, raw, owner, ext } = identity
       if (urls.has(source)) throw Error('重复的脚本文件链接')
+      if (scripts.some(item => item.id === id)) throw Error('脚本 ID 无效或重复，请更换文件名或指定独立的 id')
       const { rawUrl, bytes, size } = await readSource(raw, '脚本')
       if (!bytes.length) throw Error('脚本文件为空')
       const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
@@ -170,7 +140,7 @@ export async function buildScripts(
     } catch (error) {
       const reason = '脚本索引第 ' + (index + 1) + ' 行：' + (error as Error).message
       if (!failures) throw Error(reason)
-      failures.push({ source, reason })
+      failures.push({ source, reason, kind: '脚本', ...transientFlag(error) })
     }
   }
   return scripts

@@ -55,14 +55,26 @@ export function eligible(pr, files) {
 }
 
 export function appendOnly(original, current, proposed, additions) {
-  if (!original.endsWith('\n') || !current.endsWith('\n') ||
-      proposed !== original + additions.join('\n') + '\n') return
+  if (![original, current, proposed].every(text => text.endsWith('\n'))) return
+  const added = new Set(additions)
   const before = original.slice(0, -1).split('\n')
-  const rows = current.split('\n')
+  const rows = proposed.slice(0, -1).split('\n')
+  // The PR may insert links anywhere but must leave all existing lines untouched.
+  if (added.size !== additions.length || rows.length !== before.length + added.size) return
   let index = 0
-  for (const row of rows) if (row === before[index]) index++
-  if (index !== before.length) return
-  const existing = new Set(rows)
-  if (additions.some(line => existing.has(line))) return
+  for (const row of rows) {
+    if (!added.delete(row) && before[index++] !== row) return
+  }
+  if (added.size || index !== before.length) return
+
+  // A previous Actions run may have sorted main while this PR was open.
+  // All original rows must still exist, including duplicates.
+  const counts = new Map()
+  for (const row of current.slice(0, -1).split('\n')) counts.set(row, (counts.get(row) ?? 0) + 1)
+  if (additions.some(line => counts.has(line))) return
+  for (const row of before) {
+    if (!counts.get(row)) return
+    counts.set(row, counts.get(row) - 1)
+  }
   return current + additions.join('\n') + '\n'
 }

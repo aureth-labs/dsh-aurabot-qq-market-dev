@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from 'react'
-import { Code2, ChevronDown, Tag, ArrowLeft, Download, CodeXml, Bot } from 'lucide-react'
+import { Code2, ChevronDown, Tag, ArrowLeft, Download, Bot } from 'lucide-react'
 import { Button, LinkButton, Surface } from './canvas.js'
 import type { LandingData } from '../landing.js'
 
@@ -165,10 +165,10 @@ export function Card({
     >
       <div className="info">
         <div className="card-body">
-          {!plugin && (
-            <div className={script ? 'thumbnail script' : 'thumbnail persona'} aria-hidden="true">
-              {script ? <CodeXml size={36} strokeWidth={1.7} /> : <Bot size={36} strokeWidth={1.7} />}
-              {persona?.referenceImages[0] && (
+          {persona && (
+            <div className="thumbnail persona" aria-hidden="true">
+              <Bot size={36} strokeWidth={1.7} />
+              {persona.referenceImages[0] && (
                 <img
                   src={persona.referenceImages[0]}
                   alt=""
@@ -202,16 +202,18 @@ export function Card({
             <p className="description ab-market-summary">{item.description || '暂无简介'}</p>
           </div>
         </div>
-        <div className="actions ab-market-actions">
-          <DownloadLink item={item} />
+        <div className={'actions ab-market-actions' + (plugin ? ' plugin-actions' : '')}>
+          {!plugin && <DownloadLink item={item} />}
           {'version' in item && item.version && (
             <span>
-              <Tag size={14} />v{item.version}
+              <Tag size={14} /><bdi>v{item.version}</bdi>
             </span>
           )}
           {persona && <a href={'#personas/' + item.id}>查看原文</a>}
           {item.updatedAt && (
-            <time dateTime={item.updatedAt}>最后更新于 {item.updatedAt.slice(0, 10)}</time>
+            <time dateTime={item.updatedAt} aria-label={'更新日期 ' + item.updatedAt.slice(0, 10)}>
+              {!plugin && '最后更新于 '}{item.updatedAt.slice(0, 10)}
+            </time>
           )}
           <a href={item.source} target="_blank" rel="noreferrer noopener">
             <Code2 size={16} />
@@ -224,7 +226,7 @@ export function Card({
             <ChevronDown size={14} />
           </summary>
           <div className="details-body">
-            {item.updatedAt && (
+            {!plugin && item.updatedAt && (
               <time dateTime={item.updatedAt}>最后更新于 {item.updatedAt.slice(0, 10)}</time>
             )}
             <div className="package">
@@ -253,7 +255,10 @@ export function Card({
                 )}
                 {plugin.requires?.length > 0 && <p>依赖服务　{plugin.requires.join('、')}</p>}
                 {plugin.minPluginVersion && <p>最低框架版本　{plugin.minPluginVersion}</p>}
-                {plugin.artifact.mirror && <a href={plugin.artifact.url}>从原仓库下载 ZIP</a>}
+                <div className="plugin-downloads">
+                  <DownloadLink item={plugin} />
+                  {plugin.artifact.mirror && <a href={plugin.artifact.url}>从原仓库下载 ZIP</a>}
+                </div>
               </>
             )}
             <div className="tags">

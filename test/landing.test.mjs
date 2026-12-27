@@ -164,6 +164,11 @@ test('三个市场共用作者筛选，支持脚本作者和人格来源仓库�
   )
   assert.match(html, /data-script-id="demo" data-owner="Alice" data-search="[^"]*互动/)
   assert.match(html, /data-owner="Bob" data-id="p"/)
+  const script = html.split('data-script-id="demo"')[1].split('</article>')[0]
+  const heading = script.split('class="actions ')[0]
+  assert.doesNotMatch(heading, /thumbnail|<svg|<img/)
+  assert.match(heading, /<h2>示例<\/h2>/)
+  assert.match(html.split('data-id="p"')[1].split('</article>')[0], /class="thumbnail persona"/)
   assert.deepEqual(
     [...html.matchAll(/src="https:\/\/avatars\.githubusercontent\.com\/([^?]+)\?s=64"/g)].map(
       (m) => m[1],
@@ -227,6 +232,7 @@ test('分类按插件去重，服务与分类同名时只统计一次，下载�
     kind: 'service',
     category: 'service',
     version: '1.2.0',
+    updatedAt: generatedAt,
     displayName: '语音',
     platforms: ['*'],
     capabilities: ['network'],
@@ -244,6 +250,20 @@ test('分类按插件去重，服务与分类同名时只统计一次，下载�
   })
   assert.equal(html.match(/data-category="social"/g)?.length, 1)
   assert.ok(html.includes('<span>互动服务</span><small>1</small>'))
-  assert.ok(html.includes('href="./artifacts/file.zip" download="voice-1.2.0.zip"'))
-  assert.ok(html.includes('href="' + entry.artifact.url + '"'))
+  const [footer, details] = html.split('class="actions ab-market-actions plugin-actions">')[1]
+    .split('</details>')[0].split('<details')
+  const labels = footer.replaceAll('<!-- -->', '').replace(/<[^>]*>/g, ' ').trim().split(/\s+/)
+  assert.deepEqual(labels, ['v1.2.0', '2026-11-30', '源码'])
+  assert.ok(footer.includes('href="' + entry.source + '"'))
+  assert.doesNotMatch(footer, /download/)
+  assert.match(details, /<summary[^>]*>详情/)
+  assert.ok(details.includes('href="./artifacts/file.zip" download="voice-1.2.0.zip"'))
+  assert.ok(details.includes('href="' + entry.artifact.url + '"'))
+
+  const direct = renderLanding({
+    index: { generatedAt, entries: [{ ...entry, artifact: { ...entry.artifact, mirror: undefined } }] },
+    failures: [], renamed: [],
+  }).split('<details class="access">')[1].split('</details>')[0]
+  assert.ok(direct.includes('href="' + entry.artifact.url + '" download="voice-1.2.0.zip"'))
+  assert.doesNotMatch(direct, /从原仓库下载 ZIP/)
 })

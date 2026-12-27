@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-27T08:25:22.387Z",
+  "generatedAt": "2026-12-27T08:55:21.765Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -101,6 +101,40 @@
         "mirror": "artifacts/32e8f025f452b6699d0c99ba8d7436c2b5bd1be953618ecc1639749eff74b1af.zip"
       },
       "source": "https://github.com/accomplish07zrh-eng/dsh-aurabot-vault/blob/main/modules/vault/package.json",
+      "verified": false
+    },
+    {
+      "id": "flash-walker/screen",
+      "owner": "flash-walker",
+      "name": "screen",
+      "packageName": "@flash-walker/screen",
+      "version": "0.2.0",
+      "updatedAt": "2026-12-27T08:55:21.765Z",
+      "displayName": "手机屏幕",
+      "description": "用 hdc 操作鸿蒙手机：命令开应用、点按滑、打字按键、看图看文字，还能自己挑应用去玩一阵、边看边记读到的内容再回来汇报",
+      "panel": "./dist/panel.js",
+      "category": "tool",
+      "capabilities": [
+        "filesystem",
+        "process"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "provides": [],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.62",
+      "api": 3,
+      "license": "MIT",
+      "author": "Flash-Walker",
+      "artifact": {
+        "url": "https://github.com/Flash-Walker/aurabot-screen/releases/download/v0.2.0/screen-0.2.0.zip",
+        "sha256": "5c8fe9f3b7034d4a0e15a0728898092d72f2549c0ac2691f2e9ae3ae9739bab6",
+        "size": 53267,
+        "mirror": "artifacts/5c8fe9f3b7034d4a0e15a0728898092d72f2549c0ac2691f2e9ae3ae9739bab6.zip"
+      },
+      "source": "https://github.com/Flash-Walker/aurabot-screen/blob/main/package.json",
       "verified": false
     },
     {
@@ -948,6 +982,43 @@
         "mirror": "artifacts/40c0f1510d386bd50d173045b87cb3c07d1b29db4ef5817195835b9200d38adc.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/webqq/package.json",
+      "verified": false
+    },
+    {
+      "id": "yihedd/xiaoai-music",
+      "owner": "yihedd",
+      "name": "xiaoai-music",
+      "packageName": "@yihedd/xiaoai-music",
+      "version": "0.18.0",
+      "updatedAt": "2026-12-27T08:55:21.765Z",
+      "displayName": "小爱音箱",
+      "description": "小爱音箱语音入口、家庭对话、曲库、歌单、批量生成与提醒。适用于 Windows。",
+      "panel": "./panel.js",
+      "category": "prompt",
+      "capabilities": [
+        "network",
+        "filesystem",
+        "process",
+        "plugin-config",
+        "plugin-internals"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "provides": [],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.67",
+      "api": 3,
+      "license": "MIT",
+      "author": "",
+      "artifact": {
+        "url": "https://github.com/YiheDD/aurabot-xiaoai-music/releases/download/yihedd-xiaoai-music-v0.18.0/yihedd-xiaoai-music-v0.18.0.zip",
+        "sha256": "505fbb4987d3d8cc29a2460f21ed27622d8cf15f9c1d6b682fe02c870ff481fd",
+        "size": 344345,
+        "mirror": "artifacts/505fbb4987d3d8cc29a2460f21ed27622d8cf15f9c1d6b682fe02c870ff481fd.zip"
+      },
+      "source": "https://github.com/YiheDD/aurabot-xiaoai-music/blob/main/modules/xiaoai-music/package.json",
       "verified": false
     }
   ],

@@ -1,7 +1,7 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-27T08:25:22.387Z
-- 收录成功：27
+- 生成时间：2026-12-27T08:55:21.765Z
+- 收录成功：29
 - 收录人格：2
 - 收录脚本：3
 - 跳过（清单或发行包无效）：0
@@ -14,6 +14,7 @@
 | accomplish07zrh-eng/mail | 1.1.0 | tool | 未审核 |
 | accomplish07zrh-eng/town-fish | 1.2.0 | social | 未审核 |
 | accomplish07zrh-eng/vault | 1.0.0 | tool | 未审核 |
+| flash-walker/screen | 0.2.0 | tool | 未审核 |
 | moblice/sheng-tai-yu-tang | 1.2.4 | tool | 未审核 |
 | qiyanyan2037-web/map-tools | 1.0.1 | tool | 未审核 |
 | shangxueink/autolike | 1.2.1 | social | 未审核 |
@@ -38,6 +39,7 @@
 | shangxueink/tts | 1.0.0 | social | 未审核 |
 | shangxueink/web-search | 2.0.7 | tool | 未审核 |
 | shangxueink/webqq | 2.0.2 | social | 未审核 |
+| yihedd/xiaoai-music | 0.18.0 | prompt | 未审核 |
 
 ## 已收录脚本
 

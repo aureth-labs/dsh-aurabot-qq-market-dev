@@ -1,8 +1,55 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { runInNewContext } from 'node:vm'
 import { renderLanding } from '../lib/landing.js'
 
 const generatedAt = '2026-11-30T16:00:00Z'
+
+test('独立市场内联四套 Canvas 配色、明暗选择器和无冲突的插图', () => {
+  const html = renderLanding({ index: { generatedAt, entries: [] }, failures: [], renamed: [] })
+  const markup = html.slice(html.indexOf('<body>'), html.indexOf('<script id="market-data"'))
+  for (const name of ['哦鲸鲸', '阿巴龙', '哈基米', '小克', '浅色', '深色', '跟随系统']) {
+    assert.ok(markup.includes(name))
+  }
+  for (const accent of ['ocean', 'mono', 'ink', 'coffee']) {
+    assert.ok(markup.includes('data-palette="' + accent + '"'))
+    for (const mode of ['light', 'dark']) {
+      assert.ok(html.includes('[data-scheme="default-' + mode + '"][data-accent=' + accent + ']'))
+    }
+  }
+  assert.match(html, /data-accent="ocean" data-mode="dark" data-scheme="default-dark"/)
+  assert.match(html, /@keyframes ab-palette-sweep/)
+  assert.match(markup, /role="radiogroup"/)
+  assert.equal(markup.match(/class="ab-canvas-motif"/g)?.length, 1)
+  assert.match(markup, /class="ab-edge-light"/)
+  const ids = [...markup.matchAll(/\sid="([^"]+)"/g)].map(match => match[1])
+  assert.ok(ids.length > 0)
+  assert.equal(ids.length, new Set(ids).size)
+  for (const [, id] of markup.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(id))
+})
+
+test('市场在首次渲染前恢复配色，嵌入页可跟随文档且允许浏览器禁用存储', () => {
+  const html = renderLanding({ index: { generatedAt, entries: [] }, failures: [], renamed: [] })
+  const boot = html.match(/<script>([\s\S]+?)<\/script>/)[1]
+  function startup(setting, search = '', dark = false, colorScheme = '') {
+    const dataset = { accent: 'ocean', mode: 'dark' }
+    runInNewContext(boot, {
+      frameElement: { style: { colorScheme } }, URLSearchParams, location: { search }, document: { documentElement: { dataset } },
+      matchMedia: () => ({ matches: dark }),
+      localStorage: { getItem() {
+        if (setting === undefined) throw Error('storage denied')
+        return setting
+      } },
+    })
+    return [dataset.accent, dataset.scheme, dataset.system !== undefined]
+  }
+  assert.deepEqual(startup(undefined), ['ocean', 'default-dark', false])
+  assert.deepEqual(startup(undefined, '?embed=1'), ['ocean', 'default-light', true])
+  assert.deepEqual(startup(null, '?embed=1', false, 'dark'), ['ocean', 'default-dark', true])
+  assert.deepEqual(startup('ink/system', '', true), ['ink', 'default-dark', true])
+  assert.deepEqual(startup('coffee/light', '?embed=1', true), ['coffee', 'default-light', false])
+  assert.deepEqual(startup('unknown/light'), ['ocean', 'default-dark', false])
+})
 
 test('插件市场将清单依赖映射到唯一的插件搜索入口，未收录或多义的链接保留说明', () => {
   const repo = 'https://github.com/author/collection'
@@ -18,7 +65,7 @@ test('插件市场将清单依赖映射到唯一的插件搜索入口，未收�
     repo, 'https://github.com/author/missing',
   ] }
   const html = renderLanding({ index: { generatedAt, entries: [consumer, provider] }, failures: [], renamed: [] })
-  const links = html.match(/<p class="requirements">([\s\S]*?)<\/p>/)?.[1] ?? ''
+  const links = html.match(/<p class="requirements ab-market-requirements">([\s\S]*?)<\/p>/)?.[1] ?? ''
   assert.match(links, /在插件市场中搜索 author\/browse">网上冲浪<\/button>/)
   assert.equal(links.match(/<button/g)?.length, 1)
   assert.match(links, /仓库包含多个插件，请指定 package.json/)

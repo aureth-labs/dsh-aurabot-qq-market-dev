@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowUp,
   ArrowUpRight,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
-  Moon,
-  Sun,
   Search,
   X,
 } from 'lucide-react'
 import type { LandingData } from '../landing.js'
+import { Artwork, ThemeSwitch, useMarketTheme } from './Artwork.js'
+import { Button, EmptyState, FieldControl, FlowNumber, LinkButton, SegmentedControl, Select, revealContent, useSegmentTrack } from './canvas.js'
 import { Card, Preview, searchText, type Item } from './Cards.js'
 
 const markets = ['plugins', 'scripts', 'personas'] as const
@@ -33,44 +33,15 @@ function matches(item: Item, words: string[]) {
 
 export function BrandIcon() {
   return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width="36"
-      height="36"
-      viewBox="0 0 36 36"
-      aria-hidden="true"
-    >
-      <rect width="36" height="36" rx="12" fill="#3e599c" />
-      <g fill="#fff" transform="translate(1 1) scale(.85)">
-        <rect x="10.3" y="11.2" width="7.4" height="17" rx="3.7" />
-        <rect x="22.3" y="11.2" width="7.4" height="17" rx="3.7" />
-      </g>
+    <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 40 40" fill="#0964e5" aria-hidden="true">
+      <path fillRule="evenodd" d=" M3 23C3 15.8 8.6 11.6 15.2 11.6C22.9 11.6 24.9 18.3 29.9 18.7 C29.9 16.7 29.6 15.5 28.1 14.8C24.6 13.3 23.1 10.4 23.2 7.5 Q23.2 6.4 24.3 6.6C27.6 7.1 29.5 8.6 30.5 10.7 C31.4 7.8 33.7 5.4 36.8 4.6Q38 4.3 38 5.6C38 10.1 36.4 13.3 32.9 15 C34.4 26.5 27.2 33.3 15.8 33.3Q14 33.3 12.3 33L6.1 35.9 Q4.6 36.6 4.9 34.9L6 30.1Q3 27.3 3 23Z M8.6 20a1.75 1.75 0 0 1 3.5 0v2.5a1.75 1.75 0 0 1-3.5 0Z M16 20a1.75 1.75 0 0 1 3.5 0v2.5a1.75 1.75 0 0 1-3.5 0Z M16 29.7Q25.4 29.7 29.2 22.1Q29.6 21.1 28.6 21.9Q23.7 26.4 16 28.7Q14.8 29.2 16 29.7Z" />
+      <path d="M12.8 2.4Q13.3 1.2 13.8 2.4Q14.6 4.7 17 5.3Q18.1 5.8 17 6.3Q14.6 7 13.8 9.2Q13.3 10.4 12.8 9.2Q12 7 9.6 6.3Q8.5 5.8 9.6 5.3Q12 4.7 12.8 2.4Z" />
     </svg>
   )
 }
 
-function ThemeSwitch() {
-  const [dark, setDark] = useState<boolean>()
-  useEffect(() => {
-    const system = window.matchMedia('(prefers-color-scheme: dark)')
-    const sync = () => setDark(system.matches)
-    sync()
-    system.addEventListener('change', sync)
-    return () => system.removeEventListener('change', sync)
-  }, [])
-  useEffect(() => {
-    if (dark !== undefined) document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-  }, [dark])
-  return (
-    <button
-      className="theme"
-      aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
-      onClick={() => setDark(!dark)}
-    >
-      {dark ? <Sun size={19} /> : <Moon size={19} />}
-    </button>
-  )
-}
+const tabs = markets.map(value => ({ value, label: labels[value] + '市场', controls: value }))
+const sortOptions = [{ value: 'recent', label: '最近更新' }, { value: 'default', label: '默认排序' }]
 
 function Catalog({
   data,
@@ -90,6 +61,11 @@ function Catalog({
   const [page, setPage] = useState(1)
   const input = useRef<HTMLInputElement>(null)
   const grid = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (!active) return
+    const enter = revealContent(grid.current, { distance: 9, scale: 1, duration: 320 })
+    return () => enter?.cancel()
+  }, [active, category, page, recent])
   const label = labels[market]
   const plugins = market === 'plugins'
   const items: Item[] = plugins ? data.cards : data[market]
@@ -110,6 +86,7 @@ function Catalog({
     { value: '', label: '全部', count: items.length },
     ...Array.from(categories, ([value, c]) => ({ value, ...c })),
   ]
+  const track = useSegmentTrack(category, active, filters.map(c => c.value).join('\n'))
   const words = [...terms, draft].join(' ').toLowerCase().trim().split(/\s+/)
   const results = items.filter(
     (item) =>
@@ -147,17 +124,18 @@ function Catalog({
     return () => window.removeEventListener('keydown', shortcut)
   }, [active])
   return (
-    <section id={market} hidden={mounted && !active} aria-label={label + '市场'}>
+    <section role="tabpanel" id={market} hidden={mounted && !active} aria-label={label + '市场'}>
       <div className="heading">
         <div className="intro">
           <h1>社区{label}</h1>
-          <span>共 {items.length} 项</span>
+          <span aria-live="polite">{results.length === items.length ? '共 ' : '找到 '}
+            {mounted ? <FlowNumber value={results.length} /> : items.length} 项</span>
         </div>
         <div className="toolbar">
-          <div className="search" role="search" onClick={() => input.current?.focus()}>
+          <div className="search ab-market-search" role="search" onClick={() => input.current?.focus()}>
             <Search size={17} />
             {terms.map((term, i) => (
-              <button
+              <Button variant="plain"
                 key={term}
                 aria-label={'移除 ' + term}
                 onClick={() =>
@@ -169,10 +147,10 @@ function Catalog({
               >
                 {term}
                 <X size={13} />
-              </button>
+              </Button>
             ))}
-            <input
-              ref={input}
+            <FieldControl
+              elementRef={input}
               type="text"
               inputMode="search"
               autoComplete="off"
@@ -195,50 +173,33 @@ function Catalog({
             />
 
             {(draft || terms.length > 0) && (
-              <button aria-label="清空搜索" onClick={() => search('', [])}>
+              <Button variant="plain" aria-label="清空搜索" onClick={() => search('', [])}>
                 <X size={16} />
-              </button>
+              </Button>
             )}
           </div>
-          {market !== 'personas' && <select
-            className="mobile-category"
-            aria-label="筛选分类"
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value)
-              setPage(1)
-            }}
-          >
-            {filters.map((c) => (
-              <option key={c.value} value={c.value}>
-                {c.value ? c.label : '全部分类'} ({c.count})
-              </option>
-            ))}
-          </select>}
-          <select
-              aria-label="排序"
-              value={recent ? 'recent' : 'default'}
-              onChange={(e) => {
-                setRecent(e.target.value === 'recent')
-                setPage(1)
-              }}
-            >
-              <option value="default">默认排序</option>
-              <option value="recent">最近更新</option>
-          </select>
-          <button
+          {market !== 'personas' && (
+            <div className="mobile-category">
+              <Select ariaLabel="筛选分类" value={category}
+                options={filters.map(c => ({ value: c.value, label: (c.value ? c.label : '全部分类') + ' (' + c.count + ')' }))}
+                onChange={value => { setCategory(value); setPage(1) }} />
+            </div>
+          )}
+          <Select ariaLabel="排序" value={recent ? 'recent' : 'default'} options={sortOptions}
+            onChange={value => { setRecent(value === 'recent'); setPage(1) }} />
+          <Button variant="plain"
             className="refresh"
             title="刷新市场"
             aria-label="刷新市场"
             onClick={() => window.location.reload()}
           >
             <RefreshCw size={17} strokeWidth={2.4} />
-          </button>
+          </Button>
         </div>
       </div>
-      {market !== 'personas' && <aside className="categories" aria-label="分类">
+      {market !== 'personas' && <aside ref={track} className="categories ab-market-filters" aria-label="分类" data-ui="segments" data-sliding>
         {filters.map((c) => (
-          <button
+          <Button variant="plain"
             key={c.value}
             data-category={c.value}
             aria-pressed={category === c.value}
@@ -250,14 +211,11 @@ function Catalog({
             }}
           >
             <span>{c.label}</span>
-            <small>{c.count}</small>
-          </button>
+            <small>{mounted ? <FlowNumber value={c.count} /> : c.count}</small>
+          </Button>
         ))}
       </aside>}
-      <div role="status" className="count">
-        {results.length !== items.length && '找到 ' + results.length + ' 项'}
-      </div>
-      <div className="grid" ref={grid} key={page}>
+      <div className="grid ab-market-grid" ref={grid} key={page}>
         {(mounted ? results.slice(start, start + data.pageSize) : results).map((item) => (
           <Card
             key={item.id}
@@ -271,42 +229,34 @@ function Catalog({
         ))}
       </div>
       {!results.length && (
-        <div className="empty">
-          {items.length ? (
-            <>
-              <p>没有符合条件的{label}</p>
-              <button onClick={clear}>清空筛选</button>
-            </>
-          ) : (
-            '暂无' + label + '投稿'
-          )}
-        </div>
+        <EmptyState title={items.length ? '没有符合条件的' + label : '暂无' + label + '投稿'}
+          action={items.length ? <Button onClick={clear}>清空筛选</Button> : null} />
       )}
       {pages > 1 && (
-        <nav className="pager" aria-label="翻页">
-          <button disabled={page === 1} onClick={() => changePage(page - 1)} aria-label="上一页">
+        <nav className="pager ab-market-pager" aria-label="翻页">
+          <Button variant="plain" disabled={page === 1} onClick={() => changePage(page - 1)} aria-label="上一页">
             <ChevronLeft />
-          </button>
+          </Button>
           {Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
             n === 1 || n === pages || Math.abs(n - page) <= 1 ? (
-              <button
+              <Button variant="plain"
                 key={n}
                 aria-current={page === n ? 'page' : undefined}
                 onClick={() => changePage(n)}
               >
                 {n}
-              </button>
+              </Button>
             ) : Math.abs(n - page) === 2 ? (
               <span key={n}>…</span>
             ) : null,
           )}
-          <button
+          <Button variant="plain"
             disabled={page === pages}
             onClick={() => changePage(page + 1)}
             aria-label="下一页"
           >
             <ChevronRight />
-          </button>
+          </Button>
         </nav>
       )}
     </section>
@@ -393,14 +343,18 @@ function BackToTop() {
     }
   }, [])
   return progress ? (
-    <button className="top" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>
+    <Button variant="plain" className="top" aria-label="回到顶部" onClick={() => window.scrollTo(0, 0)}>
       <ArrowUp size={16} />
-      {progress}%
-    </button>
+      <FlowNumber value={progress + '%'} />
+    </Button>
   ) : null
 }
 
+const CatalogPanel = memo(Catalog)
+const Footer = memo(Report)
+
 export function App({ data }: { data: LandingData }) {
+  const appearance = useMarketTheme()
   const [hash, setHash] = useState<string>()
   useEffect(() => {
     function navigate() {
@@ -409,13 +363,18 @@ export function App({ data }: { data: LandingData }) {
     }
     navigate()
     window.addEventListener('hashchange', navigate)
-    return () => window.removeEventListener('hashchange', navigate)
+    window.addEventListener('popstate', navigate)
+    return () => {
+      window.removeEventListener('hashchange', navigate)
+      window.removeEventListener('popstate', navigate)
+    }
   }, [])
   const [, name, id] = /^#(plugins|scripts|personas)(?:\/(.+))?$/.exec(hash ?? '') ?? []
   const market = name ?? 'plugins'
   const detail = market === 'personas' && data.personas.find((p) => p.id === id)
   return (
     <>
+      <Artwork theme={appearance.theme} />
       <header>
         <div className="bar">
           <a href="#plugins" className="brand">
@@ -423,30 +382,33 @@ export function App({ data }: { data: LandingData }) {
             AuraBot <small>Market</small>
           </a>
           <nav aria-label="市场切换">
-            {markets.map((m) => (
-              <a key={m} href={'#' + m} aria-current={market === m ? 'page' : undefined}>
-                {labels[m] + '市场'}
-              </a>
-            ))}
+            {hash === undefined ? tabs.map(tab => (
+              <a key={tab.value} href={'#' + tab.value}>{tab.label}</a>
+            )) : <SegmentedControl kind="tabs" fullWidth options={tabs} value={market}
+              aria-label="市场切换" onChange={value => {
+                history.pushState(null, '', '#' + value)
+                setHash('#' + value)
+                window.scrollTo({ top: 0, behavior: 'instant' })
+              }} />}
           </nav>
           <div className="links">
-            <a
+            <LinkButton
               className="submit"
               href={docs + 'dev/market-publish'}
               target="_blank"
               rel="noreferrer"
             >
               投稿指南
-            </a>
-            <ThemeSwitch />
+            </LinkButton>
+            <ThemeSwitch {...appearance} />
           </div>
         </div>
       </header>
-      <div className="wrap">
+      <div className="wrap" id="aurabot-content">
         {detail && <Preview key={detail.id} item={detail} />}
-        <main hidden={!!detail}>
+        <main className="ab-view ab-market" hidden={!!detail}>
           {markets.map((m) => (
-            <Catalog
+            <CatalogPanel
               key={m}
               data={data}
               market={m}
@@ -455,7 +417,7 @@ export function App({ data }: { data: LandingData }) {
             />
           ))}
         </main>
-        <Report data={data} />
+        <Footer data={data} />
       </div>
       <BackToTop />
     </>

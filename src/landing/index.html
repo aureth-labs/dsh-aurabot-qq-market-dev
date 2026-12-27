@@ -1,11 +1,30 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" class="ab-root" data-accent="ocean" data-mode="dark" data-scheme="default-dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>AuraBot 插件市场</title>
   <link rel="icon" href="data:image/svg+xml,{{icon}}">
+  <script>
+    const root = document.documentElement
+    let setting = ''
+    try { setting = localStorage.getItem('aurabot.market.theme') || '' } catch {}
+    const theme = /^(ocean|mono|ink|coffee)\/(light|dark|system)$/.exec(setting)
+    const embedded = new URLSearchParams(location.search).get('embed') === '1'
+    const marketFrame = embedded ? globalThis.frameElement : null
+    function marketSystemMode() {
+      const host = marketFrame?.style.colorScheme
+      if (host === 'light' || host === 'dark') return host
+      return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    }
+    if (theme) root.dataset.accent = theme[1]
+    if (theme?.[2] === 'system' || (!theme && embedded)) {
+      root.dataset.system = ''
+      root.dataset.mode = marketSystemMode()
+    } else if (theme) root.dataset.mode = theme[2]
+    root.dataset.scheme = 'default-' + root.dataset.mode
+  </script>
   <style>{{style}}</style>
 </head>
 <body>

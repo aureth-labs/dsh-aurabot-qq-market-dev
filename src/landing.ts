@@ -45,7 +45,7 @@ function formatTime(iso: string, timeZone: string = TIME_ZONE): string {
 
 const asset = (name: string) => readFileSync(new URL('./landing/' + name, import.meta.url), 'utf8')
 const template = asset('index.html')
-const style = asset('market.css')
+const style = [asset('market.css'), asset('market-details.css'), asset('console.css'), asset('canvas.css')].join('\n')
 const script = asset('market.js')
 
 const CAPABILITY_LABEL: Record<string, string> = {

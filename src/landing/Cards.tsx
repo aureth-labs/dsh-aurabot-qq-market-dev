@@ -1,5 +1,6 @@
 import { useEffect, useState, type MouseEvent } from 'react'
 import { Code2, ChevronDown, Tag, ArrowLeft, Download, CodeXml, Bot } from 'lucide-react'
+import { Button, LinkButton, Surface } from './canvas.js'
 import type { LandingData } from '../landing.js'
 
 type Persona = LandingData['personas'][number]
@@ -73,7 +74,7 @@ function DownloadLink({ item }: { item: Item }) {
     }
   }
   return (
-    <a
+    <LinkButton
       className="download"
       href={props.href}
       download={props.download}
@@ -82,7 +83,7 @@ function DownloadLink({ item }: { item: Item }) {
     >
       <Download size={14} />
       {busy ? '校验中' : props.label}
-    </a>
+    </LinkButton>
   )
 }
 
@@ -117,7 +118,7 @@ export function Preview({ item }: { item: Persona }) {
     return () => controller.abort()
   }, [item])
   return (
-    <main className="preview">
+    <main className="preview ab-view window-card">
       <a href="#personas">
         <ArrowLeft size={16} />
         返回人格市场
@@ -152,8 +153,8 @@ export function Card({
       ? item.tags
       : []
   return (
-    <article
-      className="card"
+    <Surface as="article"
+      className="card ab-card"
       data-services={plugin?.provides?.length ? plugin.provides.join(' ') + ' ' : undefined}
       data-categories={'categoryKeys' in item ? item.categoryKeys.join(' ') + ' ' : undefined}
       data-script-id={script?.id}
@@ -162,42 +163,46 @@ export function Card({
       data-search={persona ? undefined : searchText(item)}
       data-persona={persona ? searchText(item) : undefined}
     >
-      {!plugin && (
-        <div className={script ? 'thumbnail script' : 'thumbnail persona'} aria-hidden="true">
-          {script ? <CodeXml size={36} strokeWidth={1.7} /> : <Bot size={36} strokeWidth={1.7} />}
-          {persona?.referenceImages[0] && (
-            <img
-              src={persona.referenceImages[0]}
-              alt=""
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={(event) => (event.currentTarget.hidden = true)}
-            />
-          )}
-        </div>
-      )}
       <div className="info">
-        <div className="byline">
-          <h2>
-            {persona ? (
-              <a href={'#personas/' + item.id}>{item.name}</a>
-            ) : (
-              (plugin?.displayName ?? item.name)
-            )}
-          </h2>
-          {item.login && (
-            <button
-              className="owner"
-              title={'筛选作者 ' + item.login}
-              aria-label={'筛选作者 ' + item.login}
-              onClick={() => filter('author:' + item.login)}
-            >
-              @{item.login}
-            </button>
+        <div className="card-body">
+          {!plugin && (
+            <div className={script ? 'thumbnail script' : 'thumbnail persona'} aria-hidden="true">
+              {script ? <CodeXml size={36} strokeWidth={1.7} /> : <Bot size={36} strokeWidth={1.7} />}
+              {persona?.referenceImages[0] && (
+                <img
+                  src={persona.referenceImages[0]}
+                  alt=""
+                  loading="lazy"
+                  referrerPolicy="no-referrer"
+                  onError={(event) => (event.currentTarget.hidden = true)}
+                />
+              )}
+            </div>
           )}
+          <div className="copy">
+            <div className="byline ab-market-byline">
+              <h2>
+                {persona ? (
+                  <a href={'#personas/' + item.id}>{item.name}</a>
+                ) : (
+                  (plugin?.displayName ?? item.name)
+                )}
+              </h2>
+              {item.login && (
+                <Button variant="plain"
+                  className="owner ab-market-author"
+                  title={'筛选作者 ' + item.login}
+                  aria-label={'筛选作者 ' + item.login}
+                  onClick={() => filter('author:' + item.login)}
+                >
+                  @{item.login}
+                </Button>
+              )}
+            </div>
+            <p className="description ab-market-summary">{item.description || '暂无简介'}</p>
+          </div>
         </div>
-        <p className="description">{item.description || '暂无简介'}</p>
-        <div className="actions">
+        <div className="actions ab-market-actions">
           <DownloadLink item={item} />
           {'version' in item && item.version && (
             <span>
@@ -219,6 +224,9 @@ export function Card({
             <ChevronDown size={14} />
           </summary>
           <div className="details-body">
+            {item.updatedAt && (
+              <time dateTime={item.updatedAt}>最后更新于 {item.updatedAt.slice(0, 10)}</time>
+            )}
             <div className="package">
               {item.login && (
                 <img
@@ -236,11 +244,11 @@ export function Card({
               <>
                 <p>权限　{plugin.permissions || '无需额外权限'}</p>
                 {plugin.dependencies?.length > 0 && (
-                  <p className="requirements">需先安装{plugin.dependencies.map(dep => (
+                  <p className="requirements ab-market-requirements">需先安装{plugin.dependencies.map(dep => (
                     dep.problem ? <span key={dep.id}>{dep.name} · {dep.problem}</span> :
-                      <button type="button" key={dep.id} title={'在插件市场中搜索 ' + dep.id} onClick={() => filter(dep.id)}>
+                      <Button variant="plain" type="button" key={dep.id} title={'在插件市场中搜索 ' + dep.id} onClick={() => filter(dep.id)}>
                         {dep.name}
-                      </button>
+                      </Button>
                   ))}</p>
                 )}
                 {plugin.requires?.length > 0 && <p>依赖服务　{plugin.requires.join('、')}</p>}
@@ -258,6 +266,6 @@ export function Card({
           </div>
         </details>
       </div>
-    </article>
+    </Surface>
   )
 }

@@ -9,6 +9,7 @@
     "node": ">=22.2"
   },
   "scripts": {
+    "sync:canvas": "node scripts/sync-canvas.mjs",
     "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
     "check": "tsc -p tsconfig.json --noEmit",
     "market": "node lib/index.js build",
@@ -26,6 +27,7 @@
     "typescript": "^5.6.3"
   },
   "dependencies": {
+    "@number-flow/react": "0.6.2",
     "lucide-react": "^1.94.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

@@ -1,0 +1,252 @@
+[data-scheme] {
+  --hair: color-mix(in srgb,var(--ink) var(--hair-opacity),transparent);
+  --hair2: color-mix(in srgb,var(--ink) var(--hair2-opacity),transparent);
+  --acc-soft: color-mix(in srgb,var(--acc) 16%,transparent);
+}
+
+[data-scheme="default-light"][data-accent=ocean] {
+  --canvas: #FDFDFE;
+  --panel: #F5F8FD;
+  --surface: #F7F9FE;
+  --sunk: #EFF4FD;
+  --ink: #090B10;
+  --sub: #39455A;
+  --dim: #566176;
+  --acc: #0759C6;
+  --acc-fill: #0964E5;
+  --acc-ink: #FFFFFF;
+  --acc-wash: #CEDFFF;
+  --eye: #1167E7;
+  --hair: #DDE7FA;
+  --hair2: #C8D9F5;
+  --mode-fill: #0964E5;
+  --mode-on: #FFFFFF;
+  --brand-fill: #0964E5;
+  --brand-on: #FFFFFF;
+  --track: #C4D2EA;
+}
+
+[data-scheme="default-dark"][data-accent=ocean] {
+  --canvas: #111620;
+  --panel: #161C26;
+  --surface: #191F29;
+  --sunk: #111722;
+  --ink: #F7F9FF;
+  --sub: #CCD5E6;
+  --dim: #9EADC5;
+  --acc: #94BAFF;
+  --acc-fill: #145CF0;
+  --acc-ink: #FFFFFF;
+  --acc-wash: #243B69;
+  --eye: #7DA9FE;
+  --hair: #343F50;
+  --hair2: #434E60;
+  --mode-fill: #145CF0;
+  --mode-on: #FFFFFF;
+  --brand-fill: #145CF0;
+  --brand-on: #FFFFFF;
+  --track: #414C60;
+}
+
+[data-scheme="default-light"][data-accent=mono] {
+  --canvas: #FAFAFC;
+  --panel: #FDFCFE;
+  --surface: #FAFAFC;
+  --sunk: #EFEFF2;
+  --ink: #121213;
+  --sub: #38383C;
+  --dim: #5B5B62;
+  --acc: #161619;
+  --acc-fill: #121213;
+  --acc-ink: #FFFFFF;
+  --acc-wash: #ECECEE;
+  --eye: #36363A;
+  --hair: #E3E3E7;
+  --hair2: #D7D7DD;
+  --mode-fill: #121213;
+  --mode-on: #FFFFFF;
+  --brand-fill: #EDEDEE;
+  --brand-on: #121213;
+  --track: #D1D1D6;
+}
+
+[data-scheme="default-dark"][data-accent=mono] {
+  --canvas: #0E0E10;
+  --panel: #131314;
+  --surface: #1A1A1B;
+  --sunk: #101012;
+  --ink: #F6F6F6;
+  --sub: #D9D9DB;
+  --dim: #BABABC;
+  --acc: #F6F6F6;
+  --acc-fill: #F6F6F6;
+  --acc-ink: #141414;
+  --acc-wash: #353536;
+  --eye: #D6D6D6;
+  --hair: #38383C;
+  --hair2: #47474A;
+  --mode-fill: #F6F6F6;
+  --mode-on: #121213;
+  --brand-fill: #262626;
+  --brand-on: #BDBDBD;
+  --track: #4A4A4F;
+}
+
+[data-scheme="default-light"][data-accent=ink] {
+  --canvas: #EFEDFD;
+  --panel: #F0EEFE;
+  --surface: #F1EFFE;
+  --sunk: #E4E5F9;
+  --ink: #070B42;
+  --sub: #303857;
+  --dim: #515A78;
+  --acc: #104FC8;
+  --acc-fill: #1459EB;
+  --acc-ink: #FFFFFF;
+  --acc-wash: #D0DCFF;
+  --eye: #3166E9;
+  --hair: #D9DAF5;
+  --hair2: #C5CBF4;
+  --mode-fill: #1760FE;
+  --mode-on: #FFFFFF;
+  --brand-fill: #CED6FF;
+  --brand-on: #1760FE;
+  --track: #C9CBE8;
+}
+
+[data-scheme="default-dark"][data-accent=ink] {
+  --canvas: #13151A;
+  --panel: #13151A;
+  --surface: #1D1F24;
+  --sunk: #14161A;
+  --ink: #F8F9FF;
+  --sub: #D0D5E2;
+  --dim: #B2B9CC;
+  --acc: #9BBEFF;
+  --acc-fill: #86B1FD;
+  --acc-ink: #0A1427;
+  --acc-wash: #48536B;
+  --eye: #AFC4FF;
+  --hair: #3B3E47;
+  --hair2: #4B505A;
+  --mode-fill: #86B1FD;
+  --mode-on: #0B1224;
+  --brand-fill: #34405E;
+  --brand-on: #668AFA;
+  --track: #4D525B;
+}
+
+[data-scheme="default-light"][data-accent=coffee] {
+  --canvas: #FBF5ED;
+  --panel: #F6EBE0;
+  --surface: #FDF8F3;
+  --sunk: #F6EBE0;
+  --ink: #34190E;
+  --sub: #56382C;
+  --dim: #755B4D;
+  --acc: #904124;
+  --acc-fill: #A14B2B;
+  --acc-ink: #FFFFFF;
+  --acc-wash: #F1CFB6;
+  --eye: #B86341;
+  --hair: #E6D8CD;
+  --hair2: #DFCDBC;
+  --mode-fill: #D67753;
+  --mode-on: #FFFFFF;
+  --brand-fill: #D67753;
+  --brand-on: #FFFFFF;
+  --track: #E4D4C6;
+  --ok: #246954;
+  --ok-bg: #DFEDE3;
+  --warn: #8F5009;
+  --warn-bg: #FFEBD1;
+  --err: #AC3048;
+  --err-bg: #FCE4E4;
+  --off: #695955;
+  --off-bg: #EDE5DE;
+}
+
+[data-scheme="default-dark"][data-accent=coffee] {
+  --canvas: #1C1412;
+  --panel: #261C18;
+  --surface: #261C18;
+  --sunk: #19110E;
+  --ink: #FFF5E8;
+  --sub: #E4CFC0;
+  --dim: #C4AC9E;
+  --acc: #F49C79;
+  --acc-fill: #E08D69;
+  --acc-ink: #29140C;
+  --acc-wash: #5D3929;
+  --eye: #F0A987;
+  --hair: #513F36;
+  --hair2: #655044;
+  --mode-fill: #C77351;
+  --mode-on: #1C100B;
+  --brand-fill: #583526;
+  --brand-on: #E48969;
+  --track: #644C40;
+}
+
+.ab-root[data-scheme] {
+  --ab-bg: var(--canvas);
+  --ab-canvas: var(--canvas);
+  --ab-card: var(--surface);
+  --ab-card-2: var(--sunk);
+  --ab-rail: var(--panel);
+  --ab-ink: var(--ink);
+  --ab-text: var(--ink);
+  --ab-sub: var(--sub);
+  --ab-dim: var(--dim);
+  --ab-deep: var(--acc);
+  --ab-sea: var(--acc);
+  --ab-sky: var(--eye);
+  --ab-foam: var(--acc-soft);
+  --ab-foam-2: var(--acc-wash);
+  --ab-accent-wash: var(--acc-wash);
+  --ab-hair: var(--hair);
+  --ab-hair-2: var(--hair2);
+  --ab-line: var(--hair);
+  --ab-line-2: var(--hair2);
+  --ab-ok: var(--ok);
+  --ab-warn: var(--warn);
+  --ab-err: var(--err);
+}
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  .ab-root select:not([multiple]):is(:not([size]),[size="0"],[size="1"]) {
+    appearance: base-select;
+    &::picker(select) {
+      appearance: base-select;
+      box-sizing: border-box;
+      min-inline-size: min(anchor-size(width), calc(100vw - 16px));
+      max-inline-size: calc(100vw - 16px);
+      max-block-size: min(320px, 50dvh);
+      overflow: auto;
+      margin-block: 4px;
+      padding: 5px;
+      border: 1px solid var(--ab-line-2);
+      border-radius: 12px;
+      background: var(--ab-card);
+      color: var(--ab-ink);
+      box-shadow: 0 12px 32px rgb(0 0 0 / 16%);
+      font: inherit;
+    }
+    &::picker-icon { color: var(--ab-dim); }
+    &:open::picker-icon { transform: rotate(180deg); }
+    & option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 36px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      overflow-wrap: anywhere;
+      white-space: normal;
+      cursor: pointer;
+    }
+    & option::checkmark { color: var(--ab-sea); width: 14px; }
+    & option:enabled:is(:hover,:focus-visible) { background: var(--ab-foam-2); }
+    & option:checked { background: var(--ab-foam); color: var(--ab-deep); font-weight: 560; }
+    & option:disabled { opacity: .55; cursor: not-allowed; }
+  }
+}

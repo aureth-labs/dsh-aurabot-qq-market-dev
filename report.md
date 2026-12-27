@@ -1,20 +1,20 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-27T14:14:42.799Z
+- 生成时间：2026-12-27T16:20:05.590Z
 - 收录成功：30
 - 收录人格：2
 - 收录脚本：3
-- 跳过（清单或发行包无效）：4
+- 跳过：4
 - 重命名（id 冲突）：0
 
 ## 跳过
 
-| 来源 | id | 原因 |
-| --- | --- | --- |
-| https://github.com/Wilidy/aurabot-v2-plugins/blob/feat/event-calendar/modules/event-calendar/package.json |  | versions.json 缺少 @wilidy/event-calendar@1.0.4 的发布记录 |
-| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/family-tasks/package.json | wilidy/family-tasks | 无法下载发行包，HTTP 404 |
-| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-converter/package.json | wilidy/memory-converter | 无法下载发行包，HTTP 404 |
-| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-grade/package.json | wilidy/memory-grade | 无法下载发行包，HTTP 404 |
+| 来源 | id | 原因 | 建议 |
+| --- | --- | --- | --- |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/feat/event-calendar/modules/event-calendar/package.json |  | versions.json 缺少 @wilidy/event-calendar@1.0.4 的发布记录 | 在收录链接所在分支发布同名同版本的 ZIP，并将记录写入 .aurabot/versions.json。 |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/family-tasks/package.json | wilidy/family-tasks | 无法下载发行包， HTTP 404 | 检查 Release 是否已公开，并确认 artifact.url 的标签和附件名与实际 ZIP 一致。 |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-converter/package.json | wilidy/memory-converter | 无法下载发行包， HTTP 404 | 检查 Release 是否已公开，并确认 artifact.url 的标签和附件名与实际 ZIP 一致。 |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-grade/package.json | wilidy/memory-grade | 无法下载发行包， HTTP 404 | 检查 Release 是否已公开，并确认 artifact.url 的标签和附件名与实际 ZIP 一致。 |
 
 ## 已收录
 

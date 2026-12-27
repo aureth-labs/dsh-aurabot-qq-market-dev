@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-27T14:14:42.799Z",
+  "generatedAt": "2026-12-27T16:20:05.590Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -1058,28 +1058,6 @@
   ],
   "personas": [
     {
-      "id": "xiaohui",
-      "name": "小绘精灵",
-      "description": "《卡拉彼丘》的星绘，群里叫小绘。嘴上软，偶尔蔫坏。你说退坑她不劝，等你晚上喊四缺一，她就把你中午那条翻出来了。",
-      "tags": [
-        "卡拉彼丘",
-        "星绘",
-        "游戏群友",
-        "接梗",
-        "反串",
-        "嘴硬心软"
-      ],
-      "referenceImages": [
-        "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/xiaohui/xiaohuicard1.png",
-        "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/xiaohui/xiaohuicard2.png"
-      ],
-      "size": 15651,
-      "sha256": "af1450fa53ad330956c92818a680e1cb19b4d0c5b32f7e4b666e9fef73b4ab26",
-      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/xiaohui/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/7c6a6d64ace9ffb972084e6126fbfd360c3bb4d2/data/personas/xiaohui/xiaohui.md",
-      "updatedAt": "2026-12-26T20:38:07.100Z"
-    },
-    {
       "id": "alice",
       "name": "爱丽丝",
       "description": "《蔚蓝档案》千年科技学院游戏开发部的天童爱丽丝。自称勇者、常蹦出“邦邦邦邦”游戏台词的纯真少女，最喜欢和 Sensei 一起去冒险。",
@@ -1095,11 +1073,35 @@
         "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/alice/104652_2.jpg",
         "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/alice/104652_3.jpg"
       ],
+      "characterCount": 5653,
       "size": 16655,
       "sha256": "4beb138a560fe723bd971299455bf89d245d54dce01e4c5157203f6c088a1333",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/alice/alice.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/7c6a6d64ace9ffb972084e6126fbfd360c3bb4d2/data/personas/alice/alice.md",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/personas/alice/alice.md",
       "updatedAt": "2026-12-26T17:37:29.996Z"
+    },
+    {
+      "id": "xiaohui",
+      "name": "小绘精灵",
+      "description": "《卡拉彼丘》的星绘，群里叫小绘。嘴上软，偶尔蔫坏。你说退坑她不劝，等你晚上喊四缺一，她就把你中午那条翻出来了。",
+      "tags": [
+        "卡拉彼丘",
+        "星绘",
+        "游戏群友",
+        "接梗",
+        "反串",
+        "嘴硬心软"
+      ],
+      "referenceImages": [
+        "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/xiaohui/xiaohuicard1.png",
+        "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/xiaohui/xiaohuicard2.png"
+      ],
+      "characterCount": 4871,
+      "size": 15651,
+      "sha256": "af1450fa53ad330956c92818a680e1cb19b4d0c5b32f7e4b666e9fef73b4ab26",
+      "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/xiaohui/xiaohui.md",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/personas/xiaohui/xiaohui.md",
+      "updatedAt": "2026-12-26T20:38:07.100Z"
     }
   ],
   "scripts": [
@@ -1116,7 +1118,7 @@
         "实用工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/bv-parse.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/7c6a6d64ace9ffb972084e6126fbfd360c3bb4d2/data/scripts/bv-parse.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/scripts/bv-parse.js",
       "mirror": "artifacts/4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99.js",
       "size": 11022,
       "sha256": "4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99",
@@ -1134,7 +1136,7 @@
         "基础工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/ping.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/7c6a6d64ace9ffb972084e6126fbfd360c3bb4d2/data/scripts/ping.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/scripts/ping.js",
       "mirror": "artifacts/ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600.js",
       "size": 721,
       "sha256": "ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600",
@@ -1152,7 +1154,7 @@
         "效率工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/remind.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/7c6a6d64ace9ffb972084e6126fbfd360c3bb4d2/data/scripts/remind.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/scripts/remind.js",
       "mirror": "artifacts/97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299.js",
       "size": 1394,
       "sha256": "97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299",

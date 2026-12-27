@@ -8,6 +8,8 @@ export function useSegmentTrack(value: string, enabled: boolean, key: string): R
 export const FlowNumber: ComponentType<{ value: string | number }>
 export const presets: { name: string; accent: string }[]
 export const modes: Choice[]
+export function listenForButtonHints(root: HTMLElement): (() => void) | undefined
+export const BrandMark: ComponentType<{ brand: { icon: string; dark: boolean } }>
 export const CanvasArtwork: ComponentType<{ accent: string; dark: boolean }>
 export const PointerLight: ComponentType
 export const PaletteTile: ComponentType<{

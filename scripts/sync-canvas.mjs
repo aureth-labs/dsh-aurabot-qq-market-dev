@@ -17,6 +17,7 @@ function part(path, start, end) {
 
 const files = new Map()
 for (const path of [
+  'core/ui/BrandMark.tsx', 'core/ui/brand-motion.ts', 'core/ui/button-hints.ts', 'core/ui/page-surfaces.ts',
   'core/ui/Select.tsx', 'core/ui/CanvasArtwork.tsx', 'core/ui/artwork-motion.ts', 'core/ui/interaction.ts',
   'core/ui/PointerLight.tsx', 'core/ui/pointer-light.ts', 'core/ui/panel-motion.ts',
   'tabs/appearance/use-palette-transition.ts',
@@ -45,6 +46,8 @@ const empty = dialog.indexOf(':where(.ab-root) .ui-est {')
 if (empty < 0) throw Error('缺少空状态样式')
 const theme = [
   dialog.slice(empty),
+  read('client/core/ui/button-hints.css'),
+  part('core/ui/brand-mark.css', '.ab-root .ab-brand-mark {', '.ab-root[data-scheme][data-theme-mark]'),
   part('core/ui/canvas-navigation.css', '.ab-root[data-scheme] [data-ui="segments"][data-sliding] {', '.ab-root[data-scheme] .ab-switch:after'),
   part('core/ui/canvas-reveal.css', '.ab-root .window-card {', '.ab-root .window-button {'),
   part('core/ui/base-styles.css', '.ab-sel {position: relative', '.ab-choices {'),

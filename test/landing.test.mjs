@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { runInNewContext } from 'node:vm'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { BrandMark } from '../lib/landing/canvas.js'
 import { renderLanding } from '../lib/landing.js'
 
 const generatedAt = '2026-11-30T16:00:00Z'
@@ -19,6 +22,8 @@ test('独立市场内联四套 Canvas 配色、明暗选择器和无冲突的插
   }
   assert.match(html, /data-accent="ocean" data-mode="dark" data-scheme="default-dark"/)
   assert.match(html, /@keyframes ab-palette-sweep/)
+  assert.match(markup, /class="brand"><span class="market-mark"><span class="ab-brand-mark"/)
+  assert.doesNotMatch(html, /\.brand svg\s*\{[^}]*fill:/)
   assert.match(markup, /role="radiogroup"/)
   assert.equal(markup.match(/class="ab-canvas-motif"/g)?.length, 1)
   assert.match(markup, /class="ab-edge-light"/)
@@ -26,6 +31,22 @@ test('独立市场内联四套 Canvas 配色、明暗选择器和无冲突的插
   assert.ok(ids.length > 0)
   assert.equal(ids.length, new Set(ids).size)
   for (const [, id] of markup.matchAll(/url\(#([^)]+)\)/g)) assert.ok(ids.includes(id))
+})
+
+test('左上角沿用控制台四种图形和对应的深浅颜色', () => {
+  const shapes = new Set()
+  for (const [icon, light, dark] of [
+    ['ocean', '#0964e5', '#74a6ff'], ['mono', '#121213', '#f6f6f6'],
+    ['ink', '#09b5b6', '#61e4d8'], ['coffee', '#ce613b', '#f29169'],
+  ]) {
+    const render = dark => renderToStaticMarkup(createElement(BrandMark, { brand: { icon, dark } }))
+    const day = render(false), night = render(true)
+    assert.ok(day.includes(light) && night.includes(dark))
+    const path = svg => svg.match(/<path[^>]* d="([^"]+)"/)[1]
+    assert.equal(path(day), path(night))
+    shapes.add(path(day))
+  }
+  assert.equal(shapes.size, 4)
 })
 
 test('市场在首次渲染前恢复配色，嵌入页可跟随文档且允许浏览器禁用存储', () => {

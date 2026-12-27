@@ -1,5 +1,7 @@
 export { useSegmentTrack } from './Segments'
 export { FlowNumber } from './CountText'
+export { listenForButtonHints } from './core/ui/button-hints'
+export { BrandMark } from './core/ui/BrandMark'
 export { CanvasArtwork } from './core/ui/CanvasArtwork'
 export { PointerLight } from './core/ui/PointerLight'
 export { Select } from './core/ui/Select'

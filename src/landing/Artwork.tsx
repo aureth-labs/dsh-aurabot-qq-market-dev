@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronDown, Monitor, Palette } from 'lucide-react'
 import {
-  Button, CanvasArtwork, PaletteTile, PointerLight, SegmentedControl,
+  BrandMark, Button, CanvasArtwork, PaletteTile, PointerLight, SegmentedControl,
   modes, presets, usePaletteTransition, type Appearance, type Mode,
 } from './canvas.js'
 
@@ -46,6 +46,14 @@ export function useMarketTheme() {
     }
   }, [apply, theme.mode, theme.system])
   return { theme, picker, apply }
+}
+
+export function MarketMark({ theme }: { theme: Preference }) {
+  return (
+    <span className="market-mark">
+      <BrandMark key={theme === initial ? 'initial' : 'live'} brand={{ icon: theme.accent, dark: theme.mode === 'dark' }} />
+    </span>
+  )
 }
 
 export function Artwork({ theme }: { theme: Preference }) {

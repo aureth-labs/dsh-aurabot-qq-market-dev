@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
-import { App, BrandIcon } from './landing/App.js'
+import { App, Favicon } from './landing/App.js'
 import { asRawView, type BuildResult } from './build.js'
 import { categoryOf } from './types.js'
 import type { MarketEntry } from './types.js'
@@ -175,7 +175,7 @@ export function renderLanding(result: BuildResult): string {
   const data = prepare(result)
   const slots = {
     style,
-    icon: encodeURIComponent(renderToString(createElement(BrandIcon))),
+    icon: encodeURIComponent(renderToString(createElement(Favicon))),
     app: renderToString(createElement(App, { data })),
     data: JSON.stringify(data).replaceAll('<', '\\u003c'),
     script: script.replace(/<\/script/gi, '<\\/script'),

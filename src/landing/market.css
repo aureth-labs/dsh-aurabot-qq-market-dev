@@ -100,8 +100,11 @@ header {
   letter-spacing: -0.6px;
   width: fit-content;
 }
-.brand svg {
-  fill: var(--blue);
+.market-mark {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
 }
 .brand small {
   font-size: 16px;

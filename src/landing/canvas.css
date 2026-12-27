@@ -39,7 +39,6 @@
   #root > .ab-pointer-layer { display: none; }
 }
 header { background: var(--glass); position: relative; z-index: 2; }
-.brand svg { fill: var(--acc); }
 .bar nav { width: clamp(320px, 29vw, 412px); }
 .ab-root .ui-seg {
   --ui-seg-h: 34px;

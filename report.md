@@ -1,11 +1,20 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-27T08:55:21.765Z
-- 收录成功：29
+- 生成时间：2026-12-27T08:57:52.968Z
+- 收录成功：30
 - 收录人格：2
 - 收录脚本：3
-- 跳过（清单或发行包无效）：0
+- 跳过（清单或发行包无效）：4
 - 重命名（id 冲突）：0
+
+## 跳过
+
+| 来源 | id | 原因 |
+| --- | --- | --- |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/feat/event-calendar/modules/event-calendar/package.json |  | versions.json 缺少 @wilidy/event-calendar@1.0.4 的发布记录 |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/family-tasks/package.json | wilidy/family-tasks | 无法下载发行包，HTTP 404 |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-converter/package.json | wilidy/memory-converter | 无法下载发行包，HTTP 404 |
+| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-grade/package.json | wilidy/memory-grade | 无法下载发行包，HTTP 404 |
 
 ## 已收录
 
@@ -14,6 +23,7 @@
 | accomplish07zrh-eng/mail | 1.1.0 | tool | 未审核 |
 | accomplish07zrh-eng/town-fish | 1.2.0 | social | 未审核 |
 | accomplish07zrh-eng/vault | 1.0.0 | tool | 未审核 |
+| flash-walker/pc-screen | 0.2.0 | tool | 未审核 |
 | flash-walker/screen | 0.2.0 | tool | 未审核 |
 | moblice/sheng-tai-yu-tang | 1.2.4 | tool | 未审核 |
 | qiyanyan2037-web/map-tools | 1.0.1 | tool | 未审核 |

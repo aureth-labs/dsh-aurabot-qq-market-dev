@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-27T08:55:21.765Z",
+  "generatedAt": "2026-12-27T08:57:52.968Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -101,6 +101,40 @@
         "mirror": "artifacts/32e8f025f452b6699d0c99ba8d7436c2b5bd1be953618ecc1639749eff74b1af.zip"
       },
       "source": "https://github.com/accomplish07zrh-eng/dsh-aurabot-vault/blob/main/modules/vault/package.json",
+      "verified": false
+    },
+    {
+      "id": "flash-walker/pc-screen",
+      "owner": "flash-walker",
+      "name": "pc-screen",
+      "packageName": "@flash-walker/pc-screen",
+      "version": "0.2.0",
+      "updatedAt": "2026-12-27T08:57:52.968Z",
+      "displayName": "电脑屏幕",
+      "description": "只读地看主人 Windows 电脑的屏幕（多显示器）：按间隔自动看一眼并主动说一句，也可以被她随时调用看图",
+      "panel": "./dist/panel.js",
+      "category": "tool",
+      "capabilities": [
+        "filesystem",
+        "process"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "provides": [],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.62",
+      "api": 3,
+      "license": "MIT",
+      "author": "Flash-Walker",
+      "artifact": {
+        "url": "https://github.com/Flash-Walker/aurabot-pc-screen/releases/download/v0.2.0/pc-screen-0.2.0.zip",
+        "sha256": "2d573b02776e1cc175863b6cc81c44178e2b4cc41f4b54adde3d80b23242f4dd",
+        "size": 12914,
+        "mirror": "artifacts/2d573b02776e1cc175863b6cc81c44178e2b4cc41f4b54adde3d80b23242f4dd.zip"
+      },
+      "source": "https://github.com/Flash-Walker/aurabot-pc-screen/blob/main/package.json",
       "verified": false
     },
     {

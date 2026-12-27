@@ -2,37 +2,57 @@ name: Registry review
 
 on:
   pull_request_target:
+    branches: [main]
     types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/registry-review.yml'
+      - '.github/scripts/registry-*.mjs'
   workflow_dispatch:
     inputs:
       number:
-        description: 要重新检查的 PR 编号
-        required: true
-        type: number
+        description: 要重新检查的 PR 编号（留空检查所有待处理投稿）
+        required: false
+        type: string
 
-permissions:
-  contents: read
-  pull-requests: write
+permissions: {}
 
 concurrency:
-  group: registry-review-${{ github.event.pull_request.number || inputs.number }}
+  group: registry-review-${{ github.event.pull_request.number || inputs.number || 'all' }}
   cancel-in-progress: false
 
 jobs:
   review:
-    # 以接收 PR 的仓库为准，来自 Fork 的官方投稿仍会正常审核。
-    if: github.repository == 'aureth-labs/dsh-aurabot-qq-market-dev'
+    if: github.repository == 'aureth-labs/dsh-aurabot-qq-market-dev' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      merged: ${{ steps.review.outputs.merged }}
     steps:
-      # 只运行 main 中的审核脚本，投稿分支的内容只通过 API 读取。
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/heads/main
           persist-credentials: false
           sparse-checkout: .github/scripts
-      - name: 检查收录表改动并审批
+      - id: review
+        name: 核对投稿人并合并镜像源
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number || inputs.number }}
         run: node .github/scripts/registry-review.mjs
+
+  sync:
+    needs: review
+    if: always() && needs.review.outputs.merged == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: 用最新 main 重建市场镜像
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run market.yml --repo "$GITHUB_REPOSITORY" --ref main

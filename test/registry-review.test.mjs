@@ -1,98 +1,194 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { eligible, review } from '../.github/scripts/registry-review.mjs'
+import { appendOnly } from '../.github/scripts/registry-policy.mjs'
 
-const entry = (name) => ({
-  filename: 'data/registry/' + name + '.jsonl',
-  status: 'modified',
-  additions: 1,
-  deletions: 0,
-  patch: '@@ -1 +1,2 @@\n "existing"\n+"new"',
-})
-const files = ['registry', 'scripts', 'personas'].map(entry)
-const pr = {
-  state: 'open',
-  draft: false,
-  base: { ref: 'main', sha: 'base' },
-  head: { sha: 'head' },
-  additions: 1,
-  deletions: 0,
-  changed_files: 1,
+const entry = (name, owner = 'Wilidy') =>
+  JSON.stringify('https://github.com/' + owner + '/aurabot-v2-plugins/blob/main/modules/' + name + '/package.json')
+const trio = ['family-tasks', 'memory-grade', 'memory-converter'].map(name => entry(name))
+const path = 'data/registry/registry.jsonl'
+const existing = entry('prior', 'Another') + '\n'
+
+function change(rows, remove = false, filename = path) {
+  const stats = { additions: remove ? 0 : rows.length, deletions: remove ? rows.length : 0 }
+  return {
+    pr: {
+      ...stats, number: 9, user: { login: 'wilidy', type: 'User' },
+      state: 'open', draft: false, changed_files: 1, mergeable: true, mergeable_state: 'clean',
+      base: { ref: 'main', sha: 'base' }, head: { sha: 'head' },
+    },
+    file: {
+      ...stats, filename, status: 'modified',
+      patch: '@@ -1 +1,2 @@\n ' + existing + rows.map(row => (remove ? '-' : '+') + row).join('\n'),
+    },
+  }
 }
 
-test('任一收录表只新增或删除一行均可审批', () => {
-  for (const file of files) {
-    assert.ok(eligible(pr, [file]))
-    const removal = { additions: 0, deletions: 1 }
-    assert.ok(eligible({ ...pr, ...removal }, [{ ...file, ...removal, patch: '@@ -1 +0,0 @@\n-"old"' }]))
-    assert.ok(eligible(pr, [{ ...file, patch: '+' + '字'.repeat(3000) }]))
+test('整份 PR 只允许本人单向新增或删除 1 到 10 条，按账号而不是仓库名计数', () => {
+  for (const remove of [true, false]) {
+    for (const size of [0, 1, 3, 10, 11]) {
+      const rows = Array.from({ length: size }, (_, n) =>
+        entry(n).replace('aurabot-v2-plugins', 'repo-' + n))
+      const { pr, file } = change(rows, remove)
+      assert.equal(eligible(pr, [file]), size > 0 && size <= 10)
+    }
+    for (const rows of [[entry('x', 'other')], [...trio, entry('x', 'other')], [trio[0], trio[0]]]) {
+      const { pr, file } = change(rows, remove)
+      assert.equal(eligible(pr, [file]), false)
+    }
   }
 })
 
-test('拒绝混入其他路径、未列全、改名、整文件删除、二进制或截断补丁', () => {
-  for (const change of [
-    { filename: 'README.md' },
-    { filename: 'data/registry/test.jsonl' },
-    { status: 'renamed' },
-    { status: 'removed' },
-    { patch: undefined },
-    { patch: '@@' },
-  ]) {
-    assert.ok(
-      !eligible(pr, [{ ...files[1], ...change }]),
-    )
+test('收录表合计计数，三种投稿按各自文件格式检查', () => {
+  const { pr, file } = change(trio)
+  const script = change(['"https://github.com/Wilidy/r/blob/main/hello.js"'], false, 'data/registry/scripts.jsonl')
+  const persona = change(['"https://github.com/wilidy/r/blob/main/小鱼.md"'], false, 'data/registry/personas.jsonl')
+  const files = [file, script.file, persona.file]
+  const mixed = { ...pr, changed_files: 3, additions: 5 }
+  assert.ok(eligible(mixed, files))
+  assert.ok(!eligible({ ...mixed, additions: 11 }, [change(Array.from({ length: 9 }, (_, n) => entry(n))).file, ...files.slice(1)]))
+  assert.ok(!eligible(pr, [{ ...file, filename: persona.file.filename }]))
+  assert.ok(!eligible(mixed, files.slice(0, 2)))
+  assert.ok(!eligible(mixed, [file, script.file, script.file]))
+})
+
+test('拒绝伪装链接、其他作者、改写、路径绕行、缺失和截断的补丁', () => {
+  for (const line of ['"new"', '{}', '{"owner":"wilidy","url":"https://other.test"}', '',
+    '"https://github.com/Wilidy/../blob/main/package.json"',
+    '"https://github.com/Wilidy/repo/blob/main/%2e%2e/package.json"',
+    '"https://github.com/Wilidy/repo/blob/main/%2F/package.json"',
+    '"https://github.com/Wilidy/repo/blob/main/package.json?foo"',
+    '"https://github.com/Wilidy/repo/blob/main/other.json"',
+    '"https://github.com/Wilidy-x/repo/blob/main/package.json"',
+    '"https://github.com@other.com/Wilidy/repo/blob/main/package.json"',
+    '"https://github.com/Other/repo/blob/Wilidy/main/package.json"']) {
+    const { pr, file } = change([line])
+    assert.ok(!eligible(pr, [file]), line)
   }
-  assert.ok(!eligible({ ...pr, changed_files: 2 }, [files[0]]))
-  assert.ok(!eligible({ ...pr, draft: true }, [files[0]]))
-  assert.ok(!eligible({ ...pr, base: { ref: 'release' } }, [files[0]]))
+  const { pr, file } = change(trio)
+  for (const alt of [{ filename: 'README.md' }, { filename: 'data/registry/other.jsonl' },
+    { status: 'renamed' }, { status: 'removed' }, { patch: undefined }, { patch: '@@' },
+    { patch: file.patch.split('\n').slice(0, -1).join('\n') }, { patch: file.patch + '\n-x' }]) {
+    assert.ok(!eligible(pr, [{ ...file, ...alt }]))
+  }
+  for (const alt of [{ draft: true }, { state: 'closed' }, { base: { ref: 'next' } },
+    { user: { login: 'Wilidy', type: 'Bot' } }, { user: null }, { deletions: 1 }, { additions: 1 }]) {
+    assert.ok(!eligible({ ...pr, ...alt }, [file]))
+  }
 })
 
-test('多文件、多行和替换均需人工审批', () => {
-  assert.ok(!eligible({ ...pr, changed_files: 2, additions: 2 }, files.slice(0, 2)))
-  assert.ok(!eligible({ ...pr, additions: 2 }, [{ ...files[0], additions: 2, patch: '+a\n+b' }]))
-  assert.ok(!eligible({ ...pr, deletions: 1 }, [{ ...files[0], deletions: 1, patch: '-a\n+b' }]))
-  assert.ok(!eligible(pr, [{ ...files[0], patch: '-a' }]))
-})
-
-test('审批绑定提交，重复执行不重复审批，后续混入代码只撤销自己留下的审批', () => {
+function fixture(dirty = false) {
+  const { pr, file } = change(trio)
+  if (dirty) Object.assign(pr, { mergeable: false, mergeable_state: 'dirty' })
   const calls = []
   const reviews = []
-  const api = (path, method, body) => {
-    if (body) return calls.push({ path, method, body })
-    if (path === '/reviews') return reviews
-    if (path === '/files') return [files[0]]
-    return pr
+  const blobs = {
+    old: existing,
+    head: existing + trio.join('\n') + '\n',
+    base: existing + entry('second', 'Someone') + '\n',
   }
-  review(api)
-  assert.equal(calls.length, 1)
+  const settings = { protected: false, mode: '100644' }
+  const api = (suffix, method, body) => {
+    if (body) {
+      calls.push({ suffix, method, body })
+      return { merged: true }
+    }
+    if (suffix === '/reviews') return reviews
+    if (suffix === '/files') return [file]
+    assert.equal(suffix, '')
+    return structuredClone(pr)
+  }
+  const repo = (suffix, method, body) => {
+    if (body) {
+      calls.push({ suffix, method, body })
+      return { sha: 'new-' + suffix }
+    }
+    if (suffix.startsWith('/git/trees/')) return {
+      tree: [{ path, type: 'blob', mode: settings.mode, sha: suffix.slice(11).split('?')[0] }],
+    }
+    if (suffix.startsWith('/git/blobs/')) return {
+      encoding: 'base64', content: Buffer.from(blobs[suffix.slice(11)]).toString('base64'),
+    }
+    if (suffix === '/branches/main') return {
+      protected: settings.protected, commit: { sha: 'base', commit: { tree: { sha: 'current-tree' } } },
+    }
+    if (suffix.startsWith('/compare/')) return { merge_base_commit: { sha: 'old' } }
+    assert.fail(suffix)
+  }
+  return { api, repo, pr, calls, file, reviews, blobs, settings }
+}
+
+test('按审核过的 SHA 自动合并；已有机器审批也会合并且不重复审批', () => {
+  const { api, repo, calls, reviews, file } = fixture()
+  assert.equal(review(api, repo), '已合并')
+  assert.deepEqual(calls.map(c => c.suffix), ['/reviews', '/merge'])
   assert.equal(calls[0].body.event, 'APPROVE')
-  assert.equal(calls[0].body.commit_id, pr.head.sha)
-  const approval = {
-    id: 1,
-    user: { login: 'github-actions[bot]' },
-    state: 'APPROVED',
-    ...calls[0].body,
-  }
-  reviews.push(
-    approval,
-    { ...approval, id: 2, user: { login: 'maintainer' } },
-    { ...approval, id: 3, body: 'other' },
-  )
-  review(api)
-  assert.equal(calls.length, 1)
-  review((path, ...args) => (path === '/files' ? [entry('other')] : api(path, ...args)))
-  assert.equal(calls.length, 2)
-  assert.equal(calls[1].path, '/reviews/1/dismissals')
+  assert.equal(calls[0].body.commit_id, 'head')
+  assert.equal(calls[1].body.sha, 'head')
+  const approval = { id: 1, user: { login: 'github-actions[bot]' }, state: 'APPROVED', ...calls[0].body }
+  reviews.push(approval, { ...approval, id: 2, user: { login: 'maintainer' } }, { ...approval, id: 3, body: 'other' })
+  calls.length = 0
+  review(api, repo)
+  file.filename = 'other'
+  review(api, repo)
+  assert.deepEqual(calls.map(c => c.suffix), ['/merge', '/reviews/1/dismissals'])
 })
 
-test('检查过程中换了提交，不对新提交沿用旧结论', () => {
-  let read = false
-  review((path, method, body) => {
-    assert.ok(!body)
-    if (path === '/reviews') return []
-    if (path === '/files') return [files[0]]
-    if (read) return { ...pr, head: { sha: 'new' } }
-    read = true
-    return pr
-  })
+test('并发追加只在当前主分支上补入已核对的条目，保留其他人的新增和顺序', () => {
+  const { calls, api, repo, blobs } = fixture(true)
+  blobs.base = entry('inserted', 'Another') + '\n' + blobs.base
+  assert.equal(review(api, repo), '已合并')
+  assert.deepEqual(calls.map(c => c.suffix), ['/reviews', '/git/trees', '/git/commits', '/git/refs/heads/main'])
+  assert.equal(calls[1].body.base_tree, 'current-tree')
+  assert.equal(calls[1].body.tree[0].content, blobs.base + trio.join('\n') + '\n')
+  assert.deepEqual(calls[2].body.parents, ['base', 'head'])
+  assert.equal(calls[3].body.force, false)
+  assert.equal(appendOnly(existing, blobs.head, blobs.head, trio), undefined)
+  assert.equal(appendOnly(existing, 'changed\n', blobs.head, trio), undefined)
+})
+
+test('保护分支、非普通文件、非追加冲突、要求修改或重复投稿不审批、不写入', () => {
+  for (const alter of [
+    f => { f.settings.protected = true },
+    f => { f.settings.mode = '100755' },
+    f => { f.blobs.base = 'changed\n' },
+    f => { f.blobs.head += entry('extra') + '\n' },
+    f => { f.reviews.push({ user: { login: 'human' }, state: 'CHANGES_REQUESTED' }) },
+    f => { f.blobs.base += trio[1] + '\n' },
+  ]) {
+    const f = fixture(true)
+    alter(f)
+    assert.match(review(f.api, f.repo), /人工审核/)
+    assert.deepEqual(f.calls, [])
+  }
+})
+
+test('仅删除本人条目时自动合并，删除发生冲突时保留人工审核', () => {
+  for (const dirty of [false, true]) {
+    const f = fixture(dirty)
+    const { file } = change(trio, true)
+    Object.assign(f.file, file)
+    Object.assign(f.pr, { additions: 0, deletions: 3 })
+    f.blobs.base = f.blobs.head
+    f.blobs.head = existing
+    review(f.api, f.repo)
+    assert.deepEqual(f.calls.map(c => c.suffix), dirty ? [] : ['/reviews', '/merge'])
+  }
+})
+
+test('审核中更换提交或转为草稿时不合并', () => {
+  for (const stage of [2, 3]) {
+    const f = fixture()
+    let reads = 0
+    const api = (suffix, ...args) => {
+      const result = f.api(suffix, ...args)
+      if (suffix === '' && ++reads === stage) {
+        if (stage === 2) result.head.sha = 'changed'
+        else result.draft = true
+      }
+      return result
+    }
+    assert.match(review(api, f.repo), /重新核对/)
+    assert.deepEqual(f.calls.map(c => c.suffix), stage === 2 ? [] : ['/reviews'])
+  }
 })

@@ -1,97 +1,147 @@
 import { execFileSync } from 'node:child_process'
+import { appendFileSync } from 'node:fs'
+import { setTimeout as delay } from 'node:timers/promises'
 import { pathToFileURL } from 'node:url'
+import { appendOnly, candidate, submission } from './registry-policy.mjs'
 
-const registries = new Set([
-  'data/registry/registry.jsonl',
-  'data/registry/scripts.jsonl',
-  'data/registry/personas.jsonl',
-])
+export { eligible } from './registry-policy.mjs'
 const marker = '<!-- aurabot-registry-review -->'
+const retry = '等待重新核对'
+const same = (before, after) => after.state === 'open' && before.head.sha === after.head.sha &&
+  before.base.sha === after.base.sha && before.base.ref === after.base.ref &&
+  before.draft === after.draft && before.user?.login === after.user?.login
 
-function singleLine(pr) {
-  return pr.changed_files === 1 &&
-    ((pr.additions === 1 && pr.deletions === 0) || (pr.additions === 0 && pr.deletions === 1))
+function registryFiles(repo, sha, paths) {
+  const index = repo('/git/trees/' + sha + '?recursive=1')
+  if (index.truncated) return
+  const files = new Map()
+  for (const path of paths) {
+    const entry = index.tree.find(item => item.path === path)
+    if (entry?.mode !== '100644' || entry.type !== 'blob' || entry.size > 1_000_000) return
+    files.set(path, entry.sha)
+  }
+  return files
 }
 
-export function eligible(pr, files) {
-  if (pr.state !== 'open' || pr.draft || pr.base.ref !== 'main' || !singleLine(pr)) return false
-  const [file] = files
-  if (files.length !== 1 || file.status !== 'modified' || !registries.has(file.filename)) return false
-  if (file.additions !== pr.additions || file.deletions !== pr.deletions) return false
-  const changes = file.patch?.split('\n').filter((line) => /^[+-]/.test(line))
-  return changes?.length === 1 && changes[0][0] === (pr.additions ? '+' : '-')
+function readBlob(repo, sha) {
+  const blob = repo('/git/blobs/' + sha)
+  if (blob.encoding !== 'base64') throw Error('无法读取收录表')
+  return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Buffer.from(blob.content, 'base64'))
 }
 
-export function review(api) {
+function plan(pr, changes, repo) {
+  const proposed = registryFiles(repo, pr.head.sha, changes.keys())
+  const current = registryFiles(repo, pr.base.sha, changes.keys())
+  if (!proposed || !current) return
+  const dirty = pr.mergeable_state === 'dirty' && pr.mergeable === false
+  if (dirty && (!pr.additions || changes.size !== 1)) return
+  for (const [path, lines] of changes) {
+    const base = readBlob(repo, current.get(path))
+    const existing = new Set(base.split(/\r?\n/))
+    if (lines.some(line => existing.has(line) !== (pr.deletions > 0))) return
+    if (!dirty) continue
+    const branch = repo('/branches/main')
+    if (branch.protected !== false || branch.commit.sha !== pr.base.sha) return
+    const diff = repo('/compare/' + pr.base.sha + '...' + pr.head.sha + '?per_page=1')
+    const original = registryFiles(repo, diff.merge_base_commit.sha, [path])
+    if (!original) return
+    const content = appendOnly(readBlob(repo, original.get(path)), base, readBlob(repo, proposed.get(path)), lines)
+    if (!content) return
+    return { base_tree: branch.commit.commit.tree.sha, tree: [{ path, type: 'blob', mode: '100644', content }] }
+  }
+  return { native: true }
+}
+
+function requestedChanges(reviews) {
+  const decisions = new Map()
+  for (const item of reviews) {
+    if (['APPROVED', 'CHANGES_REQUESTED', 'DISMISSED'].includes(item.state)) decisions.set(item.user?.login, item.state)
+  }
+  return [...decisions.values()].includes('CHANGES_REQUESTED')
+}
+
+export function review(api, repo) {
   const pr = api('')
   if (pr.state !== 'open') return 'PR 已关闭'
-  const files = singleLine(pr) ? api('/files') : []
-  const approve = eligible(pr, files)
-  const previous = api('/reviews', 'pages').filter(
-    (item) =>
-      item.user?.login === 'github-actions[bot]' &&
-      item.body?.includes(marker) &&
-      item.state === 'APPROVED',
-  )
+  const changes = candidate(pr) && submission(pr, api('/files'))
+  const reviews = api('/reviews', 'pages')
+  const previous = reviews.filter(item => item.user?.login === 'github-actions[bot]' &&
+    item.body?.includes(marker) && item.state === 'APPROVED')
+  const decision = changes && !requestedChanges(reviews) && plan(pr, changes, repo)
   const latest = api('')
-  if (
-    latest.head.sha !== pr.head.sha ||
-    latest.base.sha !== pr.base.sha ||
-    latest.base.ref !== pr.base.ref ||
-    latest.draft !== pr.draft ||
-    latest.state !== 'open'
-  ) {
-    return '审核期间 PR 有变化，等待下一次检查'
-  }
-
+  if (!same(pr, latest)) return retry
+  const sha = pr.head.sha
   for (const item of previous) {
-    if (approve && item.commit_id === pr.head.sha) continue
-    api('/reviews/' + item.id + '/dismissals', 'PUT', {
-      message: 'PR 已变化，撤销上一次收录表自动审批。',
+    if (decision && item.commit_id === sha) continue
+    api('/reviews/' + item.id + '/dismissals', 'PUT', { message: '收录表改动已变化，撤销旧的自动审批。' })
+  }
+  if (!decision) return '不符合自动合并条件，留给人工审核'
+  if (pr.mergeable == null || latest.mergeable !== pr.mergeable) return retry
+  if (decision.native && !latest.mergeable) return '存在非追加冲突，留给人工审核'
+  if (!previous.some(item => item.commit_id === sha)) {
+    api('/reviews', 'POST', {
+      event: 'APPROVE',
+      commit_id: sha,
+      body: marker + '\n仅' + (pr.additions ? '新增' : '删除') + (pr.additions + pr.deletions) +
+        ' 条投稿者本人名下的镜像源。仅核对收录表，不审核外部代码。',
     })
   }
-  if (!approve) return '不符合自动审批条件，留给人工审核'
-  if (previous.some((item) => item.commit_id === pr.head.sha)) return '当前提交已审批'
+  const checked = api('')
+  if (!same(pr, checked) || checked.mergeable !== pr.mergeable) return retry
+  if (decision.native) {
+    const result = api('/merge', 'PUT', { sha, merge_method: 'squash' })
+    if (result?.merged !== true) throw Error('GitHub 未确认合并成功')
+  } else {
+    const tree = repo('/git/trees', 'POST', decision)
+    const commit = repo('/git/commits', 'POST', {
+      tree: tree.sha, parents: [pr.base.sha, sha],
+      message: 'Merge registry submission #' + pr.number + ' (concurrent appends)',
+    })
+    if (!same(pr, api(''))) return retry
+    repo('/git/refs/heads/main', 'PATCH', { sha: commit.sha, force: false })
+  }
+  return '已合并'
+}
 
-  api('/reviews', 'POST', {
-    event: 'APPROVE',
-    commit_id: pr.head.sha,
-    body: marker + '\n仅在一张收录表中新增或删除一行。自动审批只检查路径和改动行数。',
+function request(path, method, body) {
+  const args = ['api', 'repos/' + process.env.GITHUB_REPOSITORY + path]
+  if (method === 'pages') args.push('--paginate', '--slurp')
+  if (body) args.push('--method', method, '--input', '-')
+  const result = execFileSync('gh', args, {
+    encoding: 'utf8', input: JSON.stringify(body), maxBuffer: 16 * 1024 * 1024,
   })
-  return '已自动审批 ' + pr.head.sha
+  return method === 'pages' ? JSON.parse(result).flat() : JSON.parse(result)
+}
+
+async function run(number) {
+  if (!/^[1-9]\d*$/.test(number)) throw Error('PR 编号无效')
+  const api = (path, ...args) => request('/pulls/' + number + path, ...args)
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (attempt) await delay(2000 * attempt)
+    try {
+      const result = review(api, request)
+      if (result === retry) continue
+      console.log('#' + number + ' ' + result)
+      if (result === '已合并') appendFileSync(process.env.GITHUB_OUTPUT, 'merged=true\n')
+      return
+    } catch (error) {
+      if (attempt < 4 && /HTTP (405|409|422)|not a fast forward/i.test(error.stderr || '')) continue
+      throw error
+    }
+  }
+  throw Error('PR 持续变化或 GitHub 尚未完成合并检查')
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const number = process.env.PR_NUMBER
-  if (!/^[1-9]\d*$/.test(number)) throw new Error('PR 编号无效')
-  const path = 'repos/' + process.env.GITHUB_REPOSITORY + '/pulls/' + number
-  const api = (suffix, method, body) => {
-    const args = ['api', path + suffix]
-    if (method === 'pages') args.push('--paginate', '--slurp')
-    if (body) args.push('--method', method, '--input', '-')
-    const result = execFileSync('gh', args, {
-      encoding: 'utf8',
-      input: JSON.stringify(body),
-      maxBuffer: 16 * 1024 * 1024,
-    })
-    if (!body) return method === 'pages' ? JSON.parse(result).flat() : JSON.parse(result)
-  }
-  try {
-    console.log(review(api))
-  } catch (error) {
-    let detail
+  const numbers = process.env.PR_NUMBER
+    ? [process.env.PR_NUMBER]
+    : request('/pulls?state=open&base=main&per_page=100', 'pages').map(pr => pr.number)
+  for (const number of numbers) {
     try {
-      detail = JSON.parse(error.stdout)
-    } catch {
-      throw error
+      await run(number)
+    } catch (error) {
+      console.error('#' + number + ' 未完成自动审核', error.stderr || error.message)
+      process.exitCode = 1
     }
-    const reason = JSON.stringify([detail.message, detail.errors].filter(Boolean))
-    if (/not permitted to approve pull requests/i.test(reason)) {
-      throw new Error(
-        '仓库尚未允许 Actions 审批 PR。请管理员在 Settings → Actions → General → Workflow permissions 中启用 Allow GitHub Actions to create and approve pull requests，再重跑。' +
-          reason,
-      )
-    }
-    throw new Error(reason)
   }
 }

@@ -31,7 +31,9 @@ function readBlob(repo, sha) {
 
 function plan(pr, changes, repo) {
   const proposed = registryFiles(repo, pr.head.sha, changes.keys())
-  const current = registryFiles(repo, pr.base.sha, changes.keys())
+  const branch = repo('/branches/main')
+  const main = branch.commit.sha
+  const current = registryFiles(repo, main, changes.keys())
   if (!proposed || !current) return
   const dirty = pr.mergeable_state === 'dirty' && pr.mergeable === false
   if (dirty && (!pr.additions || changes.size !== 1)) return
@@ -40,16 +42,16 @@ function plan(pr, changes, repo) {
     const existing = new Set(base.split(/\r?\n/))
     if (lines.some(line => existing.has(line) !== (pr.deletions > 0))) return
     if (!dirty) continue
-    const branch = repo('/branches/main')
-    if (branch.protected !== false || branch.commit.sha !== pr.base.sha) return
-    const diff = repo('/compare/' + pr.base.sha + '...' + pr.head.sha + '?per_page=1')
+    if (branch.protected !== false) return
+    const diff = repo('/compare/' + main + '...' + pr.head.sha + '?per_page=1')
     const original = registryFiles(repo, diff.merge_base_commit.sha, [path])
     if (!original) return
     const content = appendOnly(readBlob(repo, original.get(path)), base, readBlob(repo, proposed.get(path)), lines)
     if (!content) return
-    return { base_tree: branch.commit.commit.tree.sha, tree: [{ path, type: 'blob', mode: '100644', content }] }
+    const tree = [{ path, type: 'blob', mode: '100644', content }]
+    return { main, update: { base_tree: branch.commit.commit.tree.sha, tree } }
   }
-  return { native: true }
+  return { native: true, main }
 }
 
 function requestedChanges(reviews) {
@@ -88,13 +90,14 @@ export function review(api, repo) {
   }
   const checked = api('')
   if (!same(pr, checked) || checked.mergeable !== pr.mergeable) return retry
+  if (repo('/branches/main').commit.sha !== decision.main) return retry
   if (decision.native) {
     const result = api('/merge', 'PUT', { sha, merge_method: 'squash' })
     if (result?.merged !== true) throw Error('GitHub 未确认合并成功')
   } else {
-    const tree = repo('/git/trees', 'POST', decision)
+    const tree = repo('/git/trees', 'POST', decision.update)
     const commit = repo('/git/commits', 'POST', {
-      tree: tree.sha, parents: [pr.base.sha, sha],
+      tree: tree.sha, parents: [decision.main, sha],
       message: 'Merge registry submission #' + pr.number + ' (concurrent appends)',
     })
     if (!same(pr, api(''))) return retry

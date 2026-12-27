@@ -79,7 +79,7 @@ test('拒绝伪装链接、其他作者、改写、路径绕行、缺失和截�
 
 function fixture(dirty = false) {
   const { pr, file } = change(trio)
-  if (dirty) Object.assign(pr, { mergeable: false, mergeable_state: 'dirty' })
+  if (dirty) Object.assign(pr, { mergeable: false, mergeable_state: 'dirty', base: { ref: 'main', sha: 'old' } })
   const calls = []
   const reviews = []
   const blobs = {
@@ -112,7 +112,7 @@ function fixture(dirty = false) {
     if (suffix === '/branches/main') return {
       protected: settings.protected, commit: { sha: 'base', commit: { tree: { sha: 'current-tree' } } },
     }
-    if (suffix.startsWith('/compare/')) return { merge_base_commit: { sha: 'old' } }
+    if (suffix === '/compare/base...head?per_page=1') return { merge_base_commit: { sha: 'old' } }
     assert.fail(suffix)
   }
   return { api, repo, pr, calls, file, reviews, blobs, settings }
@@ -191,4 +191,16 @@ test('审核中更换提交或转为草稿时不合并', () => {
     assert.match(review(api, f.repo), /重新核对/)
     assert.deepEqual(f.calls.map(c => c.suffix), stage === 2 ? [] : ['/reviews'])
   }
+})
+
+test('投稿基准不变但主分支在审批中前进时重新核对', () => {
+  const f = fixture(true)
+  let reads = 0
+  const repo = (suffix, ...args) => {
+    const result = f.repo(suffix, ...args)
+    if (suffix === '/branches/main' && ++reads > 1) result.commit.sha = 'newer'
+    return result
+  }
+  assert.match(review(f.api, repo), /重新核对/)
+  assert.deepEqual(f.calls.map(c => c.suffix), ['/reviews'])
 })

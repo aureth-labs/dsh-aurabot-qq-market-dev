@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-27T16:20:05.590Z",
+  "generatedAt": "2026-12-27T19:27:55.112Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -248,7 +248,7 @@
       "name": "autolike",
       "packageName": "@aurabot-plugin/autolike",
       "version": "1.2.1",
-      "updatedAt": "2026-12-19T15:57:01.597Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "QQ 回赞",
       "description": "收到 QQ 资料点赞时自动回赞，也可在聊天中请求模型点赞。",
       "panel": "./dist/panel.js",
@@ -273,9 +273,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-autolike-v1.2.1/aurabot-plugin-autolike-v1.2.1.zip",
-        "sha256": "8c4029435a03cd36ad32b5a121b6d3b3d7b8f63f3402a96ce30c40018950c6ac",
-        "size": 7077,
-        "mirror": "artifacts/8c4029435a03cd36ad32b5a121b6d3b3d7b8f63f3402a96ce30c40018950c6ac.zip"
+        "sha256": "68bec7ddc1e7d0f5a7b5366a67bb443b1c54ec2d563eb25b8f807911306cd0e8",
+        "size": 7052,
+        "mirror": "artifacts/68bec7ddc1e7d0f5a7b5366a67bb443b1c54ec2d563eb25b8f807911306cd0e8.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/autolike/package.json",
       "verified": false
@@ -286,7 +286,7 @@
       "name": "balance",
       "packageName": "@aurabot-plugin/balance",
       "version": "1.0.5",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "查余额",
       "description": "在受信任的私聊里查询 DeepSeek 官方和中转站账户余额。",
       "panel": "./dist/panel.js",
@@ -307,9 +307,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-balance-v1.0.5/aurabot-plugin-balance-v1.0.5.zip",
-        "sha256": "c9e1d44315bf14a17960bfa46517d5c3b052310c4f737b70abb8f74dbffb0b8d",
-        "size": 6721,
-        "mirror": "artifacts/c9e1d44315bf14a17960bfa46517d5c3b052310c4f737b70abb8f74dbffb0b8d.zip"
+        "sha256": "b850efb1b97204eebb4ac2486aaf2617841daecf2118475ff428cb56331af89c",
+        "size": 6735,
+        "mirror": "artifacts/b850efb1b97204eebb4ac2486aaf2617841daecf2118475ff428cb56331af89c.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/balance/package.json",
       "verified": false
@@ -320,7 +320,7 @@
       "name": "bilibili-browse",
       "packageName": "@aurabot-plugin/bilibili-browse",
       "version": "1.4.4",
-      "updatedAt": "2026-12-26T20:55:00.566Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "网上冲浪",
       "description": "指定一个机器人按人格兴趣浏览 B 站、抖音、小红书、小黑盒和红果短剧，通过订阅推送中心分享给主人或已订阅的群聊",
       "panel": "./dist/panel.js",
@@ -348,9 +348,9 @@
       "author": "",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-browse-v1.4.4/aurabot-plugin-bilibili-browse-v1.4.4.zip",
-        "sha256": "f9fe092afc05f015b94a9d8060eed913e10758754ca4e2e67b93a3c7e95513c9",
-        "size": 86888,
-        "mirror": "artifacts/f9fe092afc05f015b94a9d8060eed913e10758754ca4e2e67b93a3c7e95513c9.zip"
+        "sha256": "24636c096593b8729484cf50b19b4bd22cfe3f38844554f8f3969f94bc873681",
+        "size": 101021,
+        "mirror": "artifacts/24636c096593b8729484cf50b19b4bd22cfe3f38844554f8f3969f94bc873681.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-browse/package.json",
       "verified": false
@@ -361,7 +361,7 @@
       "name": "bilibili-dynamic",
       "packageName": "@aurabot-plugin/bilibili-dynamic",
       "version": "1.0.8",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "哔哩哔哩动态订阅",
       "description": "按 UP 主订阅哔哩哔哩图文动态，支持群聊、本人私聊及引用推送退订。",
       "panel": "./dist/panel.js",
@@ -390,9 +390,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-dynamic-v1.0.8/aurabot-plugin-bilibili-dynamic-v1.0.8.zip",
-        "sha256": "54d12ffc4dedecbd4f4925db59db079fc1f92e61bb2ce0567ed4cfe521010069",
-        "size": 13700,
-        "mirror": "artifacts/54d12ffc4dedecbd4f4925db59db079fc1f92e61bb2ce0567ed4cfe521010069.zip"
+        "sha256": "895ddc766ced2b1effdd52a172860fe75a5edde4af9ed7f17c5ed0818a443e66",
+        "size": 14436,
+        "mirror": "artifacts/895ddc766ced2b1effdd52a172860fe75a5edde4af9ed7f17c5ed0818a443e66.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-dynamic/package.json",
       "verified": false
@@ -403,7 +403,7 @@
       "name": "database-jsonl",
       "packageName": "@aurabot-plugin/database-jsonl",
       "version": "3.0.10",
-      "updatedAt": "2026-12-19T15:57:01.597Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "JSONL 数据库",
       "description": "以 JSONL 事务日志保存 AuraBot 插件数据。支持与 SQLite 校验迁移。",
       "panel": "./dist/panel.js",
@@ -425,9 +425,9 @@
       "author": "",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-database-jsonl-v3.0.10/aurabot-plugin-database-jsonl-v3.0.10.zip",
-        "sha256": "7dab8795b0534f4a1df107f74b3d3cbfcc712ce4f94079c87856ae3633294cfb",
-        "size": 3468,
-        "mirror": "artifacts/7dab8795b0534f4a1df107f74b3d3cbfcc712ce4f94079c87856ae3633294cfb.zip"
+        "sha256": "6adfa851514ed3fd59753fa71741fd7ffc7914d31478de13bb7d29833736bd86",
+        "size": 3467,
+        "mirror": "artifacts/6adfa851514ed3fd59753fa71741fd7ffc7914d31478de13bb7d29833736bd86.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/database-jsonl/package.json",
       "verified": false
@@ -438,7 +438,7 @@
       "name": "device-control",
       "packageName": "@aurabot-plugin/device-control",
       "version": "1.0.4",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "操作设备",
       "description": "供主人在私聊通过截图操作 Windows、Linux 桌面或 ADB 安卓设备。",
       "panel": "./dist/panel.js",
@@ -460,9 +460,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-device-control-v1.0.4/aurabot-plugin-device-control-v1.0.4.zip",
-        "sha256": "a515ef4b63f832d09cac7ca890c9b843c6a845d814bd408c3eefa7b82022c01c",
-        "size": 7450,
-        "mirror": "artifacts/a515ef4b63f832d09cac7ca890c9b843c6a845d814bd408c3eefa7b82022c01c.zip"
+        "sha256": "8ff3be0caaf98b510e6f51b72f7bacf7fd647010a20b1932e372875035ad0029",
+        "size": 7462,
+        "mirror": "artifacts/8ff3be0caaf98b510e6f51b72f7bacf7fd647010a20b1932e372875035ad0029.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/device-control/package.json",
       "verified": false
@@ -473,7 +473,7 @@
       "name": "emoji-react",
       "packageName": "@aurabot-plugin/emoji-react",
       "version": "1.0.4",
-      "updatedAt": "2026-12-12T19:55:29.400Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "表情回应",
       "description": "用指定的表情回应当前 QQ 或 OneBot 群聊中的一条消息。",
       "panel": "./dist/panel.js",
@@ -494,9 +494,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-emoji-react-v1.0.4/aurabot-plugin-emoji-react-v1.0.4.zip",
-        "sha256": "ffbfed6c5b32c3fab17973725cce4c6d74037f70d583cde8f6b11204adb8eea1",
-        "size": 3594,
-        "mirror": "artifacts/ffbfed6c5b32c3fab17973725cce4c6d74037f70d583cde8f6b11204adb8eea1.zip"
+        "sha256": "b4a16fdcddb24961a85b34fb0ecaaca70078e9110a7c8da4867680ed0457efbf",
+        "size": 3617,
+        "mirror": "artifacts/b4a16fdcddb24961a85b34fb0ecaaca70078e9110a7c8da4867680ed0457efbf.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/emoji-react/package.json",
       "verified": false
@@ -507,7 +507,7 @@
       "name": "group-moments",
       "packageName": "@aurabot-plugin/group-moments",
       "version": "1.0.1",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "群聊黑历史",
       "description": "群聊接梗，把本群刚刚说过的原话排成一张手机聊天截图。",
       "panel": "./dist/panel.js",
@@ -527,9 +527,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-group-moments-v1.0.1/aurabot-plugin-group-moments-v1.0.1.zip",
-        "sha256": "89d391549c0159b03836de44d6b024b166a4f961ba1b59b8f40ae4099eae2186",
-        "size": 7057,
-        "mirror": "artifacts/89d391549c0159b03836de44d6b024b166a4f961ba1b59b8f40ae4099eae2186.zip"
+        "sha256": "d9eee3f257fcf2375bccf1a6f0d8e4a9d2dad543f1f7a7ed5085d751ca221fac",
+        "size": 6997,
+        "mirror": "artifacts/d9eee3f257fcf2375bccf1a6f0d8e4a9d2dad543f1f7a7ed5085d751ca221fac.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/group-moments/package.json",
       "verified": false
@@ -540,7 +540,7 @@
       "name": "human",
       "packageName": "@aurabot-plugin/human",
       "version": "1.1.0",
-      "updatedAt": "2026-12-19T15:57:01.597Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "说人话 · 系统提示词",
       "description": "为不同机器人选择一份或多份本地 Markdown，作为固定系统提示词。",
       "panel": "./dist/panel.js",
@@ -558,9 +558,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-human-v1.1.0/aurabot-plugin-human-v1.1.0.zip",
-        "sha256": "da197479311b10225e0e78f3c02353daf4d90088eba5d77394fa4920a6dd44f3",
-        "size": 18491,
-        "mirror": "artifacts/da197479311b10225e0e78f3c02353daf4d90088eba5d77394fa4920a6dd44f3.zip"
+        "sha256": "e8951af0cf9d3258a000a3f225f1d08c4a972f61c1199d9b3001500a3aa7c434",
+        "size": 18349,
+        "mirror": "artifacts/e8951af0cf9d3258a000a3f225f1d08c4a972f61c1199d9b3001500a3aa7c434.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/human/package.json",
       "verified": false
@@ -571,7 +571,7 @@
       "name": "mentions-catchup",
       "packageName": "@aurabot-plugin/mentions-catchup",
       "version": "1.0.5",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "谁提到了我",
       "description": "记录本群提及历史，按用户查询、引用原消息。",
       "panel": "./dist/panel.js",
@@ -592,9 +592,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-mentions-catchup-v1.0.5/aurabot-plugin-mentions-catchup-v1.0.5.zip",
-        "sha256": "bac1903baa435d7691d6fcea23cafb9a50884024a0b5912b7262a4fc6ef28459",
-        "size": 5052,
-        "mirror": "artifacts/bac1903baa435d7691d6fcea23cafb9a50884024a0b5912b7262a4fc6ef28459.zip"
+        "sha256": "80d43b58ddf6b4a30aeab5f24444e03964fdc0283ef1db12a92abb6e1debee36",
+        "size": 5024,
+        "mirror": "artifacts/80d43b58ddf6b4a30aeab5f24444e03964fdc0283ef1db12a92abb6e1debee36.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/mentions-catchup/package.json",
       "verified": false
@@ -605,7 +605,7 @@
       "name": "model-switch",
       "packageName": "@aurabot-plugin/model-switch",
       "version": "2.0.1",
-      "updatedAt": "2026-12-12T16:41:09.764Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "指令切换模型",
       "description": "主人通过聊天指令查看、切换或恢复当前会话的模型。",
       "panel": "./dist/panel.js",
@@ -625,9 +625,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-model-switch-v2.0.1/aurabot-plugin-model-switch-v2.0.1.zip",
-        "sha256": "649b7f52ec7d839b1c3322394eaccc292f600cf2f9c6953549684993c4cf1307",
-        "size": 3011,
-        "mirror": "artifacts/649b7f52ec7d839b1c3322394eaccc292f600cf2f9c6953549684993c4cf1307.zip"
+        "sha256": "d3000bdfd4e9b64e7c89f44062993e384b3b64b5ee4630a7e7ef7f2fdd20e893",
+        "size": 3163,
+        "mirror": "artifacts/d3000bdfd4e9b64e7c89f44062993e384b3b64b5ee4630a7e7ef7f2fdd20e893.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/model-switch/package.json",
       "verified": false
@@ -638,9 +638,9 @@
       "name": "new-year-themes",
       "packageName": "@aurabot-plugin/new-year-themes",
       "version": "2.0.6",
-      "updatedAt": "2026-12-12T16:41:09.764Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "新年配色方案",
-      "description": "为控制台添加朱砂春联和元宵灯饰，均支持浅色、深色和跟随系统。",
+      "description": "为控制台添加朱砂春联和元宵灯饰，均支持浅色和深色。",
       "panel": "./dist/panel.js",
       "category": "tool",
       "capabilities": [],
@@ -656,9 +656,9 @@
       "author": "",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-new-year-themes-v2.0.6/aurabot-plugin-new-year-themes-v2.0.6.zip",
-        "sha256": "6a5644b4574113e2c412b171fde83dba8fd352d15fd781f3b87a2e1751e43994",
-        "size": 1989,
-        "mirror": "artifacts/6a5644b4574113e2c412b171fde83dba8fd352d15fd781f3b87a2e1751e43994.zip"
+        "sha256": "1bc627ff2e6abc5f0255000bb9efbc2a98322b617bf3a57bf17027ae22bef1e9",
+        "size": 189590,
+        "mirror": "artifacts/1bc627ff2e6abc5f0255000bb9efbc2a98322b617bf3a57bf17027ae22bef1e9.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/new-year-themes/package.json",
       "verified": false
@@ -669,7 +669,7 @@
       "name": "playmusic",
       "packageName": "@aurabot-plugin/playmusic",
       "version": "2.0.5",
-      "updatedAt": "2026-12-20T15:46:50.413Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "语音点歌",
       "description": "搜索哔哩哔哩或网易云的歌曲，在当前会话发送语音条或可下载的 MP3 文件。",
       "panel": "./dist/panel.js",
@@ -691,9 +691,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-playmusic-v2.0.5/aurabot-plugin-playmusic-v2.0.5.zip",
-        "sha256": "4ad438318d0231a97180d387577c32b15d4b3f943da6625e2a2e9559322ff21c",
-        "size": 23199,
-        "mirror": "artifacts/4ad438318d0231a97180d387577c32b15d4b3f943da6625e2a2e9559322ff21c.zip"
+        "sha256": "6dc8686c330a6bda6224dfb244728c1b38998182bad1ddf030ac8fc04c852c62",
+        "size": 24037,
+        "mirror": "artifacts/6dc8686c330a6bda6224dfb244728c1b38998182bad1ddf030ac8fc04c852c62.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/playmusic/package.json",
       "verified": false
@@ -704,7 +704,7 @@
       "name": "qq-toolkit",
       "packageName": "@aurabot-plugin/qq-toolkit",
       "version": "2.0.2",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "QQ 工具箱",
       "description": "权限 4 及以上可使用 QQ 群管、资料、好友与入群申请工具。",
       "panel": "./dist/panel.js",
@@ -727,9 +727,9 @@
       "author": "",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-qq-toolkit-v2.0.2/aurabot-plugin-qq-toolkit-v2.0.2.zip",
-        "sha256": "9c1f94f14ce4c0504dd3a9d9309120fba7a67783d325a0a2d71dd84848f53137",
-        "size": 32790,
-        "mirror": "artifacts/9c1f94f14ce4c0504dd3a9d9309120fba7a67783d325a0a2d71dd84848f53137.zip"
+        "sha256": "6b1dc68521b9177574452004692f4f9e40ec9a4d83656eeeba9040979a526432",
+        "size": 32983,
+        "mirror": "artifacts/6b1dc68521b9177574452004692f4f9e40ec9a4d83656eeeba9040979a526432.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/qq-toolkit/package.json",
       "verified": false
@@ -740,7 +740,7 @@
       "name": "qzone",
       "packageName": "@aurabot-plugin/qzone",
       "version": "2.0.3",
-      "updatedAt": "2026-12-20T09:24:36.364Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "QQ 空间",
       "description": "按 QQ 机器人账号写空间日记、回复评论并浏览好友动态",
       "panel": "./dist/panel.js",
@@ -763,9 +763,9 @@
       "author": "",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-qzone-v2.0.3/aurabot-plugin-qzone-v2.0.3.zip",
-        "sha256": "905af52ce17155882eb2bde1cdfbfaa45cda1228cd8ef214a8edbb07c12c1c13",
-        "size": 51646,
-        "mirror": "artifacts/905af52ce17155882eb2bde1cdfbfaa45cda1228cd8ef214a8edbb07c12c1c13.zip"
+        "sha256": "a04725efa90e83c23ec4f9b5e90682c8aab40d5f2f590287345824bbc6341c43",
+        "size": 63406,
+        "mirror": "artifacts/a04725efa90e83c23ec4f9b5e90682c8aab40d5f2f590287345824bbc6341c43.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/qzone/package.json",
       "verified": false
@@ -776,9 +776,9 @@
       "name": "reverse-gif",
       "packageName": "@aurabot-plugin/reverse-gif",
       "version": "2.0.8",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "GIF 图片倒放",
-      "description": "发送「倒放GIF」后上传动图，通过 FFmpeg 倒放并以图片回复。",
+      "description": "默认通过 AI 工具调用 FFmpeg 倒放动图并以图片回复，也可启用「倒放GIF」指令。",
       "panel": "./dist/panel.js",
       "category": "tool",
       "capabilities": [
@@ -798,9 +798,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-reverse-gif-v2.0.8/aurabot-plugin-reverse-gif-v2.0.8.zip",
-        "sha256": "cc64feacc1b010a395a4bec5f354b2c37a8ee6935250290d3261397c4063c55a",
-        "size": 6598,
-        "mirror": "artifacts/cc64feacc1b010a395a4bec5f354b2c37a8ee6935250290d3261397c4063c55a.zip"
+        "sha256": "1da81e9704b1edb78cfb0a39c3f8ee50c901b3278766109077e470d6dc2596e8",
+        "size": 6744,
+        "mirror": "artifacts/1da81e9704b1edb78cfb0a39c3f8ee50c901b3278766109077e470d6dc2596e8.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/reverse-gif/package.json",
       "verified": false
@@ -811,7 +811,7 @@
       "name": "roco-merchant",
       "packageName": "@aurabot-plugin/roco-merchant",
       "version": "1.0.7",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "洛克王国购买订阅插件",
       "description": "查询洛克王国远行商人的在售商品，在群聊或本人私聊开启定时播报。",
       "panel": "./dist/panel.js",
@@ -836,9 +836,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-roco-merchant-v1.0.7/aurabot-plugin-roco-merchant-v1.0.7.zip",
-        "sha256": "2f6811d462ed23c196c5ad1619947c36443c36c1fec67411b86ad9d1fcee805b",
-        "size": 16830,
-        "mirror": "artifacts/2f6811d462ed23c196c5ad1619947c36443c36c1fec67411b86ad9d1fcee805b.zip"
+        "sha256": "56e548bc1073592d9bb9118e0c0a704da3381b5cd423a3b88fec5f3f1a4b45e3",
+        "size": 16762,
+        "mirror": "artifacts/56e548bc1073592d9bb9118e0c0a704da3381b5cd423a3b88fec5f3f1a4b45e3.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/roco-merchant/package.json",
       "verified": false
@@ -849,7 +849,7 @@
       "name": "steam-friend-status",
       "packageName": "@aurabot-plugin/steam-friend-status",
       "version": "1.0.12",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "Steam 好友状态订阅",
       "description": "批量查询 Steam 玩家的游戏状态，在群聊或本人私聊订阅开始、切换和结束游戏的播报。",
       "panel": "./dist/panel.js",
@@ -874,9 +874,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-steam-friend-status-v1.0.12/aurabot-plugin-steam-friend-status-v1.0.12.zip",
-        "sha256": "8e0e8cf62670e4ea47922e0a88df8c2c03a5abb92d8422465380c7c5203838b2",
-        "size": 35904,
-        "mirror": "artifacts/8e0e8cf62670e4ea47922e0a88df8c2c03a5abb92d8422465380c7c5203838b2.zip"
+        "sha256": "08a4d9f04bdbe6c09526bbb593667ab091aac0a7f7f7851ee40a98b92294711c",
+        "size": 37590,
+        "mirror": "artifacts/08a4d9f04bdbe6c09526bbb593667ab091aac0a7f7f7851ee40a98b92294711c.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/steam-friend-status/package.json",
       "verified": false
@@ -887,7 +887,7 @@
       "name": "tell-owner",
       "packageName": "@aurabot-plugin/tell-owner",
       "version": "2.0.2",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "转告主人反馈",
       "description": "群里/私聊有人托话，记成工单送达主人；主人处理完，机器人自己找对工单回群引用原消息告诉本人",
       "panel": "./dist/panel.js",
@@ -910,9 +910,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-tell-owner-v2.0.2/aurabot-plugin-tell-owner-v2.0.2.zip",
-        "sha256": "617a7eb543e4dfaa9ac1eac7cdb5da591f807c5d2d08cb4072748fe04be877ca",
-        "size": 12483,
-        "mirror": "artifacts/617a7eb543e4dfaa9ac1eac7cdb5da591f807c5d2d08cb4072748fe04be877ca.zip"
+        "sha256": "f70230227c5b19e85e57346eb19d763b0ea5d20748287a21bc7787d37734125d",
+        "size": 12676,
+        "mirror": "artifacts/f70230227c5b19e85e57346eb19d763b0ea5d20748287a21bc7787d37734125d.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/tell-owner/package.json",
       "verified": false
@@ -956,7 +956,7 @@
       "name": "web-search",
       "packageName": "@aurabot-plugin/web-search",
       "version": "2.0.7",
-      "updatedAt": "2026-12-19T11:36:31.788Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "网页搜索",
       "description": "使用本机浏览器搜索网页，把结果标题、摘要和链接返回给 AI。",
       "panel": "./dist/panel.js",
@@ -978,9 +978,9 @@
       "author": "shangxueink",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-web-search-v2.0.7/aurabot-plugin-web-search-v2.0.7.zip",
-        "sha256": "e55ae48d259a737c8119e9b8332f831337f76b6f9c2a0ff5f2d2e331a8de6f0f",
-        "size": 5260,
-        "mirror": "artifacts/e55ae48d259a737c8119e9b8332f831337f76b6f9c2a0ff5f2d2e331a8de6f0f.zip"
+        "sha256": "eadb3e895924831eadf37889e1924383742820d05facc761a0e586b95898a44d",
+        "size": 5350,
+        "mirror": "artifacts/eadb3e895924831eadf37889e1924383742820d05facc761a0e586b95898a44d.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/web-search/package.json",
       "verified": false
@@ -991,7 +991,7 @@
       "name": "webqq",
       "packageName": "@aurabot-plugin/webqq",
       "version": "2.0.2",
-      "updatedAt": "2026-12-22T13:37:43.436Z",
+      "updatedAt": "2026-12-27T19:27:55.112Z",
       "displayName": "WebQQ",
       "description": "在控制台打开本机托管的 Stapxs QQ Lite，连接你的 OneBot 服务",
       "panel": "./dist/panel.js",
@@ -1011,9 +1011,9 @@
       "author": "",
       "artifact": {
         "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-webqq-v2.0.2/aurabot-plugin-webqq-v2.0.2.zip",
-        "sha256": "40c0f1510d386bd50d173045b87cb3c07d1b29db4ef5817195835b9200d38adc",
-        "size": 6070559,
-        "mirror": "artifacts/40c0f1510d386bd50d173045b87cb3c07d1b29db4ef5817195835b9200d38adc.zip"
+        "sha256": "7d6c28ec10689bf43af6885ac1ffd4b6032977a99fb27430decfe3caa70a5b1b",
+        "size": 6070472,
+        "mirror": "artifacts/7d6c28ec10689bf43af6885ac1ffd4b6032977a99fb27430decfe3caa70a5b1b.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/webqq/package.json",
       "verified": false
@@ -1077,13 +1077,13 @@
       "size": 16655,
       "sha256": "4beb138a560fe723bd971299455bf89d245d54dce01e4c5157203f6c088a1333",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/alice/alice.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/personas/alice/alice.md",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/personas/alice/alice.md",
       "updatedAt": "2026-12-26T17:37:29.996Z"
     },
     {
       "id": "xiaohui",
       "name": "小绘精灵",
-      "description": "《卡拉彼丘》的星绘，群里叫小绘。嘴上软，偶尔蔫坏。你说退坑她不劝，等你晚上喊四缺一，她就把你中午那条翻出来了。",
+      "description": "《卡拉彼丘》的星绘，群里叫小绘。叫她两声就回「在在」。你让她把群空调开到一千度，她问你群友火锅要不要加辣。",
       "tags": [
         "卡拉彼丘",
         "星绘",
@@ -1096,12 +1096,12 @@
         "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/xiaohui/xiaohuicard1.png",
         "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/main/data/personas/xiaohui/xiaohuicard2.png"
       ],
-      "characterCount": 4871,
-      "size": 15651,
-      "sha256": "af1450fa53ad330956c92818a680e1cb19b4d0c5b32f7e4b666e9fef73b4ab26",
+      "characterCount": 5112,
+      "size": 16740,
+      "sha256": "c7a3463c1ac2972116bc45a3c21e5e984bd223d7ff7508adcf2369ac669fe9ca",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/xiaohui/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/personas/xiaohui/xiaohui.md",
-      "updatedAt": "2026-12-26T20:38:07.100Z"
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/personas/xiaohui/xiaohui.md",
+      "updatedAt": "2026-12-27T19:27:55.112Z"
     }
   ],
   "scripts": [
@@ -1118,7 +1118,7 @@
         "实用工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/bv-parse.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/scripts/bv-parse.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/scripts/bv-parse.js",
       "mirror": "artifacts/4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99.js",
       "size": 11022,
       "sha256": "4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99",
@@ -1136,7 +1136,7 @@
         "基础工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/ping.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/scripts/ping.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/scripts/ping.js",
       "mirror": "artifacts/ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600.js",
       "size": 721,
       "sha256": "ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600",
@@ -1154,7 +1154,7 @@
         "效率工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/remind.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c74f248cb2f4669c0104f196e20cf971389ea41e/data/scripts/remind.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/scripts/remind.js",
       "mirror": "artifacts/97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299.js",
       "size": 1394,
       "sha256": "97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299",

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-28T00:41:04.165Z",
+  "generatedAt": "2026-12-28T10:56:31.304Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -1016,6 +1016,40 @@
         "mirror": "artifacts/7d6c28ec10689bf43af6885ac1ffd4b6032977a99fb27430decfe3caa70a5b1b.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/webqq/package.json",
+      "verified": false
+    },
+    {
+      "id": "wilidy/event-calendar",
+      "owner": "wilidy",
+      "name": "event-calendar",
+      "packageName": "@wilidy/event-calendar",
+      "version": "1.0.4",
+      "updatedAt": "2026-12-28T10:56:31.304Z",
+      "displayName": "事件日历",
+      "description": "每天播报积极意义的节日与纪念日，支持自定义特殊日子（年-月-日循环）、多群/私聊发送、一键配图文（Aurabot默认/自带key）。兼容 Aurabot V2。",
+      "panel": "./panel.js",
+      "category": "tool",
+      "capabilities": [
+        "filesystem",
+        "plugin-internals"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "*"
+      ],
+      "provides": [],
+      "requires": [],
+      "minPluginVersion": "2.0.0-beta.48",
+      "api": 3,
+      "license": "MIT",
+      "author": "wilidy",
+      "artifact": {
+        "url": "https://github.com/Wilidy/aurabot-v2-plugins/releases/download/event-calendar-v1.0.4/event-calendar-v1.0.4.zip",
+        "sha256": "15bed9bd0317820e0359ec5f19f29dd0c11c18660508bc254927a17ecc57b55e",
+        "size": 18546,
+        "mirror": "artifacts/15bed9bd0317820e0359ec5f19f29dd0c11c18660508bc254927a17ecc57b55e.zip"
+      },
+      "source": "https://github.com/Wilidy/aurabot-v2-plugins/blob/feat/event-calendar/modules/event-calendar/package.json",
       "verified": false
     },
     {

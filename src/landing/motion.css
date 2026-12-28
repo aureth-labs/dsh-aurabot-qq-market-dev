@@ -1,0 +1,92 @@
+:root {
+  --motion-press: 120ms;
+  --motion-hover: 180ms;
+  --motion-change: 280ms;
+  --motion-dialog: 420ms;
+  --motion-page: 500ms;
+  --motion-ease: cubic-bezier(.2,.8,.25,1);
+  --motion-open: cubic-bezier(.22,.55,.28,1);
+  --motion-spring: cubic-bezier(.22,1.42,.38,1);
+  scrollbar-gutter: stable;
+}
+
+/* Only the old snapshot is masked. Keep its size at one viewport. */
+html[data-ab-palette]::view-transition-image-pair(ab-palette) {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(to bottom right, transparent 33%, black 67%);
+  mask-size: 300% 300%;
+  animation: palette-fog var(--motion-page) var(--motion-open) both;
+}
+html[data-ab-palette]::view-transition-old(ab-palette) {
+  width: 100%;
+  height: 100%;
+  animation: none;
+}
+@keyframes palette-fog {
+  from { mask-position: 100% 100%; }
+  to { mask-position: 0% 0%; }
+}
+
+.ab-root :is(button:enabled, .btn, .docs-home > a, .VPButton, .pager-link, .download):not(.ui-seg__opt) {
+  transition: color var(--motion-hover), background-color var(--motion-hover),
+    border-color var(--motion-hover), box-shadow var(--motion-hover), scale var(--motion-change) var(--motion-spring);
+}
+.ab-root :is(button:enabled, .btn, .docs-home > a, .VPButton, .pager-link, .download):active {
+  scale: .966;
+  transition-duration: var(--motion-press);
+}
+.ab-root button:enabled > svg:first-child { transition: scale var(--motion-change) var(--motion-spring), transform var(--motion-change) var(--motion-ease); }
+@media (hover: hover) {
+  .ab-root button:enabled:hover > svg:first-child { scale: 1.08; }
+  .ab-root button:enabled:active > svg:first-child { scale: .92; }
+}
+.page-spot { position: relative; --ab-light-color: color-mix(in srgb, var(--acc) 8%, transparent); }
+.page-spot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: var(--spot) calc(var(--spot-x) - 156px) calc(var(--spot-y) - 156px) / 312px 312px no-repeat;
+  opacity: 0;
+  transition: opacity var(--motion-hover);
+}
+.page-spot[data-lit]::after { opacity: 1; }
+
+@supports (interpolate-size: allow-keywords) {
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    block-size: 0;
+    transition: block-size var(--motion-change) var(--motion-ease), content-visibility var(--motion-change) allow-discrete;
+  }
+  details[open]::details-content { block-size: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.ab-root *, html.ab-root *::before, html.ab-root *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  html.ab-root { scroll-behavior: auto; }
+  html.ab-root details::details-content { transition: none !important; }
+  .page-spot::after { display: none; }
+  html.ab-root button:active, html.ab-root a:active, html.ab-root button:hover > svg { scale: none !important; }
+}
+
+[data-silhouette] { position: relative; }
+[data-silhouette]::before {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 17px;
+  background: linear-gradient(var(--acc-soft) 0 0) 0 0 / 48% 13%,
+    linear-gradient(var(--acc-soft) 0 0) 0 36% / 95% 9%,
+    linear-gradient(var(--acc-soft) 0 0) 0 57% / 74% 9%,
+    linear-gradient(var(--acc-soft) 0 0) 0 95% / 36% 10%;
+  background-repeat: no-repeat;
+  animation: silhouette-out var(--motion-page) var(--motion-open) both;
+}
+@keyframes silhouette-out { from { opacity: .8; } 80%, to { opacity: 0; } }

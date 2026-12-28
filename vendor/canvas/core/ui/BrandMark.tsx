@@ -69,7 +69,7 @@ export function BrandMark({ brand, size = 34 }: { brand: Brand; size?: number })
     if (!svg?.cloneNode) return
     const old = previous.current
     previous.current = svg.cloneNode(true)
-    if (!old || old.isEqualNode(svg)) return
+    if (!old || old.isEqualNode(svg) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const stop = animateBrand(old, svg)
     return () => {
       previous.current = stop?.() ?? previous.current

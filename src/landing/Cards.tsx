@@ -1,6 +1,8 @@
-import { useEffect, useState, type MouseEvent } from 'react'
+import { reveal, reduced, timing } from './motion.js'
+import { memo, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react'
 import { Code2, ChevronDown, Tag, ArrowLeft, Download, Bot, FileText } from 'lucide-react'
-import { Button, LinkButton, Surface } from './canvas.js'
+import { Button, FlowNumber, LinkButton, Surface } from './canvas.js'
+import { createPortal } from 'react-dom'
 import type { LandingData } from '../landing.js'
 
 type Persona = LandingData['personas'][number]
@@ -21,10 +23,34 @@ export function searchText(item: Item) {
   )
 }
 
-async function readPersona(item: Persona, signal: AbortSignal) {
+async function readPersona(item: Persona, signal: AbortSignal, progress?: (percent: number) => void) {
   const response = await fetch(item.rawUrl, { signal, credentials: 'omit', redirect: 'error' })
   if (!response.ok) throw Error('HTTP ' + response.status)
-  const bytes = await response.arrayBuffer()
+  let bytes: ArrayBuffer
+  if (progress && response.body && item.size > 0) {
+    const reader = response.body.getReader()
+    const output = new Uint8Array(item.size)
+    let received = 0
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        if (received + value.length > output.length) {
+          await reader.cancel()
+          throw Error('文件大小与索引不符')
+        }
+        output.set(value, received)
+        received += value.length
+        progress(Math.floor(received * 100 / output.length))
+      }
+    } finally {
+      reader.releaseLock()
+    }
+    if (received !== item.size) throw Error('文件大小与索引不符')
+    bytes = output.buffer
+  } else {
+    bytes = await response.arrayBuffer()
+  }
   if (bytes.byteLength !== item.size) throw Error('文件大小与索引不符')
   const hash = await crypto.subtle.digest('SHA-256', bytes)
   const hex = Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, '0')).join('')
@@ -47,7 +73,16 @@ function DownloadLink({ item }: { item: Item }) {
             label: '下载',
           }
         : { href: item.rawUrl, download: item.id + '.md', label: '下载文件' }
-  const [busy, setBusy] = useState(false)
+  const [percent, setPercent] = useState<number>()
+  const busy = percent !== undefined
+  const [error, setError] = useState('')
+  const pending = useRef<AbortController | null>(null)
+  useEffect(() => () => pending.current?.abort(), [])
+  useEffect(() => {
+    if (!error) return
+    const timeout = setTimeout(() => setError(''), 5000)
+    return () => clearTimeout(timeout)
+  }, [error])
   async function download(event: MouseEvent) {
     if (
       !('referenceImages' in item) ||
@@ -59,37 +94,81 @@ function DownloadLink({ item }: { item: Item }) {
       return
     event.preventDefault()
     if (busy) return
-    setBusy(true)
+    const request = pending.current = new AbortController()
+    setError('')
+    setPercent(0)
+    let frame = 0
+    let latest = 0
+    const progress = (value: number) => {
+      latest = value
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0
+        if (!request.signal.aborted) setPercent(latest)
+      })
+    }
     try {
-      const bytes = await readPersona(item, AbortSignal.timeout(20000))
+      const bytes = await readPersona(item, AbortSignal.any([request.signal, AbortSignal.timeout(20000)]), progress)
+      if (request.signal.aborted) return
       const link = document.createElement('a')
       link.href = URL.createObjectURL(new Blob([bytes], { type: 'text/markdown;charset=utf-8' }))
       link.download = item.id + '.md'
       link.click()
       setTimeout(() => URL.revokeObjectURL(link.href), 1000)
     } catch (error) {
-      window.alert('下载失败，' + String(error))
+      if (!request.signal.aborted) setError('下载失败，' + String(error))
     } finally {
-      setBusy(false)
+      pending.current = null
+      cancelAnimationFrame(frame)
+      if (!request.signal.aborted) setPercent(undefined)
     }
   }
   return (
-    <LinkButton
-      className="download"
-      href={props.href}
-      download={props.download}
-      onClick={download}
-      aria-busy={busy}
-    >
-      <Download size={14} />
-      {busy ? '校验中' : props.label}
-    </LinkButton>
+    <>
+      <LinkButton
+        className="download"
+        href={props.href}
+        download={props.download}
+        onClick={download}
+        aria-busy={busy}
+      >
+        <Download size={14} />
+        <span className="download-label" data-size={props.label}>
+          {!busy ? props.label : percent === 100 ? '校验中' : <FlowNumber value={percent + '%'} />}
+        </span>
+      </LinkButton>
+      {error && createPortal(<div role="alert" className="market-toast">{error}</div>, document.body)}
+    </>
   )
+}
+
+// Observe the natural inner size so animating the wrapper cannot feed back into it.
+function Expanding({ children }: { children: React.ReactNode }) {
+  const content = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const inner = content.current!
+    const outer = inner.parentElement!
+    let last = inner.offsetHeight
+    let running: Animation | undefined
+    const observer = new ResizeObserver(() => {
+      const height = inner.offsetHeight
+      if (height === last) return
+      const from = running ? outer.offsetHeight : last
+      last = height
+      running?.cancel()
+      if (!from || !height || reduced()) return
+      running = outer.animate([{ height: from + 'px' }, { height: height + 'px' }],
+        { duration: timing('change'), easing: 'cubic-bezier(.2,.8,.25,1)' })
+      running.onfinish = () => { running = undefined }
+    })
+    observer.observe(inner)
+    return () => { observer.disconnect(); running?.cancel() }
+  }, [])
+  return <div style={{ overflow: 'clip' }}><div ref={content} style={{ display: 'flow-root' }}>{children}</div></div>
 }
 
 function Gallery({ item }: { item: Persona }) {
   return (
-    <div className="gallery">
+    <Expanding><div className="gallery">
       {item.referenceImages.map((src) => (
         <img
           key={src}
@@ -99,12 +178,17 @@ function Gallery({ item }: { item: Persona }) {
           referrerPolicy="no-referrer"
         />
       ))}
-    </div>
+    </div></Expanding>
   )
 }
 
 export function Preview({ item }: { item: Persona }) {
-  const [text, setText] = useState('正在读取原文…')
+  const [text, setText] = useState<string>()
+  const preview = useRef<HTMLElement>(null)
+  useLayoutEffect(() => reveal(preview.current, ':scope > :not(pre)'), [])
+  useLayoutEffect(() => {
+    if (text !== undefined) return reveal(preview.current, 'pre')
+  }, [text])
   useEffect(() => {
     const controller = new AbortController()
     readPersona(item, controller.signal)
@@ -118,7 +202,7 @@ export function Preview({ item }: { item: Persona }) {
     return () => controller.abort()
   }, [item])
   return (
-    <main className="preview ab-view window-card">
+    <main ref={preview} className="preview ab-view window-card">
       <a href="#personas">
         <ArrowLeft size={16} />
         返回人格市场
@@ -128,12 +212,28 @@ export function Preview({ item }: { item: Persona }) {
         <DownloadLink item={item} />
       </div>
       <Gallery item={item} />
-      <pre aria-live="polite">{text}</pre>
+      <Expanding><pre aria-live="polite" aria-busy={text === undefined}>{text ?? '正在读取原文…'}</pre></Expanding>
     </main>
   )
 }
 
-export function Card({
+// Keep immutable index versions as plain text. Only allocate digit wheels for
+// a version that changes while the same card is mounted.
+function Version({ value }: { value: string }) {
+  const [display, setDisplay] = useState(value)
+  const [live, setLive] = useState(false)
+  useLayoutEffect(() => {
+    if (display === value) return
+    if (live) setDisplay(value)
+    else setLive(true)
+  }, [display, live, value])
+  return <bdi title={'v' + value}>v{live ? display.split(/(\d+)/).map((part, index) =>
+    index % 2 && part.length <= 15
+      ? <FlowNumber key={index} value={part} group={false} minDigits={part.length} />
+      : part) : value}</bdi>
+}
+
+export const Card = memo(function Card({
   item,
   filter,
 }: {
@@ -210,7 +310,7 @@ export function Card({
           )}
           {!persona && 'version' in item && item.version && (
             <span>
-              <Tag size={14} /><bdi>v{item.version}</bdi>
+              <Tag size={14} /><Version value={item.version} />
             </span>
           )}
           {item.updatedAt && (
@@ -274,4 +374,4 @@ export function Card({
       </div>
     </Surface>
   )
-}
+})

@@ -15,7 +15,7 @@ function Readout({ value, minDigits = 1, group = true }: {
   const n = match ? Number(match[2] + (match[3] ?? '')) : Number(value)
   if (!Number.isFinite(n) || Math.abs(n) > Number.MAX_SAFE_INTEGER) return <>{value}</>
   const precision = match?.[3]?.length ? match[3].length - 1 : 0
-  return <NumberFlow value={n} locales="zh-CN" isolate respectMotionPreference={false}
+  return <NumberFlow value={n} locales="zh-CN" isolate respectMotionPreference title={String(value)}
     prefix={match?.[1] || undefined} suffix={match?.[4]}
     format={{ useGrouping: group, minimumIntegerDigits: minDigits, minimumFractionDigits: precision, maximumFractionDigits: Math.max(precision, 3) }}
     spinTiming={roll} transformTiming={roll} opacityTiming={fade} />

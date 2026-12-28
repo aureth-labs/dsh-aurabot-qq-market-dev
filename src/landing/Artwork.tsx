@@ -1,9 +1,11 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ChevronDown, Monitor, Palette } from 'lucide-react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
+import { ChevronDown, Palette } from 'lucide-react'
 import {
-  BrandMark, Button, CanvasArtwork, PaletteTile, PointerLight, SegmentedControl,
-  modes, presets, usePaletteTransition, type Appearance, type Mode,
+  BrandMark, Button, CanvasArtwork, PaletteTile, spotlight, listenForButtonHints, SegmentedControl,
+  modes, presets, type Appearance, type Mode,
 } from './canvas.js'
+import { followCards, reduced, repaint, stopPalette } from './motion.js'
 
 type Preference = Appearance & { system?: boolean }
 const initial: Preference = { accent: 'ocean', mode: 'dark', scheme: 'default' }
@@ -35,7 +37,9 @@ export function useMarketTheme() {
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
   }, [])
-  const { picker, apply } = usePaletteTransition(theme, (next: Preference) => {
+  const picker = useRef<HTMLDivElement>(null)
+  useEffect(() => stopPalette, [])
+  function change(next: Preference) {
     const root = document.documentElement
     root.dataset.accent = next.accent
     root.dataset.mode = next.mode
@@ -45,7 +49,12 @@ export function useMarketTheme() {
     try {
       localStorage.setItem('aurabot.market.theme', next.accent + '/' + (next.system ? 'system' : next.mode))
     } catch {}
-  })
+  }
+  const apply = useCallback((patch: Partial<Preference> | null) => {
+    if (!patch) return stopPalette()
+    const next = { ...theme, ...patch }
+    repaint(() => flushSync(() => change(next)))
+  }, [theme])
   useEffect(() => {
     if (!theme.system) return
     const query = matchMedia(media)
@@ -74,13 +83,31 @@ export function MarketMark({ theme }: { theme: Preference }) {
 }
 
 export function Artwork({ theme }: { theme: Preference }) {
+  useEffect(() => {
+    const hints = 'showPopover' in HTMLElement.prototype ? listenForButtonHints(document.body) : undefined
+    const release = followCards('.ab-card,.audit-item,.audit-stats,.preview,.window-mini', spotlight)
+    const running = new Map<Element, Animation>()
+    function stretch(event: TransitionEvent) {
+      const node = event.target as Element
+      if (event.propertyName !== 'transform' || !node.matches('.ui-seg__pill') || reduced()) return
+      running.get(node)?.cancel()
+      const animation = node.animate([{ scale: '1' }, { scale: '1.064 .96', offset: .36 }, { scale: '.99 1.01', offset: .76 }, { scale: '1' }],
+        { duration: 320, easing: 'ease-out' })
+      running.set(node, animation)
+      animation.onfinish = () => running.delete(node)
+    }
+    document.addEventListener('transitionrun', stretch)
+    return () => {
+      hints?.()
+      release()
+      document.removeEventListener('transitionrun', stretch)
+      running.forEach(animation => animation.cancel())
+    }
+  }, [])
   return (
-    <>
-      <div className="window-light" aria-hidden="true">
-        <CanvasArtwork accent={theme.accent} dark={theme.mode === 'dark'} />
-      </div>
-      <PointerLight />
-    </>
+    <div className="window-light" aria-hidden="true">
+      <CanvasArtwork accent={theme.accent} dark={theme.mode === 'dark'} />
+    </div>
   )
 }
 
@@ -121,8 +148,8 @@ export function ThemeSwitch({ theme, picker, apply }: ReturnType<typeof useMarke
       <div className="canvas-appearance" id="palette" inert={!open} aria-hidden={!open}>
         <div className="palette-heading">
           <strong>主题配色</strong>
-          <Button variant="plain" aria-pressed={!!theme.system} onClick={() => mode(theme.system ? theme.mode : 'system')}>
-            <Monitor size={15} />跟随系统
+          <Button variant="plain" className="system-switch" role="switch" aria-checked={!!theme.system} onClick={() => mode(theme.system ? theme.mode : 'system')}>
+            跟随系统<span aria-hidden="true" />
           </Button>
         </div>
         <div className="window-samples">

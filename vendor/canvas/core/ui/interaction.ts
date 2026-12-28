@@ -1,5 +1,5 @@
 export function motionAllowed(element: Element | null) {
-  return !!element && element.isConnected !== false
+  return !!element && element.isConnected !== false && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
 export function afterTransition(element: HTMLElement, property: string, done: () => void) {

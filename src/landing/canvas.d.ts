@@ -5,13 +5,13 @@ export type Appearance = { accent: string; mode: Mode; scheme: 'default' }
 type Apply = (patch: Partial<Appearance> | null) => void
 type Choice = { value: string; label: string }
 export function useSegmentTrack(value: string, enabled: boolean, key: string): RefObject<HTMLElement | null>
-export const FlowNumber: ComponentType<{ value: string | number }>
+export const FlowNumber: ComponentType<{ value: string | number; group?: boolean; minDigits?: number }>
 export const presets: { name: string; accent: string }[]
 export const modes: Choice[]
 export function listenForButtonHints(root: HTMLElement): (() => void) | undefined
 export const BrandMark: ComponentType<{ brand: { icon: string; dark: boolean } }>
 export const CanvasArtwork: ComponentType<{ accent: string; dark: boolean }>
-export const PointerLight: ComponentType
+export const spotlight: string
 export const PaletteTile: ComponentType<{
   accent: string
   name: string
@@ -20,14 +20,6 @@ export const PaletteTile: ComponentType<{
   scheme: 'default'
   apply: Apply
 }>
-export function usePaletteTransition(
-  appearance: Appearance,
-  change: (next: Appearance) => void,
-): { picker: RefObject<HTMLDivElement | null>; apply: Apply }
-export function revealContent(
-  node: HTMLElement | null,
-  options?: { distance?: number; duration?: number; initialOpacity?: number; scale?: number },
-): Animation | undefined
 export const SegmentedControl: ComponentType<{
   options: (Choice & { controls?: string })[]
   value: string

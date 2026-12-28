@@ -33,7 +33,7 @@ export function listenForButtonHints(root: HTMLElement) {
     observer.disconnect()
     win.clearTimeout(timer)
     current = null
-    bubble.remove()
+    if (bubble.matches(':popover-open')) bubble.hidePopover()
   }
   const enter = (event: PointerEvent | FocusEvent) => {
     if ('pointerType' in event && (event.pointerType === 'touch' || event.buttons)) return
@@ -76,5 +76,6 @@ export function listenForButtonHints(root: HTMLElement) {
   return () => {
     events.abort()
     hide()
+    bubble.remove()
   }
 }

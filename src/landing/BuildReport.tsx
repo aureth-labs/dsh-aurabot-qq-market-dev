@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { reveal } from './motion.js'
+import { useSegmentTrack, FlowNumber } from './canvas.js'
+import { useState, useLayoutEffect, useRef } from 'react'
 import { ArrowUpRight, CheckCircle2, CircleAlert, Clock3, FileText, Search } from 'lucide-react'
 import type { LandingData } from '../landing.js'
 import { Artwork, MarketMark, ThemeSwitch, useMarketTheme } from './Artwork.js'
@@ -27,6 +29,9 @@ export function BuildReport({ data }: { data: LandingData }) {
   const [query, setQuery] = useState('')
   const rows = groups[tab].filter(row =>
     [row.id, row.kind, row.source, row.status, row.reason].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
+  const track = useSegmentTrack(tab, true, 'audit')
+  const list = useRef<HTMLElement>(null)
+  useLayoutEffect(() => reveal(list.current, '.audit-item,.audit-empty'), [tab])
   const held = issues.filter(f => f.status === '已保留').length
   const blocked = data.blocked.length > 0
   const counts = [['插件', data.cards.length], ['脚本', data.scripts.length], ['人格', data.personas.length],
@@ -52,14 +57,16 @@ export function BuildReport({ data }: { data: LandingData }) {
       <div className="audit-stats">{counts.map(([name, count]) =>
         <div key={name}><span>{name}</span><strong>{count}</strong></div>)}</div>
       <div className="audit-tools">
-        <nav aria-label="报告筛选">{(Object.keys(groups) as Array<keyof typeof groups>).map(name =>
+        <nav ref={track} data-ui="segments" data-sliding aria-label="报告筛选">{(Object.keys(groups) as Array<keyof typeof groups>).map(name =>
           <button type="button" key={name} aria-pressed={tab === name} onClick={() => setTab(name)}>
             {name} <b>{groups[name].length}</b>
           </button>)}</nav>
         <label><Search size={16}/><input type="search" aria-label="搜索构建报告" placeholder="搜索名称、作者或错误" value={query}
-          onChange={event => setQuery(event.target.value)} /></label>
+          onChange={event => setQuery(event.target.value)} />
+          <span aria-live="polite"><FlowNumber value={rows.length} /> 项</span>
+        </label>
       </div>
-      <section aria-label={tab} className="audit-list">
+      <section ref={list} aria-label={tab} className="audit-list">
         {!rows.length && <p className="audit-empty">{query ? '没有匹配的条目' : '此分类暂无记录'}</p>}
         {rows.map((row, index) => <div key={row.source + index} className="audit-item">
           <span className={row.status === '已跳过' ? 'audit-alert' : ''}>

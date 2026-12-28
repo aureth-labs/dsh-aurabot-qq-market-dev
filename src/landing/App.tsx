@@ -1,4 +1,4 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowUp,
   ArrowUpRight,
@@ -8,10 +8,11 @@ import {
   Search,
   X,
 } from 'lucide-react'
+import { reveal, stopPalette } from './motion.js'
 import { BuildReport } from './BuildReport.js'
 import type { LandingData } from '../landing.js'
 import { Artwork, MarketMark, ThemeSwitch, useMarketTheme } from './Artwork.js'
-import { Button, EmptyState, FieldControl, FlowNumber, LinkButton, SegmentedControl, Select, revealContent, useSegmentTrack } from './canvas.js'
+import { Button, EmptyState, FieldControl, FlowNumber, LinkButton, SegmentedControl, Select, useSegmentTrack } from './canvas.js'
 import { Card, Preview, searchText, type Item } from './Cards.js'
 
 declare const marketHost: string | null
@@ -76,7 +77,15 @@ function Catalog({
     }
     navigate('#' + market + (params.size ? '?' + params : ''), replace)
   }
+  // A card action needs the latest query, but changing the query shouldn't
+  // rebuild every unchanged card or a hidden market.
+  const latest = useRef(filter)
+  useLayoutEffect(() => { latest.current = filter })
   const input = useRef<HTMLInputElement>(null)
+  const filterBy = useCallback((term: string) => {
+    latest.current({ q: '', category: '', page: '' }, [term])
+    input.current?.focus()
+  }, [])
   const grid = useRef<HTMLDivElement>(null)
   const label = labels[market]
   const plugins = market === 'plugins'
@@ -111,10 +120,9 @@ function Catalog({
   const pages = Math.ceil(results.length / data.pageSize)
   const page = Math.max(1, Math.min(pages, Math.floor(Number(params.get('page'))) || 1))
   useLayoutEffect(() => {
-    if (!active) return
-    const enter = revealContent(grid.current, { distance: 9, scale: 1, duration: 320 })
-    return () => enter?.cancel()
-  }, [active, category, page, recent])
+    if (!active || !mounted) return
+    return reveal(grid.current?.parentElement ?? null, '.intro,.grid > .card > .info,.ui-est,.pager')
+  }, [active, mounted, category, page, recent])
   const start = (page - 1) * data.pageSize
   function search(value: string, chips = terms) {
     filter({ q: value, page: '' }, chips)
@@ -230,15 +238,12 @@ function Catalog({
           </Button>
         ))}
       </aside>}
-      <div className="grid ab-market-grid" ref={grid} key={page}>
+      <div className="grid ab-market-grid" ref={grid}>
         {(mounted ? results.slice(start, start + data.pageSize) : results).map((item) => (
           <Card
             key={item.id}
             item={item}
-            filter={(term) => {
-              filter({ q: '', category: '', page: '' }, [term])
-              input.current?.focus()
-            }}
+            filter={filterBy}
           />
         ))}
       </div>
@@ -348,12 +353,17 @@ function BackToTop() {
       const max = document.documentElement.scrollHeight - innerHeight
       setProgress(max > 0 && scrollY > 350 ? Math.min(100, Math.round((100 * scrollY) / max)) : 0)
     }
-    const observer = new ResizeObserver(update)
+    let frame = 0
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; update() })
+    }
+    const observer = new ResizeObserver(schedule)
     observer.observe(document.body)
-    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('scroll', schedule, { passive: true })
     return () => {
       observer.disconnect()
-      window.removeEventListener('scroll', update)
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
     }
   }, [])
   return progress ? (
@@ -375,7 +385,7 @@ function MarketApp({ data }: { data: LandingData }) {
   const appearance = useMarketTheme()
   const [hash, setHash] = useState<string>()
   const last = useRef(new Map<string, string>())
-  function navigate(next: string, replace = false, fromHost = false) {
+  const navigate = useCallback((next: string, replace = false, fromHost = false) => {
     const route = routePattern.exec(next)
     if (!route) return
     if (!route[2]) last.current.set(route[1]!, next)
@@ -385,9 +395,10 @@ function MarketApp({ data }: { data: LandingData }) {
       if (marketHost && !fromHost)
         parent.postMessage({ type: 'aurabot:navigate', hash: next, replace }, marketHost)
     }
+    stopPalette()
     setHash(next)
     if (!replace) window.scrollTo({ top: 0, behavior: 'instant' })
-  }
+  }, [])
   useEffect(() => {
     function restore() {
       navigate(routePattern.test(location.hash) ? location.hash : '#plugins', true, true)
@@ -417,7 +428,7 @@ function MarketApp({ data }: { data: LandingData }) {
       window.removeEventListener('popstate', restore)
       window.removeEventListener('message', receive)
     }
-  }, [])
+  }, [navigate])
   const [, name, id, query] = routePattern.exec(hash ?? '') ?? []
   const market = name ?? 'plugins'
   const detail = market === 'personas' && data.personas.find((p) => p.id === id)

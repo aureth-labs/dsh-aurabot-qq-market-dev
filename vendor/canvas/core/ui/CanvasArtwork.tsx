@@ -54,7 +54,7 @@ function traceEdges(root: HTMLElement, box: HTMLElement, accent: string, angle: 
       { opacity: .48, offset: .86 },
       { strokeDashoffset: '-1', opacity: 0 },
     ], { duration, direction: reverse ? 'reverse' : 'normal' })
-    if (++index % cycle === 0) reverse = !reverse
+    if (++index % cycle === 0) reverse = Math.random() < .5
     trace.onfinish = () => {
       current = undefined
       timer = setTimeout(launch, 22000 + Math.random() * 18000)
@@ -83,10 +83,18 @@ function traceEdges(root: HTMLElement, box: HTMLElement, accent: string, angle: 
 
 function useArtworkMotion(accent: string, dark: boolean) {
   const ref = React.useRef(null)
+  const [quiet, setQuiet] = React.useState(false)
+  React.useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const sync = () => setQuiet(preference.matches)
+    sync()
+    preference.addEventListener('change', sync)
+    return () => preference.removeEventListener('change', sync)
+  }, [])
   React.useEffect(() => {
     const box: HTMLElement = ref.current
     const root = box?.closest?.<HTMLElement>('.ab-root')
-    if (!root || !box.animate) return
+    if (quiet || !root || !box.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     let motion: Animation | undefined
     const tapped = artworkClicks()
     const rotor = box.querySelector<SVGGElement>('.ab-knot-turn') ?? box
@@ -106,6 +114,11 @@ function useArtworkMotion(accent: string, dark: boolean) {
         motion = undefined
       }
     }
+    const visibility = () => {
+      if (document.hidden) motion?.pause()
+      else motion?.play()
+    }
+    document.addEventListener('visibilitychange', visibility)
     const idle = artworkIdle(box.ownerDocument, play)
     const react = (event: MouseEvent) => {
       if (box.ownerDocument.hidden || motion || !tapped(performance.now(), backgroundClick(event))) return
@@ -114,13 +127,14 @@ function useArtworkMotion(accent: string, dark: boolean) {
     }
     root.addEventListener('click', react, true)
     return () => {
+      document.removeEventListener('visibilitychange', visibility)
       idle.dispose()
       edges.dispose()
       root.removeEventListener('click', react, true)
       rotor.style.transform = ''
       motion?.cancel()
     }
-  }, [accent, dark])
+  }, [accent, dark, quiet])
   return ref
 }
 

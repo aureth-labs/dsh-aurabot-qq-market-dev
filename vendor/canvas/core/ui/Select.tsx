@@ -39,6 +39,7 @@ export function useAnchoredPopover(
       const below = innerHeight - anchor.bottom - gutter
       const above = anchor.top - gutter
       const up = below < Math.min(menu.scrollHeight, 260) && above > below
+      menu.style.transformOrigin = up ? 'center bottom' : 'center top'
       menu.style.left = left + 'px'
       menu.style.maxHeight = Math.max(32, Math.min(320, (up ? above : below) - 4)) + 'px'
       menu.style.top = (up ? anchor.top - menu.offsetHeight - 4 : anchor.bottom + 4) + 'px'
@@ -96,8 +97,7 @@ export function Select<T>({
   const [act, setAct] = useState(-1)
   const ref = useRef(null)
   const pop = useRef(null)
-  const listId = useRef(null)
-  if (!listId.current) listId.current = 'ab-sel-list-' + ++nextSelectId
+  const listId = useRef('ab-sel-list-' + React.useId())
   const [query, setQuery] = useState('')
   const needle = query.trim().toLocaleLowerCase()
   const matches = (option: Choice<T>, term: string) =>
@@ -173,8 +173,7 @@ export function Select<T>({
   }
   let lastGroup = null
   const items = []
-  if (open)
-    filtered.forEach((o, i) => {
+  filtered.forEach((o, i) => {
       if (o.group && o.group !== lastGroup)
         items.push(
           <div key={'g' + i} className="ab-sel-group">
@@ -276,8 +275,7 @@ export function Select<T>({
           }}
         />
       )}
-      {open ? (
-        <div
+      <div
           id={listId.current}
           ref={pop}
           popover="manual"
@@ -290,8 +288,7 @@ export function Select<T>({
         >
           <i className="ab-hover-track" aria-hidden="true" />
           {items.length ? items : <div className="ab-sel-group">没有匹配的选项</div>}
-        </div>
-      ) : null}
+      </div>
     </div>
   )
 }

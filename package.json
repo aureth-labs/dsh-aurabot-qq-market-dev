@@ -1,6 +1,6 @@
 {
   "name": "@aurabot/market",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "AuraBot 插件市场的索引与镜像构建：收录 package.json 地址，拉取、校验，生成 market.json",

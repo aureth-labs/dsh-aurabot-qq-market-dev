@@ -1,10 +1,10 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-28T22:03:50.601Z
-- 收录成功：31
+- 生成时间：2026-12-29T06:13:14.587Z
+- 收录成功：32
 - 收录人格：2
 - 收录脚本：3
-- 跳过：3
+- 跳过：2
 - 重命名（id 冲突）：0
 
 ## 跳过
@@ -13,7 +13,6 @@
 | --- | --- | --- | --- |
 | https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/family-tasks/package.json | wilidy/family-tasks | 无法下载发行包， HTTP 404 | 检查 Release 是否已公开，并确认 artifact.url 的标签和附件名与实际 ZIP 一致。 |
 | https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-converter/package.json | wilidy/memory-converter | 无法下载发行包， HTTP 404 | 检查 Release 是否已公开，并确认 artifact.url 的标签和附件名与实际 ZIP 一致。 |
-| https://github.com/Wilidy/aurabot-v2-plugins/blob/main/modules/memory-grade/package.json | wilidy/memory-grade | 无法下载发行包， HTTP 404 | 检查 Release 是否已公开，并确认 artifact.url 的标签和附件名与实际 ZIP 一致。 |
 
 ## 已收录
 
@@ -49,6 +48,7 @@
 | shangxueink/web-search | 2.0.7 | tool | 未审核 |
 | shangxueink/webqq | 2.0.2 | social | 未审核 |
 | wilidy/event-calendar | 1.0.4 | tool | 未审核 |
+| wilidy/memory-grade | 3.1.3 | tool | 未审核 |
 | yihedd/xiaoai-music | 0.18.0 | prompt | 未审核 |
 
 ## 已收录脚本

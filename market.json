@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-29T23:11:49.673Z",
+  "generatedAt": "2026-12-30T05:18:51.699Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -319,8 +319,8 @@
       "owner": "shangxueink",
       "name": "bilibili-browse",
       "packageName": "@aurabot-plugin/bilibili-browse",
-      "version": "1.4.4",
-      "updatedAt": "2026-12-27T19:27:55.112Z",
+      "version": "1.5.0",
+      "updatedAt": "2026-12-30T05:18:51.699Z",
       "displayName": "网上冲浪",
       "description": "指定一个机器人按人格兴趣浏览 B 站、抖音、小红书、小黑盒和红果短剧，通过订阅推送中心分享给主人或已订阅的群聊",
       "panel": "./dist/panel.js",
@@ -347,10 +347,10 @@
       "license": "MIT",
       "author": "",
       "artifact": {
-        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-browse-v1.4.4/aurabot-plugin-bilibili-browse-v1.4.4.zip",
-        "sha256": "24636c096593b8729484cf50b19b4bd22cfe3f38844554f8f3969f94bc873681",
-        "size": 101021,
-        "mirror": "artifacts/24636c096593b8729484cf50b19b4bd22cfe3f38844554f8f3969f94bc873681.zip"
+        "url": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/releases/download/aurabot-plugin-bilibili-browse-v1.5.0/aurabot-plugin-bilibili-browse-v1.5.0.zip",
+        "sha256": "f3a9509a0c40e11791d6684adfe4359a881573b4bfafdee3496dd16c153b7e4f",
+        "size": 142150,
+        "mirror": "artifacts/f3a9509a0c40e11791d6684adfe4359a881573b4bfafdee3496dd16c153b7e4f.zip"
       },
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/modules/bilibili-browse/package.json",
       "verified": false
@@ -1145,7 +1145,7 @@
       "size": 16655,
       "sha256": "4beb138a560fe723bd971299455bf89d245d54dce01e4c5157203f6c088a1333",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/alice/alice.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/personas/alice/alice.md",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/a532c5b97c430d4aa021787b6021fc95a8890f8b/data/personas/alice/alice.md",
       "updatedAt": "2026-12-26T17:37:29.996Z"
     },
     {
@@ -1168,7 +1168,7 @@
       "size": 16740,
       "sha256": "c7a3463c1ac2972116bc45a3c21e5e984bd223d7ff7508adcf2369ac669fe9ca",
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/personas/xiaohui/xiaohui.md",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/personas/xiaohui/xiaohui.md",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/a532c5b97c430d4aa021787b6021fc95a8890f8b/data/personas/xiaohui/xiaohui.md",
       "updatedAt": "2026-12-27T19:27:55.112Z"
     }
   ],
@@ -1186,7 +1186,7 @@
         "实用工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/bv-parse.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/scripts/bv-parse.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/a532c5b97c430d4aa021787b6021fc95a8890f8b/data/scripts/bv-parse.js",
       "mirror": "artifacts/4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99.js",
       "size": 11022,
       "sha256": "4cc2878bb55d3a2ee1301595b535f2322565ac3f0c81e7373c22a5561c9c1a99",
@@ -1204,7 +1204,7 @@
         "基础工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/ping.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/scripts/ping.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/a532c5b97c430d4aa021787b6021fc95a8890f8b/data/scripts/ping.js",
       "mirror": "artifacts/ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600.js",
       "size": 721,
       "sha256": "ca42fd06432eb460d313e511b31502ecdafced17151e3ca3b4a213bfc7a21600",
@@ -1222,7 +1222,7 @@
         "效率工具"
       ],
       "source": "https://github.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/blob/main/data/scripts/remind.js",
-      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/c4f88476b9620b6bfcc9deff38d7156d50b491e8/data/scripts/remind.js",
+      "rawUrl": "https://raw.githubusercontent.com/shangxueink/dsh-aurabot-qq-market-dev-plugins/a532c5b97c430d4aa021787b6021fc95a8890f8b/data/scripts/remind.js",
       "mirror": "artifacts/97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299.js",
       "size": 1394,
       "sha256": "97290861d644c255284460a138b3a27488df8d18a906d37141fb7cb701e08299",

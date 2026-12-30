@@ -1,6 +1,6 @@
 # 插件市场构建报告
 
-- 生成时间：2026-12-29T23:11:49.673Z
+- 生成时间：2026-12-30T05:18:51.699Z
 - 收录成功：32
 - 收录人格：2
 - 收录脚本：3
@@ -27,7 +27,7 @@
 | qiyanyan2037-web/map-tools | 1.0.1 | tool | 未审核 |
 | shangxueink/autolike | 1.2.1 | social | 未审核 |
 | shangxueink/balance | 1.0.5 | tool | 未审核 |
-| shangxueink/bilibili-browse | 1.4.4 | social | 未审核 |
+| shangxueink/bilibili-browse | 1.5.0 | social | 未审核 |
 | shangxueink/bilibili-dynamic | 1.0.8 | social | 未审核 |
 | shangxueink/database-jsonl | 3.0.10 | social | 未审核 |
 | shangxueink/device-control | 1.0.4 | tool | 未审核 |

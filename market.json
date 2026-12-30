@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2026-12-30T05:18:51.699Z",
+  "generatedAt": "2026-12-30T10:38:35.507Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -41,8 +41,8 @@
       "owner": "accomplish07zrh-eng",
       "name": "town-fish",
       "packageName": "@accomplish07zrh-eng/town-fish",
-      "version": "1.2.0",
-      "updatedAt": "2026-12-19T20:56:57.434Z",
+      "version": "1.2.1",
+      "updatedAt": "2026-12-30T10:38:35.507Z",
       "displayName": "雾都小镇连接器",
       "description": "为每只 Bot 独立绑定雾都小镇角色。主人私聊即可查看见闻、互动、钓鱼或照料庭院，玩法和参数随镇服更新。",
       "panel": "./dist/panel.js",
@@ -62,10 +62,10 @@
       "license": "MIT",
       "author": "accomplish07zrh-eng",
       "artifact": {
-        "url": "https://github.com/accomplish07zrh-eng/dsh-aurabot-town/releases/download/aurabot-plugin-town-fish-v1.2.0/aurabot-plugin-town-fish-v1.2.0.zip",
-        "sha256": "73ecaa560c70360930744fe9ffe5d30c015159005220cbb086e0b9ea7a4d171e",
-        "size": 17383,
-        "mirror": "artifacts/73ecaa560c70360930744fe9ffe5d30c015159005220cbb086e0b9ea7a4d171e.zip"
+        "url": "https://github.com/accomplish07zrh-eng/dsh-aurabot-town/releases/download/aurabot-plugin-town-fish-v1.2.1/aurabot-plugin-town-fish-v1.2.1.zip",
+        "sha256": "5c8f228e1a317af7c897e6c483cdce0d3de51c24ba8e3d94646de4faf30ef86a",
+        "size": 17738,
+        "mirror": "artifacts/5c8f228e1a317af7c897e6c483cdce0d3de51c24ba8e3d94646de4faf30ef86a.zip"
       },
       "source": "https://github.com/accomplish07zrh-eng/dsh-aurabot-town/blob/main/modules/town-fish/package.json",
       "verified": false

@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "generatedAt": "2027-01-02T05:08:43.518Z",
+  "generatedAt": "2027-01-02T12:37:05.805Z",
   "entries": [
     {
       "id": "accomplish07zrh-eng/mail",
@@ -101,6 +101,44 @@
         "mirror": "artifacts/32e8f025f452b6699d0c99ba8d7436c2b5bd1be953618ecc1639749eff74b1af.zip"
       },
       "source": "https://github.com/accomplish07zrh-eng/dsh-aurabot-vault/blob/main/modules/vault/package.json",
+      "verified": false
+    },
+    {
+      "id": "earmo/moyu-calendar",
+      "owner": "earmo",
+      "name": "moyu-calendar",
+      "packageName": "@earmo/moyu-calendar",
+      "version": "2.0.0",
+      "updatedAt": "2027-01-02T12:37:05.805Z",
+      "displayName": "摸鱼人日历",
+      "description": "每天按北京时间推送公众号「摸鱼人日历」的当日图片，支持私聊、群聊和 /moyu 手动取图。",
+      "panel": "./dist/panel.js",
+      "category": "social",
+      "capabilities": [
+        "network",
+        "filesystem",
+        "plugin-config"
+      ],
+      "kind": "plugin",
+      "platforms": [
+        "qq",
+        "onebot"
+      ],
+      "provides": [],
+      "requires": [
+        "subscriptions"
+      ],
+      "minPluginVersion": "2.0.0-dive.2",
+      "api": 3,
+      "license": "MIT",
+      "author": "Earmo",
+      "artifact": {
+        "url": "https://github.com/Earmo/aurabot-moyu-calendar/releases/download/earmo-moyu-calendar-v2.0.0/earmo-moyu-calendar-v2.0.0.zip",
+        "size": 44621,
+        "sha256": "78248adcf31564db7ff4e2ccc5bc828b3982f1b856d71c0203277f70d27c4562",
+        "mirror": "artifacts/78248adcf31564db7ff4e2ccc5bc828b3982f1b856d71c0203277f70d27c4562.zip"
+      },
+      "source": "https://github.com/Earmo/aurabot-moyu-calendar/blob/main/data/modules/moyu-calendar/package.json",
       "verified": false
     },
     {

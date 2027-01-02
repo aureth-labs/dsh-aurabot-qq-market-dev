@@ -1,7 +1,7 @@
 # 插件市场构建报告
 
-- 生成时间：2027-01-02T05:08:43.518Z
-- 收录成功：32
+- 生成时间：2027-01-02T12:37:05.805Z
+- 收录成功：33
 - 收录人格：2
 - 收录脚本：3
 - 跳过：2
@@ -21,6 +21,7 @@
 | accomplish07zrh-eng/mail | 1.1.0 | tool | 未审核 |
 | accomplish07zrh-eng/town-fish | 1.2.1 | social | 未审核 |
 | accomplish07zrh-eng/vault | 1.0.0 | tool | 未审核 |
+| earmo/moyu-calendar | 2.0.0 | social | 未审核 |
 | flash-walker/pc-screen | 0.2.0 | tool | 未审核 |
 | flash-walker/screen | 0.2.0 | tool | 未审核 |
 | moblice/sheng-tai-yu-tang | 1.2.7 | tool | 未审核 |
